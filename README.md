@@ -1,11 +1,11 @@
 # Team 4
 
 | Brukernavn | Check-in |
-| -------------- | --------------- |
-| `linatra`  | |
-| `liangj`   | |
-| `chbran`   | |
-| `anderfm`  | |
+| -------------- |---|
+| `linatra`  |   |
+| `liangj`   |   |
+| `chbran`   |   |
+| `anderfm`  |   |
 | `aronlb`   | x |
-| `kataribd` | |
+| `kataribd` | x |
 
