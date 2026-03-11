@@ -2,8 +2,8 @@
 
 | Brukernavn | Check-in |
 |------------|----------|
-| `linatra`  | x        |
-| `liangj`   |          |
+| `linatra`  |          |
+| `liangj`   | x        |
 | `chbran`   |          |
 | `anderfm`  | x        |
 | `aronlb`   | x        |
