@@ -4,7 +4,7 @@
 |------------|----------|
 | `linatra`  |          |
 | `liangj`   | x        |
-| `chbran`   |          |
+| `chbran`   | x        |
 | `anderfm`  | x        |
 | `aronlb`   | x        |
 | `kataribd` | x        |
