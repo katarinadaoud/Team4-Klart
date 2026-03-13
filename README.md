@@ -7,7 +7,7 @@
 
 | Brukernavn | Check-in |
 |------------|----------|
-| `linatra`  |          |
+| `linatra`  | x        |
 | `liangj`   | x        |
 | `chbran`   | x        |
 | `anderfm`  | x        |
