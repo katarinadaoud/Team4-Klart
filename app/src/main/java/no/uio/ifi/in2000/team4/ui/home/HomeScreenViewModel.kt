@@ -7,6 +7,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import no.uio.ifi.in2000.team4.ui.data.Result
+import no.uio.ifi.in2000.team4.ui.data.withRetry
 import no.uio.ifi.in2000.team4.ui.data.repository.Data
 import no.uio.ifi.in2000.team4.ui.data.repository.TestRepository
 
@@ -18,7 +19,7 @@ class HomeScreenViewModel : ViewModel() {
 
     fun getData() {
         viewModelScope.launch {
-            _data.value = Result.Success(testRepository.getData())
+            _data.value = withRetry { testRepository.getData() }
         }
     }
 
