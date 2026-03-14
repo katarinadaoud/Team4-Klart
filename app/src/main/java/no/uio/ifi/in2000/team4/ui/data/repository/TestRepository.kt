@@ -8,7 +8,9 @@ data class Data(
 
 class TestRepository {
     suspend fun getData(): Data {
-        delay(2000L)
-        return Data(message="Loaded from repository")
+        delay(1000L)
+
+//        throw Exception("Failed to load data from repository")
+        return Data(message="The weather in Oslo is sunny")
     }
 }
