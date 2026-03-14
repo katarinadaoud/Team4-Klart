@@ -1,8 +1,13 @@
 package no.uio.ifi.in2000.team4.ui.data
 
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
 import kotlin.math.pow
 
 // https://github.com/android/nowinandroid/blob/main/core/common/src/main/kotlin/com/google/samples/apps/nowinandroid/core/common/result/Result.kt
@@ -32,4 +37,37 @@ suspend fun <T> withRetry(retry: Int = 3, function: suspend () -> T): Result<T> 
     }
 
     return Result.Error(exception!!)
+}
+
+class Query<T> (
+    private val function: suspend () -> T,
+    private val scope: CoroutineScope
+    ) {
+    private val _isFetching: MutableStateFlow<Boolean> = MutableStateFlow(false)
+    val isFetching: StateFlow<Boolean> = _isFetching.asStateFlow()
+
+    private val _state: MutableStateFlow<Result<T>> = MutableStateFlow(Result.Loading)
+    val state: StateFlow<Result<T>> = _state.asStateFlow()
+
+    private fun fetch() {
+        if(isFetching.value) return
+
+        scope.launch {
+            _isFetching.value = true
+
+            _state.value = withRetry {
+                function()
+            }
+
+            _isFetching.value = false
+        }
+    }
+
+    fun refetch() {
+        fetch()
+    }
+
+    init {
+        fetch()
+    }
 }

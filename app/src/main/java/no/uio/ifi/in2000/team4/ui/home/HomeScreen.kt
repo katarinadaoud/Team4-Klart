@@ -7,6 +7,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Button
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -24,7 +26,8 @@ fun HomeScreen(
     modifier: Modifier = Modifier,
     viewModel: HomeScreenViewModel = viewModel()
 ) {
-    val data by viewModel.data.collectAsState()
+    val data by viewModel.data.state.collectAsState()
+    val isFetching by viewModel.data.isFetching.collectAsState()
 
     Column(modifier = modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
         Text("Hello World", style = Typography.headlineLarge)
@@ -38,11 +41,18 @@ fun HomeScreen(
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(6.dp))
                         .background(MaterialTheme.colorScheme.surfaceVariant)
-                        .padding(16.dp)
                 ) {
-                    Text(result.data.message)
+                    Text(result.data.message, modifier = Modifier.padding(16.dp))
+
+                    if(isFetching) {
+                        LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+                    }
                 }
             }
+        }
+
+        Button(onClick = { viewModel.refresh() }) {
+            Text("Refetch")
         }
     }
 }

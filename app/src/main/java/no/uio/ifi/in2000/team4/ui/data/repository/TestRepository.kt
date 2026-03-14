@@ -7,10 +7,18 @@ data class Data(
 )
 
 class TestRepository {
-    suspend fun getData(): Data {
-        delay(1000L)
+    companion object {
+        var i = 0
+    }
 
-//        throw Exception("Failed to load data from repository")
+    suspend fun getData(): Data {
+        delay(3000L)
+
+        if(i > 1) {
+            throw Exception("Failed to load weather data")
+        }
+
+        i++
         return Data(message="The weather in Oslo is sunny")
     }
 }
