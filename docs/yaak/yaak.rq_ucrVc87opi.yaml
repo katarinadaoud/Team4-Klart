@@ -1,0 +1,26 @@
+type: http_request
+model: http_request
+id: rq_ucrVc87opi
+createdAt: 2026-03-11T22:40:02.695404
+updatedAt: 2026-03-14T23:29:27.837166
+workspaceId: wk_wX5gD3mcAa
+folderId: fl_Jeaixz9Rv5
+authentication: {}
+authenticationType: null
+body: {}
+bodyType: null
+description: ''
+headers: []
+method: GET
+name: UV Forecast (Global)
+sortPriority: 1000.0
+url: https://uv.nilu.no/api/grid
+urlParameters:
+- enabled: true
+  name: forecasttype
+  value: '1'
+  id: 44KT0M39tj
+- enabled: true
+  name: ''
+  value: ''
+  id: jcQcuJyDbm

@@ -1,0 +1,22 @@
+type: environment
+model: environment
+id: ev_2Ft62Kpjsg
+workspaceId: wk_wX5gD3mcAa
+createdAt: 2025-10-13T19:54:23.292504
+updatedAt: 2026-03-14T23:17:57.927450
+name: Global Variables
+public: true
+base: true
+parentModel: workspace
+parentId: null
+variables:
+- enabled: true
+  name: lat
+  value: '59.904760'
+  id: Yi9IZBbpBb
+- enabled: true
+  name: lon
+  value: '10.740908'
+  id: CfIVRT8S7J
+color: null
+sortPriority: 0.0

@@ -1,0 +1,70 @@
+type: http_request
+model: http_request
+id: rq_Yj26VcPvVH
+createdAt: 2026-03-14T23:50:46.667623
+updatedAt: 2026-03-14T23:51:22.358042
+workspaceId: wk_wX5gD3mcAa
+folderId: fl_r7siFEjiK9
+authentication: {}
+authenticationType: null
+body: {}
+bodyType: null
+description: ''
+headers: []
+method: GET
+name: Sea Temperature
+sortPriority: 0.003
+url: https://public-victoria.met.no/wms
+urlParameters:
+- enabled: true
+  name: service
+  value: WMS
+  id: 6N2gW6Kgp5
+- enabled: true
+  name: version
+  value: 1.3.0
+  id: mSDTyvF394
+- enabled: true
+  name: request
+  value: GetMap
+  id: 8bvfqf8fsZ
+- enabled: true
+  name: layers
+  value: temperature_roms_norkyst_800m
+  id: q2JQtxfaGB
+- enabled: true
+  name: crs
+  value: EPSG:3857
+  id: mTn6G8UTsz
+- enabled: true
+  name: styles
+  value: Sea_temperature
+  id: etDrVJpvyr
+- enabled: true
+  name: format
+  value: image/png
+  id: YsBi4YRHSg
+- enabled: true
+  name: transparent
+  value: 'true'
+  id: XAdxT6NysB
+- enabled: true
+  name: time
+  value: ${[ timestamp.format(date='', format=b64'eXl5eS1NTS1kZA') ]}T00:00:00Z
+  id: SSDI8kBn6a
+- enabled: true
+  name: width
+  value: '256'
+  id: ZJdurfGWfz
+- enabled: true
+  name: height
+  value: '256'
+  id: CUqGYEtErd
+- enabled: true
+  name: bbox
+  value: 0,7514065.628545966,2504688.542848654,10018754.17139462
+  id: EjizvPpPbM
+- enabled: true
+  name: ''
+  value: ''
+  id: iqWEg5Ynxr

@@ -1,0 +1,42 @@
+type: http_request
+model: http_request
+id: rq_TohNbWX4db
+createdAt: 2026-03-09T13:05:05.917637
+updatedAt: 2026-03-14T23:36:42.208212
+workspaceId: wk_wX5gD3mcAa
+folderId: fl_q8Jd5DKydj
+authentication: {}
+authenticationType: none
+body: {}
+bodyType: null
+description: ''
+headers:
+- enabled: true
+  name: Accept
+  value: application/geo+json
+  id: qKh7BeswNx
+- enabled: true
+  name: ''
+  value: ''
+  id: 0xby5b8Wkm
+method: GET
+name: Get Warnings
+sortPriority: 1000.0
+url: https://api.meteogate.eu/warnings/collections/warnings/locations/NO
+urlParameters:
+- enabled: true
+  name: datetime
+  value: ${[ timestamp.offset(expression=b64'LTFk') ]}/${[ timestamp.iso8601(date='') ]}
+  id: Gr64VWevew
+- enabled: true
+  name: active
+  value: ${[ timestamp.iso8601(date='') ]}/${[ timestamp.offset() ]}
+  id: AVjy2c5mba
+- enabled: true
+  name: language
+  value: en-GB
+  id: QVNXzxX4Xe
+- enabled: true
+  name: ''
+  value: ''
+  id: RApCwskhgy

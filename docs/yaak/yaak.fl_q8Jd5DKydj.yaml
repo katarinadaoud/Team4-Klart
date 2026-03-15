@@ -1,0 +1,13 @@
+type: folder
+model: folder
+id: fl_q8Jd5DKydj
+createdAt: 2026-03-14T23:19:01.415688
+updatedAt: 2026-03-14T23:19:03.383924
+workspaceId: wk_wX5gD3mcAa
+folderId: null
+authentication: {}
+authenticationType: null
+description: ''
+headers: []
+name: Weather Alerts
+sortPriority: 1000.0

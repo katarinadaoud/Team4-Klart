@@ -1,0 +1,18 @@
+type: http_request
+model: http_request
+id: rq_RP9YwJo2VM
+createdAt: 2026-03-14T23:39:44.076055
+updatedAt: 2026-03-14T23:41:15.155031
+workspaceId: wk_wX5gD3mcAa
+folderId: fl_FoqnHktKvg
+authentication: {}
+authenticationType: null
+body: {}
+bodyType: null
+description: ''
+headers: []
+method: GET
+name: Snøskred
+sortPriority: 0.002
+url: https://api01.nve.no/hydrology/forecast/avalanche/v6.3.0/api/Warning/All/1/${[ timestamp.format(format=b64'eXl5eS1NTS1kZA', date=b64'JHtbIHRpbWVzdGFtcC5pc284NjAxKCkgXX0') ]}/${[ timestamp.format(date=b64'JHtbIHRpbWVzdGFtcC5vZmZzZXQoZXhwcmVzc2lvbj1iNjQnS3pGaycsIGRhdGU9YjY0J0pIdGJJSFJwYldWemRHRnRjQzVwYzI4NE5qQXhLQ2tnWFgwJykgXX0', format=b64'eXl5eS1NTS1kZA') ]}
+urlParameters: []

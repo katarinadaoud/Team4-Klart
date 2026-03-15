@@ -5,16 +5,10 @@
 > 
 > `(fix|feat|docs|chore|nit): <message>`
 
-| Brukernavn | Check-in |
-|------------|----------|
-| `linatra`  | x        |
-| `liangj`   | x        |
-| `chbran`   | x        |
-| `anderfm`  | x        |
-| `aronlb`   | x        |
-| `kataribd` | x        |
-
 ---
+
+> [!TIP]
+> There are example requests for all the APIs listed below in the team **Yaak Workspace** `docs/yaak`, which you can open using [Yaak](https://yaak.app).
 
 ### WMS ([Web Map Service](https://en.wikipedia.org/wiki/Web_Map_Service))
 - [Victoria WMS](https://in2000.met.no/kart/victoria.html)
