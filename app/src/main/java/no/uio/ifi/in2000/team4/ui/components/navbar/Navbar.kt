@@ -1,0 +1,78 @@
+package no.uio.ifi.in2000.team4.ui.components.navbar
+
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.Map
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarDefaults
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemDefaults
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.tooling.preview.Preview
+import no.uio.ifi.in2000.team4.ui.theme.Team4Theme
+
+@Composable
+fun Navbar(
+    modifier: Modifier = Modifier,
+    content: @Composable RowScope.() -> Unit,
+) {
+    NavigationBar(
+        modifier = modifier,
+        contentColor = MaterialTheme.colorScheme.onSurface,
+        containerColor = MaterialTheme.colorScheme.surfaceContainer,
+        content = content,
+        windowInsets = NavigationBarDefaults.windowInsets,
+    )
+}
+
+@Composable
+fun RowScope.NavbarItem(
+    selected: Boolean,
+    onClick: () -> Unit,
+    label: String,
+    icon: ImageVector
+) {
+    NavigationBarItem(
+        selected = selected,
+        onClick = onClick,
+        label = { Text(label) },
+        icon = {
+            Icon(imageVector = icon, contentDescription = "$label Icon")
+        },
+        colors = NavigationBarItemDefaults.colors(
+            indicatorColor = MaterialTheme.colorScheme.secondaryContainer,
+            selectedIconColor = MaterialTheme.colorScheme.onSecondaryContainer,
+            selectedTextColor = MaterialTheme.colorScheme.secondary,
+            unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+            unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant
+        ),
+    )
+}
+
+@Preview
+@Composable
+fun NavigationBarPreview() {
+    Team4Theme {
+        Navbar {
+            NavbarItem(
+                selected = true,
+                onClick = {},
+                label = "Home",
+                icon = Icons.Filled.Home,
+            )
+
+            NavbarItem(
+                selected = false,
+                onClick = {},
+                label = "Map",
+                icon = Icons.Filled.Map,
+            )
+        }
+    }
+}

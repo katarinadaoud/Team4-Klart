@@ -1,12 +1,9 @@
-package no.uio.ifi.in2000.team4.ui.home
+package no.uio.ifi.in2000.team4.ui.screens.home
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -14,12 +11,12 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import no.uio.ifi.in2000.team4.data.query.Result
+import no.uio.ifi.in2000.team4.ui.screens.home.components.WeatherCard
 import no.uio.ifi.in2000.team4.ui.theme.Typography
-import no.uio.ifi.in2000.team4.data.Result
 
 @Composable
 fun HomeScreen(
@@ -30,29 +27,26 @@ fun HomeScreen(
     val isFetching by viewModel.data.isFetching.collectAsStateWithLifecycle()
 
     Column(modifier = modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        Text("Hello World", style = Typography.headlineLarge)
+        Text("Weather", style = Typography.headlineLarge)
 
         when (val result = data) {
-            is Result.Loading -> Text("Loading")
+            is Result.Loading -> Text("Loading current weather")
             is Result.Error -> Text("Error: ${result.exception.message}", color = MaterialTheme.colorScheme.error)
             is Result.Success -> {
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(6.dp))
-                        .background(MaterialTheme.colorScheme.surfaceVariant)
-                ) {
-                    Text(result.data.message, modifier = Modifier.padding(16.dp))
-
-                    if(isFetching) {
-                        LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
-                    }
+                if(isFetching) {
+                    LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
                 }
+
+                WeatherCard(modifier = Modifier.fillMaxWidth(), weather = result.data)
             }
         }
 
-        Button(onClick = { viewModel.refresh() }) {
-            Text("Refetch")
+        Button(
+            enabled = !isFetching,
+            onClick = { viewModel.data.refetch() },
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text("Refresh")
         }
     }
 }
