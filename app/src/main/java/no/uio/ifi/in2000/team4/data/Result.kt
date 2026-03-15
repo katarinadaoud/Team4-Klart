@@ -1,4 +1,4 @@
-package no.uio.ifi.in2000.team4.ui.data
+package no.uio.ifi.in2000.team4.data
 
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.currentCoroutineContext

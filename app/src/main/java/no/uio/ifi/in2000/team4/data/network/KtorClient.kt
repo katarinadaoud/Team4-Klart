@@ -1,4 +1,4 @@
-package no.uio.ifi.in2000.team4.ui.data.network
+package no.uio.ifi.in2000.team4.data.network
 
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.cio.CIO

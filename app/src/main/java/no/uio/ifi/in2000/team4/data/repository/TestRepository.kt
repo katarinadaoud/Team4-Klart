@@ -1,4 +1,4 @@
-package no.uio.ifi.in2000.team4.ui.data.repository
+package no.uio.ifi.in2000.team4.data.repository
 
 import kotlinx.coroutines.delay
 
