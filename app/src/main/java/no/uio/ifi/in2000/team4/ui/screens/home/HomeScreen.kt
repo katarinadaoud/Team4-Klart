@@ -14,7 +14,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import no.uio.ifi.in2000.team4.data.query.Result
+import no.uio.ifi.in2000.team4.data.query.QueryState
 import no.uio.ifi.in2000.team4.ui.screens.home.components.WeatherCard
 import no.uio.ifi.in2000.team4.ui.theme.Typography
 
@@ -30,9 +30,9 @@ fun HomeScreen(
         Text("Weather", style = Typography.headlineLarge)
 
         when (val result = data) {
-            is Result.Loading -> Text("Loading current weather")
-            is Result.Error -> Text("Error: ${result.exception.message}", color = MaterialTheme.colorScheme.error)
-            is Result.Success -> {
+            is QueryState.Loading -> Text("Loading current weather")
+            is QueryState.Error -> Text("Error: ${result.exception.message}", color = MaterialTheme.colorScheme.error)
+            is QueryState.Success -> {
                 if(isFetching) {
                     LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
                 }

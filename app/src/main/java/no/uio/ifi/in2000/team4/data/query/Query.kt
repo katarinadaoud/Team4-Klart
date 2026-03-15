@@ -15,12 +15,12 @@ fun retryDelay(failureCount: Int): Long {
     return (1000.0 * 2.0.pow(failureCount.toDouble())).coerceAtMost(30000.0).toLong()
 }
 
-suspend fun <T> withRetry(retry: Int = 3, function: suspend () -> T): Result<T> {
+suspend fun <T> withRetry(retry: Int = 3, function: suspend () -> T): QueryState<T> {
     var exception: Exception? = null
 
     repeat(retry) { failureCount ->
         try {
-            return Result.Success(function())
+            return QueryState.Success(function())
         } catch (e: Exception) {
             currentCoroutineContext().ensureActive()
             exception = e
@@ -29,7 +29,7 @@ suspend fun <T> withRetry(retry: Int = 3, function: suspend () -> T): Result<T> 
         if (failureCount < (retry - 1)) delay(retryDelay(failureCount))
     }
 
-    return Result.Error(exception!!)
+    return QueryState.Error(exception!!)
 }
 
 class Query<T> (
@@ -39,8 +39,8 @@ class Query<T> (
     private val _isFetching: MutableStateFlow<Boolean> = MutableStateFlow(false)
     val isFetching: StateFlow<Boolean> = _isFetching.asStateFlow()
 
-    private val _state: MutableStateFlow<Result<T>> = MutableStateFlow(Result.Loading)
-    val state: StateFlow<Result<T>> = _state.asStateFlow()
+    private val _state: MutableStateFlow<QueryState<T>> = MutableStateFlow(QueryState.Loading)
+    val state: StateFlow<QueryState<T>> = _state.asStateFlow()
 
     private fun fetch() {
         if(isFetching.value) return
