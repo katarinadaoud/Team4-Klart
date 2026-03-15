@@ -1,0 +1,32 @@
+type: http_request
+model: http_request
+id: rq_PWmpzNWAeo
+createdAt: 2026-03-11T22:23:48.434365
+updatedAt: 2026-03-14T23:29:29.289665
+workspaceId: wk_wX5gD3mcAa
+folderId: fl_Jeaixz9Rv5
+authentication: {}
+authenticationType: null
+body:
+  text: |-
+    {
+      "locations": [
+        {
+          "area": "Oslo",
+          "latitude": ${[ lat ]},
+          "longitude": ${[ lon ]}
+        }
+      ]
+    }
+bodyType: application/json
+description: ''
+headers:
+- enabled: true
+  name: Content-Type
+  value: application/json
+  id: xvj2b5E9gH
+method: POST
+name: UV Forecast (Location)
+sortPriority: 0.0
+url: https://uv.nilu.no/api/forecast
+urlParameters: []

@@ -1,0 +1,18 @@
+type: http_request
+model: http_request
+id: rq_NLiZDdeL8M
+createdAt: 2026-03-09T13:02:11.424968
+updatedAt: 2026-03-14T23:19:10.061130
+workspaceId: wk_wX5gD3mcAa
+folderId: fl_q8Jd5DKydj
+authentication: {}
+authenticationType: null
+body: {}
+bodyType: null
+description: ''
+headers: []
+method: GET
+name: List Locations
+sortPriority: 0.0
+url: https://api.meteogate.eu/warnings/collections/warnings/locations
+urlParameters: []

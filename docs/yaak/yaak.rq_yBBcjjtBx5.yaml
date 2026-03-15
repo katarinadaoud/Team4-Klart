@@ -1,0 +1,31 @@
+type: http_request
+model: http_request
+id: rq_yBBcjjtBx5
+createdAt: 2026-03-11T22:26:27.351736
+updatedAt: 2026-03-14T23:28:29.209735
+workspaceId: wk_wX5gD3mcAa
+folderId: fl_Jeaixz9Rv5
+authentication: {}
+authenticationType: null
+body:
+  text: ''
+bodyType: null
+description: ''
+headers:
+- enabled: false
+  name: ''
+  value: ''
+  id: DFDtbsqVuA
+- enabled: true
+  name: ''
+  value: ''
+  id: vc5WIN0m62
+method: GET
+name: Air Measurements (All)
+sortPriority: 2000.0
+url: https://api-luftmalinger.miljodirektoratet.no/public/obs/utd
+urlParameters:
+- enabled: true
+  name: showinvalid
+  value: 'true'
+  id: sNfijvajtQ

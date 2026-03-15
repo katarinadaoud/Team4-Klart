@@ -1,0 +1,15 @@
+type: workspace
+model: workspace
+id: wk_wX5gD3mcAa
+createdAt: 2025-10-13T19:54:23.283404
+updatedAt: 2026-03-09T19:01:08.351228
+authentication: {}
+authenticationType: null
+description: ''
+headers: []
+name: IN2000
+encryptionKeyChallenge: null
+settingValidateCertificates: true
+settingFollowRedirects: true
+settingRequestTimeout: 0
+settingDnsOverrides: []

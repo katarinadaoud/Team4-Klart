@@ -1,0 +1,30 @@
+type: http_request
+model: http_request
+id: rq_dEXJvA4PsP
+createdAt: 2026-03-13T14:05:44.426082
+updatedAt: 2026-03-14T23:30:02.943585
+workspaceId: wk_wX5gD3mcAa
+folderId: fl_MdgWmTgtbA
+authentication: {}
+authenticationType: null
+body: {}
+bodyType: null
+description: ''
+headers: []
+method: GET
+name: Nowcast
+sortPriority: 0.0
+url: https://api.met.no/weatherapi/nowcast/2.0/complete.json
+urlParameters:
+- enabled: true
+  name: lat
+  value: '59.9088'
+  id: 8xXHk90Gr9
+- enabled: true
+  name: lon
+  value: '10.7457'
+  id: 9m9wm8CBgZ
+- enabled: true
+  name: ''
+  value: ''
+  id: kC3CInEUAm

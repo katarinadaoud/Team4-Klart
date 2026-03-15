@@ -1,0 +1,30 @@
+type: http_request
+model: http_request
+id: rq_D2cqu7QXbV
+createdAt: 2026-03-13T14:09:33.985590
+updatedAt: 2026-03-14T23:30:02.948856
+workspaceId: wk_wX5gD3mcAa
+folderId: fl_MdgWmTgtbA
+authentication: {}
+authenticationType: null
+body: {}
+bodyType: null
+description: ''
+headers: []
+method: GET
+name: Forecast
+sortPriority: 1000.0
+url: https://in2000.api.met.no/weatherapi/locationforecast/2.0/complete.json
+urlParameters:
+- enabled: true
+  name: lat
+  value: '59.9088'
+  id: C9MZWrxXcP
+- enabled: true
+  name: lon
+  value: '10.7457'
+  id: Pnaj7rdFWb
+- enabled: true
+  name: ''
+  value: ''
+  id: YZRrwXDeet
