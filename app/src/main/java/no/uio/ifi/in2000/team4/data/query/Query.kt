@@ -1,0 +1,66 @@
+package no.uio.ifi.in2000.team4.data.query
+
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
+import kotlin.math.pow
+
+// https://github.com/TanStack/query/blob/main/packages/query-core/src/retryer.ts#L48
+fun retryDelay(failureCount: Int): Long {
+    return (1000.0 * 2.0.pow(failureCount.toDouble())).coerceAtMost(30000.0).toLong()
+}
+
+suspend fun <T> withRetry(retry: Int = 3, function: suspend () -> T): QueryState<T> {
+    var exception: Exception? = null
+
+    repeat(retry) { failureCount ->
+        try {
+            return QueryState.Success(function())
+        } catch (e: Exception) {
+            currentCoroutineContext().ensureActive()
+            exception = e
+        }
+
+        if (failureCount < (retry - 1)) delay(retryDelay(failureCount))
+    }
+
+    return QueryState.Error(exception!!)
+}
+
+class Query<T> (
+    private val function: suspend () -> T,
+    private val scope: CoroutineScope
+) {
+    private val _isFetching: MutableStateFlow<Boolean> = MutableStateFlow(false)
+    val isFetching: StateFlow<Boolean> = _isFetching.asStateFlow()
+
+    private val _state: MutableStateFlow<QueryState<T>> = MutableStateFlow(QueryState.Loading)
+    val state: StateFlow<QueryState<T>> = _state.asStateFlow()
+
+    private fun fetch() {
+        if(isFetching.value) return
+
+        scope.launch {
+            _isFetching.value = true
+
+            _state.value = withRetry {
+                function()
+            }
+
+            _isFetching.value = false
+        }
+    }
+
+    fun refetch() {
+        fetch()
+    }
+
+    init {
+        fetch()
+    }
+}
