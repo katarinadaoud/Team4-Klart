@@ -20,14 +20,19 @@ import kotlinx.serialization.Serializable
 import no.uio.ifi.in2000.team4.ui.components.navbar.Navbar
 import no.uio.ifi.in2000.team4.ui.components.navbar.NavbarItem
 import no.uio.ifi.in2000.team4.ui.screens.home.HomeScreen
+import no.uio.ifi.in2000.team4.ui.screens.map.MapScreen
 import no.uio.ifi.in2000.team4.ui.theme.Team4Theme
 
 @Serializable
 data object Home
 
+@Serializable
+data object MapRoute
+
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        org.maplibre.android.MapLibre.getInstance(this)
         enableEdgeToEdge()
         setContent {
             Team4Theme {
@@ -51,7 +56,7 @@ class MainActivity : ComponentActivity() {
                             )
                             NavbarItem(
                                 selected = false,
-                                onClick = {},
+                                onClick = { navController.navigate(MapRoute) },
                                 label = "Maps",
                                 icon = Icons.Filled.Map,
                             )
@@ -70,6 +75,7 @@ class MainActivity : ComponentActivity() {
                         modifier = Modifier.padding(innerPadding)
                     ) {
                         composable<Home> { HomeScreen() }
+                        composable<MapRoute> { MapScreen() }
                     }
                 }
             }
