@@ -24,7 +24,7 @@ import org.maplibre.android.style.sources.TileSet
  */
 @Composable
 fun MapScreen(
-    modifier: Modifier = Modifier.fillMaxSize(),
+    modifier: Modifier = Modifier,
     target: LatLng = LatLng(39.8, -98.5), // Centered on US
     zoom: Double = 2.0,
     wmsUrl: String = "https://mesonet.agron.iastate.edu/cgi-bin/wms/nexrad/n0r.cgi?" +
@@ -54,7 +54,7 @@ fun MapScreen(
                 }
             }
         },
-        modifier = modifier
+        modifier = modifier.fillMaxSize()
     )
 }
 
