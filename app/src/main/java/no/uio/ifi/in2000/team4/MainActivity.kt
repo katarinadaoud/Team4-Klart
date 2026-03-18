@@ -63,7 +63,7 @@ class MainActivity : ComponentActivity() {
                             )
                             NavbarItem(
                                 selected = false,
-                                onClick = {},
+                                onClick = { navController.navigate(Alerts) },
                                 label = "Alerts",
                                 icon = Icons.Filled.Warning,
                             )
