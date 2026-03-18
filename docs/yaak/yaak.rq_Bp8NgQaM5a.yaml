@@ -2,7 +2,7 @@ type: http_request
 model: http_request
 id: rq_Bp8NgQaM5a
 createdAt: 2026-03-14T23:46:13.048832
-updatedAt: 2026-03-14T23:50:45.041056
+updatedAt: 2026-03-18T01:34:19.254372
 workspaceId: wk_wX5gD3mcAa
 folderId: fl_r7siFEjiK9
 authentication: {}
@@ -49,10 +49,6 @@ urlParameters:
   value: 'true'
   id: XAdxT6NysB
 - enabled: true
-  name: time
-  value: ${[ timestamp.format(date='', format=b64'eXl5eS1NTS1kZA') ]}T00:00:00Z
-  id: SSDI8kBn6a
-- enabled: true
   name: width
   value: '256'
   id: ZJdurfGWfz
@@ -67,4 +63,4 @@ urlParameters:
 - enabled: true
   name: ''
   value: ''
-  id: 98zFZ50ahs
+  id: HpnJAVX8KN
