@@ -17,27 +17,50 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import kotlinx.serialization.Serializable
 import no.uio.ifi.in2000.team4.ui.components.navbar.Navbar
 import no.uio.ifi.in2000.team4.ui.components.navbar.NavbarItem
+import no.uio.ifi.in2000.team4.ui.screens.home.AlertScreen
 import no.uio.ifi.in2000.team4.ui.screens.home.HomeScreen
 
 // Hentet inspirasjon herfra: https://developer.android.com/guide/navigation/use-graph/navigate
 
 /* TODO:
     Prototype: Funksjoner og klasser må legges i egne filer til slutt
-    NavHost kan også skilles ut til egen composable
+    NavHost kan også skilles ut til egen composable, hvis det ikke blir for Uncle Bob
  */
-@Serializable
-/* data */ object Home
 
-// Denne løser ennå ikke onClick. Screens og top/bottom bar bør i følge Android ikke kjenne til navController
-enum class BottomNavbarItems(val label: String, val icon: ImageVector) {
-    HOME(label = "Home", icon = Icons.Filled.Home),
-    FORECAST(label = "Forecast", icon = Icons.Filled.Thunderstorm),
-    MAPS(label = "Maps", icon = Icons.Filled.Map),
-    ALERTS(label = "Alerts", icon = Icons.Filled.Warning)
+/*
+https://developer.android.com/guide/navigation/design/type-safety
+// Define a home route that doesn't take any arguments
+@Serializable object Home
+
+// Define a profile route that takes an ID
+@Serializable
+data class Profile(val id: String)
+ */
+
+
+@Serializable
+sealed interface Route {
+    @Serializable object Home : Route
+    @Serializable object Forecast : Route
+    @Serializable object Maps : Route
+    @Serializable object Alerts : Route
+}
+
+// Enum class er kanskje bedre enn data class her. Sikrer mot duplikater og enum class settes vel ved compile time.
+enum class BottomNavbarItems(
+    val label: String,
+    val icon: ImageVector,
+    val route: Route
+) {
+    HOME(label = "Home", icon = Icons.Filled.Home, route = Route.Home),
+    FORECAST(label = "Forecast", icon = Icons.Filled.Thunderstorm, route = Route.Forecast),
+    MAPS(label = "Maps", icon = Icons.Filled.Map, route = Route.Maps),
+    ALERTS(label = "Alerts", icon = Icons.Filled.Warning, route = Route.Alerts)
 }
 
 @Serializable
@@ -48,32 +71,59 @@ data object Alerts
 
 @Composable
 fun Team4App() {
-    val navController = rememberNavController()
 
-    // Setter "startskjerm" i bottomBar
-    var activeNavbarItem by remember { mutableStateOf(BottomNavbarItems.HOME)}
+    // Setter aktiv navbarItem i bottomBar
+    // TODO: Sjekke opp hvordan jeg skal lagre denne.
+    var activeNavbarItem by remember { mutableStateOf(BottomNavbarItems.HOME)} // Sjekk opp her: https://github.com/android/codelab-android-compose/blob/end/NavigationCodelab/app/src/main/java/com/example/compose/rally/RallyActivity.kt
+
+    // TODO: Vi er på navigation2. Navigation3 er nytt fra jan 2026. Sjekke ut fordeler og ulemper med nav3?
+    val navController = rememberNavController()
+    val navBackStackEntry by navController.currentBackStackEntryAsState()
+
+//    val activeNavbarItem = BottomNavbarItems.entries.find { item ->
+//        // TODO: Fortsette her
+//    }
+
+
+
 
     Scaffold(
         modifier = Modifier.fillMaxSize(),
-        bottomBar = { BottomNavbarAuto(
+        bottomBar = { BottomNavbar(
             activeNavbarItem = activeNavbarItem,
-            onNavbarItemClick = { activeNavbarItem = it }
-            // TODO: Må sendes til navHost.
-        ) }
+            onNavbarItemClick = { navbarItem ->
+                activeNavbarItem = navbarItem
+                navController // // https://developer.android.com/codelabs/jetpack-compose-navigation#4
+                    .navigate(route = navbarItem.route) {
+                        // https://github.com/android/codelab-android-compose/blob/end/NavigationCodelab/app/src/main/java/com/example/compose/rally/RallyNavHost.kt
+                        // Avoids building up av large stack of destinations as users select items
+                        popUpTo(Route.Home) { saveState = true }
+                        // Avoids multiple copies of the same destination on the back stack
+                        launchSingleTop = true
+                        // Restore state when reselecting a previously selected item
+                        restoreState = true
+                    }
+                }
+            )
+        }
     ) { innerPadding ->
+        // TODO: Spm: Er det noe poeng å lage en egen metode for denne?
         NavHost(
             navController = navController,
-            startDestination = Home,
+            startDestination = Route.Home,
             modifier = Modifier.padding(innerPadding)
         ) {
-            composable<Home> { HomeScreen() }
+            composable<Route.Home> { HomeScreen() }
+            composable<Route.Forecast> { /* ForecastScreen() */ }
+            composable<Route.Maps> { /* MapsScreen() */ }
+            composable<Route.Alerts> { AlertScreen() }
         }
     }
 }
 
-// Dårlig navn. Måtte bare ha noe for å skille mellom de to funksjonene mens jeg testet ut løsninger
+// Done!
 @Composable
-fun BottomNavbarAuto(
+fun BottomNavbar(
     activeNavbarItem: BottomNavbarItems,
     onNavbarItemClick: (BottomNavbarItems) -> Unit
 ) {
@@ -81,40 +131,10 @@ fun BottomNavbarAuto(
         BottomNavbarItems.entries.forEach { navbarItem  ->
             NavbarItem(
                 selected = navbarItem == activeNavbarItem,
-                onClick = {onNavbarItemClick(navbarItem)},
+                onClick = { onNavbarItemClick(navbarItem) },
                 label = navbarItem.label,
                 icon = navbarItem.icon
             )
         }
-    }
-}
-
-@Composable
-fun BottomNavbar() {
-    Navbar {
-        NavbarItem(
-            selected = true,
-            onClick = { /* navController.navigate(Home) */ },
-            label = "Home",
-            icon = Icons.Filled.Home,
-        )
-        NavbarItem(
-            selected = false,
-            onClick = {},
-            label = "Forecast",
-            icon = Icons.Filled.Thunderstorm,
-        )
-        NavbarItem(
-            selected = false,
-            onClick = {},
-            label = "Maps",
-            icon = Icons.Filled.Map,
-        )
-        NavbarItem(
-            selected = false,
-            onClick = {},
-            label = "Alerts",
-            icon = Icons.Filled.Warning,
-        )
     }
 }
