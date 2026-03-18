@@ -1,10 +1,10 @@
-package no.uio.ifi.in2000.team4.data.warnings
+package no.uio.ifi.in2000.team4.data.alerts
 
 import io.ktor.client.request.get
 import io.ktor.client.statement.bodyAsText
 import no.uio.ifi.in2000.team4.data.network.KtorClient
 import no.uio.ifi.in2000.team4.data.network.PermissiveJson
-import no.uio.ifi.in2000.team4.data.warnings.models.dtos.CapResponseDto
+import no.uio.ifi.in2000.team4.data.alerts.models.dtos.CapResponseDto
 
 class CapDatasource {
     suspend fun fromJsonUrl(url: String): CapResponseDto {
