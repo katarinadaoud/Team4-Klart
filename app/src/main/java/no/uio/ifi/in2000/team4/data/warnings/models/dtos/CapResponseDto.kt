@@ -3,12 +3,18 @@ package no.uio.ifi.in2000.team4.data.warnings.models.dtos
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
+// Definitions are based on the Meteoalarm CAP Profile
+// https://gitlab.com/meteoalarm-pm-group/documents/-/raw/master/MeteoAlarm_CAP_Profile_v2.0.pdf?inline=true
+
 @Serializable
 data class CapResponseDto (
     val identifier: String,
     val sender: String, // Globally unique identifier for sender
     val sent: String,
     val status: CapStatus,
+    val msgType: CapMessageType,
+    val scope: CapScope,
+
     val info: List<CapInfo>
 )
 
@@ -31,6 +37,42 @@ enum class CapStatus {
 }
 
 @Serializable
+enum class CapMessageType {
+    @SerialName("Alert")
+    ALERT,
+
+    @SerialName("Update")
+    UPDATE,
+
+    @SerialName("Cancel")
+    CANCEL,
+
+    @SerialName("Ack")
+    ACK,
+
+    @SerialName("Error")
+    ERROR,
+}
+
+@Serializable
+enum class CapScope {
+    @SerialName("Public")
+    PUBLIC,
+
+    @SerialName("Restricted")
+    RESTRICTED,
+
+    @SerialName("Ack")
+    ACK,
+
+    @SerialName("Error")
+    ERROR,
+
+    @SerialName("Private")
+    PRIVATE,
+}
+
+@Serializable
 data class CapInfo(
     val language: String = "en-US",
     val category: List<CapCategory>,
@@ -42,17 +84,19 @@ data class CapInfo(
     val responseType: List<CapResponseType> = emptyList(),
 
     val eventCode: List<CapValue> = emptyList(),
+
+    // awareness_level and awareness_type are always present
     val parameter: List<CapValue> = emptyList(),
 
     val effective: String? = null,
-    val onset: String? = null,
-    val expires: String? = null,
+    val onset: String,
+    val expires: String,
 
-    val senderName: String? = null,
-    val headline: String? = null,
-    val description: String? = null,
-    val instruction: String? = null,
-    val web: String? = null,
+    val senderName: String,
+    val headline: String,
+    val description: String,
+    val instruction: String,
+    val web: String,
     val contact: String? = null,
 
     val area: List<CapArea> = emptyList()
@@ -196,5 +240,7 @@ data class CapArea(
     val polygon: List<String> = emptyList(),
     val circle: List<String> = emptyList(),
 
+    // Might include an EMMA_ID which can be used to look
+    // up a predefined polygon area
     val geocode: List<CapValue> = emptyList(),
 )
