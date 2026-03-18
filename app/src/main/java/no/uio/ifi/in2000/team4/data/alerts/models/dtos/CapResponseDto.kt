@@ -83,6 +83,7 @@ data class CapInfo(
     val certainty: CapCertainty,
     val responseType: List<CapResponseType> = emptyList(),
 
+    // https://docs.oasis-open.org/emergency/etl/v1.0/etl-v1.0.html
     val eventCode: List<CapValue> = emptyList(),
 
     // awareness_level and awareness_type are always present
@@ -239,8 +240,5 @@ data class CapArea(
 
     val polygon: List<String> = emptyList(),
     val circle: List<String> = emptyList(),
-
-    // Might include an EMMA_ID which can be used to look
-    // up a predefined polygon area
     val geocode: List<CapValue> = emptyList(),
 )
