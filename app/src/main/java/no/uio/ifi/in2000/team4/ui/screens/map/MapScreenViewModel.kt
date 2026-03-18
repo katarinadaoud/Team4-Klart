@@ -1,17 +1,30 @@
 package no.uio.ifi.in2000.team4.ui.screens.map
 
 import androidx.lifecycle.ViewModel
-import org.maplibre.android.geometry.LatLng
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+
+data class MapUiState(
+    val center: Coordinates = OSLO,
+    val zoom: Double = 5.0,
+    val activeLayer: WmsLayer = WmsLayer.PRECIPITATION
+)
 
 class MapScreenViewModel : ViewModel() {
-    // Current map target
-    var target = LatLng(39.8, -98.5)
-    
-    // Current zoom level
-    var zoom = 2.0
-    
-    // WMS URL for weather overlay
-    var wmsUrl = "https://mesonet.agron.iastate.edu/cgi-bin/wms/nexrad/n0r.cgi?" +
-            "service=WMS&request=GetMap&layers=nexrad-n0r-900913&format=image/png&transparent=true" +
-            "&version=1.1.1&height=256&width=256&srs=EPSG:3857&bbox={bbox-epsg-3857}"
+
+    private val _uiState = MutableStateFlow(MapUiState())
+    val uiState: StateFlow<MapUiState> = _uiState.asStateFlow()
+
+    fun updateCenter(coordinates: Coordinates) {
+        _uiState.value = _uiState.value.copy(center = coordinates)
+    }
+
+    fun updateZoom(zoom: Double) {
+        _uiState.value = _uiState.value.copy(zoom = zoom)
+    }
+
+    fun selectLayer(layer: WmsLayer) {
+        _uiState.value = _uiState.value.copy(activeLayer = layer)
+    }
 }
