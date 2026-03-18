@@ -9,6 +9,7 @@ import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -73,10 +74,13 @@ fun MapScreen(
         }
     }
 
-    // Update WMS layer when selection changes
     val activeLayer = uiState.activeLayer
-    mapLibreMap?.style?.let { style ->
-        replaceWeatherLayer(style, activeLayer)
+
+    // Only update WMS layer when the selection actually changes
+    LaunchedEffect(activeLayer) {
+        mapLibreMap?.style?.let { style ->
+            replaceWeatherLayer(style, activeLayer)
+        }
     }
 
     Box(modifier = Modifier.fillMaxSize()) {
