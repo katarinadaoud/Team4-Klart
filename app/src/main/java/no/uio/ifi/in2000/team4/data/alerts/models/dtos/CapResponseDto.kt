@@ -114,14 +114,14 @@ data class CapInfo(
 
     fun getAwarenessLevel(): AwarenessLevel {
         val awarenessParameter = getParameter("awareness_level")
-        val code = awarenessParameter.first().split(";").first().toInt();
+        val code = awarenessParameter.first().split(";").first().toInt()
 
         return AwarenessLevel.fromCode(code)
     }
 
     fun getAwarenessType(): AwarenessType {
         val awarenessParameter = getParameter("awareness_type")
-        val code = awarenessParameter.first().split(";").first().toInt();
+        val code = awarenessParameter.first().split(";").first().toInt()
 
         return AwarenessType.fromCode(code)
     }
