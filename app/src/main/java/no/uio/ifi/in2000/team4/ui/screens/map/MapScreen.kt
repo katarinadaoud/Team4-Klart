@@ -3,10 +3,6 @@ package no.uio.ifi.in2000.team4.ui.screens.map
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.FilledTonalButton
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -25,6 +21,7 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.viewmodel.compose.viewModel
 import no.uio.ifi.in2000.team4.BuildConfig
+import no.uio.ifi.in2000.team4.ui.screens.map.components.LayerSelector
 import org.maplibre.android.camera.CameraPosition
 import org.maplibre.android.geometry.LatLng
 import org.maplibre.android.maps.MapLibreMap
@@ -45,7 +42,8 @@ private const val WEATHER_LAYER_ID = "weather-layer"
  */
 @Composable
 fun MapScreen(
-    initialCenter: Coordinates = OSLO,
+    modifier: Modifier = Modifier,
+    initialCenter: LatLng = OSLO,
     viewModel: MapScreenViewModel = viewModel()
 ) {
     val uiState by viewModel.uiState.collectAsState()
@@ -83,7 +81,7 @@ fun MapScreen(
         }
     }
 
-    Box(modifier = Modifier.fillMaxSize()) {
+    Box(modifier = modifier.fillMaxSize()) {
         AndroidView(
             factory = {
                 mapView.apply {
@@ -91,7 +89,7 @@ fun MapScreen(
                         mapLibreMap = map
 
                         map.cameraPosition = CameraPosition.Builder()
-                            .target(LatLng(initialCenter.latitude, initialCenter.longitude))
+                            .target(initialCenter)
                             .zoom(uiState.zoom)
                             .build()
 
@@ -114,32 +112,6 @@ fun MapScreen(
                 .align(Alignment.TopEnd)
                 .padding(16.dp)
         )
-    }
-}
-
-@Composable
-private fun LayerSelector(
-    activeLayer: WmsLayer,
-    onLayerSelected: (WmsLayer) -> Unit,
-    modifier: Modifier = Modifier
-) {
-    var expanded by remember { mutableStateOf(false) }
-
-    Box(modifier = modifier) {
-        FilledTonalButton(onClick = { expanded = true }) {
-            Text(activeLayer.displayName)
-        }
-        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
-            WmsLayer.entries.forEach { layer ->
-                DropdownMenuItem(
-                    text = { Text(layer.displayName) },
-                    onClick = {
-                        onLayerSelected(layer)
-                        expanded = false
-                    }
-                )
-            }
-        }
     }
 }
 
