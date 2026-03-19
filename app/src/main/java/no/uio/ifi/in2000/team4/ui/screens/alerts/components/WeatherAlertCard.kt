@@ -1,9 +1,7 @@
 package no.uio.ifi.in2000.team4.ui.screens.alerts.components
 
-import android.R
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
@@ -15,16 +13,21 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
-import no.uio.ifi.in2000.team4.data.alerts.models.AwarenessLevel
 import no.uio.ifi.in2000.team4.data.alerts.models.WeatherAlert
-import no.uio.ifi.in2000.team4.data.alerts.models.dtos.CapSeverity
-import no.uio.ifi.in2000.team4.ui.theme.Typography
+
+enum class WeatherAlertCardVariant {
+    Minimal,
+    Detailed
+}
 
 @Composable
-fun WeatherAlertCard(modifier: Modifier = Modifier, alert: WeatherAlert) {
+fun WeatherAlertCard(
+    modifier: Modifier = Modifier,
+    alert: WeatherAlert,
+    variant: WeatherAlertCardVariant = WeatherAlertCardVariant.Minimal
+) {
     Column(
         modifier = modifier
             .clip(RoundedCornerShape(8.dp))
@@ -49,53 +52,40 @@ fun WeatherAlertCard(modifier: Modifier = Modifier, alert: WeatherAlert) {
             }
         }
 
-        Column(modifier = Modifier.padding(top = 16.dp).padding(horizontal = 4.dp)) {
-            if(alert.description != null) {
-                Text("Beskrivelse", fontWeight = FontWeight.Medium)
-                Text(alert.description, lineHeight = 1.2.em)
-            }
+        if (variant == WeatherAlertCardVariant.Detailed) {
+            AlertDetails(modifier = Modifier.padding(top = 16.dp), alert = alert)
         }
     }
 }
 
 @Composable
-fun LevelIndicator(level: AwarenessLevel) {
-    Box(
-        modifier = Modifier
-            .clip(RoundedCornerShape(6.dp))
-            .background(MaterialTheme.colorScheme.errorContainer)
-            .padding(horizontal = 16.dp, vertical = 2.dp)
+fun AlertDetails(modifier: Modifier = Modifier, alert: WeatherAlert) {
+    Column(
+        modifier = modifier
+            .padding(horizontal = 4.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        Text(
-            level.code.toString(),
-            style = MaterialTheme.typography.displaySmall,
-            fontWeight = FontWeight.Medium,
-            color = MaterialTheme.colorScheme.error
-        )
+        if (alert.impacts.isNotEmpty()) {
+            Column {
+                Text("Impacts", fontWeight = FontWeight.Medium)
+                alert.impacts.forEach {
+                    Text(it, lineHeight = 1.2.em)
+                }
+            }
+        }
+
+        if (alert.instructions != null) {
+            Column {
+                Text("Instructions", fontWeight = FontWeight.Medium)
+                Text(alert.instructions, lineHeight = 1.2.em)
+            }
+        }
+
+        if (alert.description != null) {
+            Column {
+                Text("Description", fontWeight = FontWeight.Medium)
+                Text(alert.description, lineHeight = 1.2.em)
+            }
+        }
     }
 }
-
-//        Text(alert.level.toString(), style = Typography.labelLarge)
-//        Text(alert.title, style = Typography.headlineMedium)
-//
-//        val locations = alert.areas.map { it.areaDesc }.joinToString(", ")
-//
-//        Column(
-//            modifier = Modifier.padding(top = 8.dp),
-//            verticalArrangement = Arrangement.spacedBy(16.dp),
-//        ) {
-//            Column {
-//                Text("Location: $locations")
-//                Text("From: ${alert.effective.from}")
-//                Text("To: ${alert.effective.to}")
-//            }
-//
-//            Text(alert.description ?: "No description")
-//            Text(alert.instructions ?: "No instructions")
-//
-//            alert.impacts.forEach {
-//                Text(it)
-//            }
-//
-//            Text("Sent: ${alert.sent}")
-//        }

@@ -6,8 +6,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -18,6 +16,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import no.uio.ifi.in2000.team4.data.query.QueryState
 import no.uio.ifi.in2000.team4.ui.screens.alerts.components.WeatherAlertCard
+import no.uio.ifi.in2000.team4.ui.screens.alerts.components.WeatherAlertCardVariant
 import no.uio.ifi.in2000.team4.ui.theme.Typography
 
 @Composable
@@ -50,7 +49,8 @@ fun AlertsScreen(
                     items(result.data, key = { it.id }) { alert ->
                         WeatherAlertCard(
                             modifier = Modifier.fillMaxWidth(),
-                            alert = alert
+                            alert = alert,
+                            variant = WeatherAlertCardVariant.Detailed
                         )
                     }
                 }
