@@ -36,7 +36,32 @@ fun AlertsScreen(
             is QueryState.Loading -> Text("Loading JSON CAP from S3")
             is QueryState.Error -> Text("Error: ${result.exception.message}", color = MaterialTheme.colorScheme.error)
             is QueryState.Success -> {
-                Text(result.data.toString())
+                Column {
+                    Text(result.data.level.toString(), style = Typography.labelLarge)
+                    Text(result.data.title, style = Typography.headlineMedium)
+
+                    val locations = result.data.areas.map { it.areaDesc }.joinToString(", ")
+
+                    Column(
+                        modifier = Modifier.padding(top = 8.dp),
+                        verticalArrangement = Arrangement.spacedBy(16.dp),
+                    ) {
+                        Column {
+                            Text("Location: $locations")
+                            Text("From: ${result.data.effective.from}")
+                            Text("To: ${result.data.effective.to}")
+                        }
+
+                        Text(result.data.description ?: "No description")
+                        Text(result.data.instructions ?: "No instructions")
+
+                        result.data.impacts.forEach {
+                            Text(it)
+                        }
+
+                        Text("Sent: ${result.data.sent}")
+                    }
+                }
             }
         }
     }

@@ -2,11 +2,11 @@ package no.uio.ifi.in2000.team4.ui.screens.alerts
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import no.uio.ifi.in2000.team4.data.alerts.AlertsRepository
 import no.uio.ifi.in2000.team4.data.query.Query
-import no.uio.ifi.in2000.team4.data.alerts.CapDatasource
 
 class AlertsScreenViewModel : ViewModel() {
-    private val capDatasource = CapDatasource()
+    private val alertsRepository = AlertsRepository()
 
-    val data = Query({ capDatasource.fromJsonUrl("https://meteo.fra1.digitaloceanspaces.com/api/archive/warnings/3cda6ded-1a37-4bf1-8acf-6fe144b66d29.json?AWSAccessKeyId=DO00LYPLJBWUUWC6D6NU&Expires=1773858398&Signature=hO222kJaer5nUS076OUrniHoy4Q%3D") }, viewModelScope)
+    val data = Query({ alertsRepository.fromJsonUrl("https://meteo.fra1.digitaloceanspaces.com/api/archive/warnings/ba9af1e0-5e64-46a3-a1b6-178740ddf1ad.json?AWSAccessKeyId=DO00LYPLJBWUUWC6D6NU&Expires=1773887487&Signature=unv6MF21O24i3HgAxZxJOi8%2FzA4%3D") }, viewModelScope)
 }
