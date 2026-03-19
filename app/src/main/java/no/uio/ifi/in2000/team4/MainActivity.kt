@@ -21,6 +21,7 @@ import no.uio.ifi.in2000.team4.ui.components.navbar.Navbar
 import no.uio.ifi.in2000.team4.ui.components.navbar.NavbarItem
 import no.uio.ifi.in2000.team4.ui.screens.home.HomeScreen
 import no.uio.ifi.in2000.team4.ui.screens.map.MapScreen
+import org.maplibre.android.MapLibre
 import no.uio.ifi.in2000.team4.ui.theme.Team4Theme
 
 @Serializable
@@ -32,9 +33,7 @@ data object MapRoute
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-
-        org.maplibre.android.MapLibre.getInstance(this)
-
+        MapLibre.getInstance(this)
         enableEdgeToEdge()
         setContent {
             Team4Theme {
