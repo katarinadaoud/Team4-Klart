@@ -100,10 +100,10 @@ data class CapInfo(
     val expires: String,
 
     val senderName: String,
-    val headline: String,
-    val description: String,
-    val instruction: String,
-    val web: String,
+    val headline: String? = null,
+    val description: String? = null,
+    val instruction: String? = null,
+    val web: String? = null,
     val contact: String? = null,
 
     val area: List<CapArea> = emptyList()
