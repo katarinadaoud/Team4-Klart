@@ -2,12 +2,14 @@ package no.uio.ifi.in2000.team4.data.alerts.models.dtos
 
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
+import no.uio.ifi.in2000.team4.data.alerts.models.AwarenessLevel
+import no.uio.ifi.in2000.team4.data.alerts.models.AwarenessType
 
 // Definitions are based on the Meteoalarm CAP Profile
 // https://gitlab.com/meteoalarm-pm-group/documents/-/raw/master/MeteoAlarm_CAP_Profile_v2.0.pdf?inline=true
 
 @Serializable
-data class CapResponseDto (
+data class CapResponseDto(
     val identifier: String,
     val sender: String, // Globally unique identifier for sender
     val sent: String,
@@ -16,7 +18,11 @@ data class CapResponseDto (
     val scope: CapScope,
 
     val info: List<CapInfo>
-)
+) {
+    fun getInfoByLanguage(lang: String): CapInfo? {
+        return info.find { it.language.startsWith(lang) }
+    }
+}
 
 @Serializable
 enum class CapStatus {
@@ -101,7 +107,25 @@ data class CapInfo(
     val contact: String? = null,
 
     val area: List<CapArea> = emptyList()
-)
+) {
+    fun getParameter(name: String): List<String> {
+        return parameter.filter { it.valueName == name }.map { it.value }
+    }
+
+    fun getAwarenessLevel(): AwarenessLevel {
+        val awarenessParameter = getParameter("awareness_level")
+        val code = awarenessParameter.first().split(";").first().toInt();
+
+        return AwarenessLevel.fromCode(code)
+    }
+
+    fun getAwarenessType(): AwarenessType {
+        val awarenessParameter = getParameter("awareness_type")
+        val code = awarenessParameter.first().split(";").first().toInt();
+
+        return AwarenessType.fromCode(code)
+    }
+}
 
 @Serializable
 enum class CapCategory {
