@@ -13,22 +13,11 @@ import androidx.compose.material.icons.filled.Thunderstorm
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Scaffold
 import androidx.compose.ui.Modifier
-import androidx.navigation.compose.NavHost
-import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
-import kotlinx.serialization.Serializable
 import no.uio.ifi.in2000.team4.ui.components.navbar.Navbar
 import no.uio.ifi.in2000.team4.ui.components.navbar.NavbarItem
-import no.uio.ifi.in2000.team4.ui.screens.home.HomeScreen
-import no.uio.ifi.in2000.team4.ui.screens.map.MapScreen
 import org.maplibre.android.MapLibre
 import no.uio.ifi.in2000.team4.ui.theme.Team4Theme
-
-@Serializable
-data object Home
-
-@Serializable
-data object MapRoute
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -70,14 +59,7 @@ class MainActivity : ComponentActivity() {
                         }
                     }
                 ) { innerPadding ->
-                    NavHost(
-                        startDestination = Home,
-                        navController = navController,
-                        modifier = Modifier.padding(innerPadding)
-                    ) {
-                        composable<Home> { HomeScreen() }
-                        composable<MapRoute> { MapScreen() }
-                    }
+                    Team4App(navController, Modifier.padding(innerPadding))
                 }
             }
         }

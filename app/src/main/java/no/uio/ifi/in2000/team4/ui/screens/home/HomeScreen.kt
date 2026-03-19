@@ -31,9 +31,13 @@ fun HomeScreen(
 
         when (val result = data) {
             is QueryState.Loading -> Text("Loading current weather")
-            is QueryState.Error -> Text("Error: ${result.exception.message}", color = MaterialTheme.colorScheme.error)
+            is QueryState.Error -> Text(
+                "Error: ${result.exception.message}",
+                color = MaterialTheme.colorScheme.error
+            )
+
             is QueryState.Success -> {
-                if(isFetching) {
+                if (isFetching) {
                     LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
                 }
 
