@@ -8,9 +8,13 @@ import androidx.navigation.compose.composable
 import kotlinx.serialization.Serializable
 import no.uio.ifi.in2000.team4.ui.screens.alerts.AlertsScreen
 import no.uio.ifi.in2000.team4.ui.screens.home.HomeScreen
+import no.uio.ifi.in2000.team4.ui.screens.map.MapScreen
 
 @Serializable
 data object Home
+
+@Serializable
+data object Map
 
 @Serializable
 data object Alerts
@@ -26,6 +30,7 @@ fun Team4App(
         modifier = modifier
     ) {
         composable<Home> { HomeScreen() }
+        composable<Map> { MapScreen() }
         composable<Alerts> { AlertsScreen() }
     }
 }

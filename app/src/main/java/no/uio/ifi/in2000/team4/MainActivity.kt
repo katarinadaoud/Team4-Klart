@@ -46,7 +46,7 @@ class MainActivity : ComponentActivity() {
                             )
                             NavbarItem(
                                 selected = false,
-                                onClick = { navController.navigate(MapRoute) },
+                                onClick = { navController.navigate(Map) },
                                 label = "Maps",
                                 icon = Icons.Filled.Map,
                             )
