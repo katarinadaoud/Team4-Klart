@@ -73,3 +73,44 @@ curl -X POST 'https://uv.nilu.no/api/forecast' \
 ```sh
 curl -X GET 'https://uv.nilu.no/api/grid?forecasttype=1'
 ```
+
+---
+
+## Setting up API keys (secrets)
+
+The project uses [secrets-gradle-plugin](https://github.com/google/secrets-gradle-plugin) to keep API keys out of Git.
+
+### Step by step
+
+1. **Open `local.properties`** in the project root directory.
+   This file already exists (Android Studio creates it automatically with `sdk.dir`), and it is **gitignored** so it will never be pushed.
+
+2. **Add your keys** at the bottom of the file:
+   ```properties
+   PROTOMAPS_API_KEY=your_key_here
+   ```
+
+3. **Sync the project** in Android Studio (`File → Sync Project with Gradle Files`, or click the elephant icon in the toolbar).
+
+4. **Done!** The keys are now available in code via `BuildConfig`:
+   ```kotlin
+   BuildConfig.PROTOMAPS_API_KEY
+   ```
+
+### Adding a new secret
+
+When you need to introduce a new API key to the project:
+
+1. **Add a placeholder** to `local.defaults.properties` (this file is committed):
+   ```properties
+   NEW_API_KEY=YOUR_NEW_API_KEY_HERE
+   ```
+2. **Add the real value** to your own `local.properties`:
+   ```properties
+   NEW_API_KEY=actual_key_value
+   ```
+3. **Access it in code** via `BuildConfig.NEW_API_KEY`.
+4. **Share the real key** with teammates so they can add it to their own `local.properties`.
+
+> [!WARNING]
+> Never commit real API keys to Git. If you accidentally do, notify the team immediately so the key can be rotated.
