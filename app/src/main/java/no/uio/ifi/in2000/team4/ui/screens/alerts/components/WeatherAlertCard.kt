@@ -1,0 +1,91 @@
+package no.uio.ifi.in2000.team4.ui.screens.alerts.components
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.em
+import no.uio.ifi.in2000.team4.data.alerts.models.WeatherAlert
+
+enum class WeatherAlertCardVariant {
+    Minimal,
+    Detailed
+}
+
+@Composable
+fun WeatherAlertCard(
+    modifier: Modifier = Modifier,
+    alert: WeatherAlert,
+    variant: WeatherAlertCardVariant = WeatherAlertCardVariant.Minimal
+) {
+    Column(
+        modifier = modifier
+            .clip(RoundedCornerShape(8.dp))
+            .background(MaterialTheme.colorScheme.surfaceContainer)
+            .padding(16.dp)
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(16.dp)
+        ) {
+            LevelIndicator(level = alert.level)
+
+            Column {
+                val locations = alert.areas.joinToString(", ") { it.areaDesc }
+
+                Text(
+                    locations,
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.secondary,
+                )
+                Text(alert.title, style = MaterialTheme.typography.headlineSmall, lineHeight = 1.em)
+            }
+        }
+
+        if (variant == WeatherAlertCardVariant.Detailed) {
+            AlertDetails(modifier = Modifier.padding(top = 16.dp), alert = alert)
+        }
+    }
+}
+
+@Composable
+fun AlertDetails(modifier: Modifier = Modifier, alert: WeatherAlert) {
+    Column(
+        modifier = modifier
+            .padding(horizontal = 4.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp)
+    ) {
+        if (alert.impacts.isNotEmpty()) {
+            Column {
+                Text("Impacts", fontWeight = FontWeight.Medium)
+                alert.impacts.forEach {
+                    Text(it, lineHeight = 1.2.em)
+                }
+            }
+        }
+
+        if (alert.instructions != null) {
+            Column {
+                Text("Instructions", fontWeight = FontWeight.Medium)
+                Text(alert.instructions, lineHeight = 1.2.em)
+            }
+        }
+
+        if (alert.description != null) {
+            Column {
+                Text("Description", fontWeight = FontWeight.Medium)
+                Text(alert.description, lineHeight = 1.2.em)
+            }
+        }
+    }
+}
