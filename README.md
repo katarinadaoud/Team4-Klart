@@ -97,5 +97,20 @@ The project uses [secrets-gradle-plugin](https://github.com/google/secrets-gradl
    BuildConfig.PROTOMAPS_API_KEY
    ```
 
+### Adding a new secret
+
+When you need to introduce a new API key to the project:
+
+1. **Add a placeholder** to `local.defaults.properties` (this file is committed):
+   ```properties
+   NEW_API_KEY=YOUR_NEW_API_KEY_HERE
+   ```
+2. **Add the real value** to your own `local.properties`:
+   ```properties
+   NEW_API_KEY=actual_key_value
+   ```
+3. **Access it in code** via `BuildConfig.NEW_API_KEY`.
+4. **Share the real key** with teammates so they can add it to their own `local.properties`.
+
 > [!WARNING]
 > Never commit real API keys to Git. If you accidentally do, notify the team immediately so the key can be rotated.
