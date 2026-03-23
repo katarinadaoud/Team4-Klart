@@ -1,0 +1,50 @@
+package no.uio.ifi.in2000.team4.weather.data.repository
+
+import no.uio.ifi.in2000.team4.weather.data.datasource.ForecastDataSource
+import no.uio.ifi.in2000.team4.weather.data.datasource.NowcastDataSource
+import no.uio.ifi.in2000.team4.weather.data.dto.ForecastEntry
+import no.uio.ifi.in2000.team4.weather.data.model.WeatherDataPoint
+import no.uio.ifi.in2000.team4.weather.data.model.WeatherSymbolCode
+import no.uio.ifi.in2000.team4.weather.data.model.WindDirection
+
+class WeatherRepository(
+    private val nowcastDataSource: NowcastDataSource = NowcastDataSource(),
+    private val forecastDataSource: ForecastDataSource = ForecastDataSource()
+) {
+
+    suspend fun getCurrentWeather(): WeatherDataPoint? {
+        val response = nowcastDataSource.getWeatherData()
+
+        return response.properties.timeseries
+            .asSequence()
+            .mapNotNull(::mapEntryToWeatherDataPoint)
+            .firstOrNull { it.weatherSymbol != null }
+    }
+
+    suspend fun getLocationForecast(): List<WeatherDataPoint> {
+        val response = forecastDataSource.getLocationForecastData()
+
+        return response.properties.timeseries
+            .mapNotNull(::mapEntryToWeatherDataPoint)
+    }
+
+    private fun mapEntryToWeatherDataPoint(entry: ForecastEntry): WeatherDataPoint? {
+        val details = entry.data.instant.details
+        val temperature = details.airTemperature ?: return null
+
+        return WeatherDataPoint(
+            weatherSymbol = extractSymbolCode(entry),
+            time = entry.time,
+            temperature = temperature,
+            humidity = details.relativeHumidity,
+            windSpeed = details.windSpeed,
+            windDirection = details.windFromDirection?.let(WindDirection::fromDegrees)
+        )
+    }
+
+    private fun extractSymbolCode(entry: ForecastEntry): WeatherSymbolCode? {
+        return entry.data.next1Hours?.summary?.symbolCode
+            ?: entry.data.next6Hours?.summary?.symbolCode
+            ?: entry.data.next12Hours?.summary?.symbolCode
+    }
+}
