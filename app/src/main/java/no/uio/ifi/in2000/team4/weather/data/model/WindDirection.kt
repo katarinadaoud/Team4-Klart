@@ -1,6 +1,6 @@
 package no.uio.ifi.in2000.team4.weather.data.model
 enum class WindDirection {
-    N, NE, E, SE, S, SV, V, NV;
+    N, NE, E, SE, S, SW, W, NW;
 
     companion object {
         fun fromDegrees(degrees: Double): WindDirection {
