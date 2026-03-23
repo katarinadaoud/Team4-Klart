@@ -2,33 +2,29 @@ package no.uio.ifi.in2000.team4.weather.data.dto
 
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
-import kotlinx.serialization.json.JsonIgnoreUnknownKeys
+import no.uio.ifi.in2000.team4.weather.data.model.WeatherSymbolCode
 
-@JsonIgnoreUnknownKeys
 @Serializable
 data class ForecastResponseDto(
     val type: String? = null,
-    val geometry: ForecastGeometryDto? = null,
-    val properties: ForecastPropertiesDto
+    val geometry: ForecastGeometry? = null,
+    val properties: ForecastProperties
 )
 
-@JsonIgnoreUnknownKeys
 @Serializable
-data class ForecastGeometryDto(
+data class ForecastGeometry(
     val type: String? = null,
     val coordinates: List<Double>? = null
 )
 
-@JsonIgnoreUnknownKeys
 @Serializable
-data class ForecastPropertiesDto(
-    val meta: ForecastMetaDto? = null,
-    val timeseries: List<ForecastEntryDto>
+data class ForecastProperties(
+    val meta: ForecastMeta? = null,
+    val timeseries: List<ForecastEntry>
 )
 
-@JsonIgnoreUnknownKeys
 @Serializable
-data class ForecastMetaDto(
+data class ForecastMeta(
     @SerialName("updated_at")
     val updatedAt: String? = null,
 
@@ -36,37 +32,33 @@ data class ForecastMetaDto(
     val radarCoverage: String? = null
 )
 
-@JsonIgnoreUnknownKeys
 @Serializable
-data class ForecastEntryDto(
+data class ForecastEntry(
     val time: String,
-    val data: ForecastDataDto
+    val data: ForecastData
 )
 
-@JsonIgnoreUnknownKeys
 @Serializable
-data class ForecastDataDto(
-    val instant: ForecastInstantDto,
+data class ForecastData(
+    val instant: ForecastInstant,
 
     @SerialName("next_1_hours")
-    val next1Hours: ForecastPeriodDto? = null,
+    val next1Hours: ForecastPeriod? = null,
 
     @SerialName("next_6_hours")
-    val next6Hours: ForecastPeriodDto? = null,
+    val next6Hours: ForecastPeriod? = null,
 
     @SerialName("next_12_hours")
-    val next12Hours: ForecastPeriodDto? = null
+    val next12Hours: ForecastPeriod? = null
 )
 
-@JsonIgnoreUnknownKeys
 @Serializable
-data class ForecastInstantDto(
-    val details: ForecastDetailsDto
+data class ForecastInstant(
+    val details: ForecastDetails
 )
 
-@JsonIgnoreUnknownKeys
 @Serializable
-data class ForecastDetailsDto(
+data class ForecastDetails(
     @SerialName("air_temperature")
     val airTemperature: Double? = null,
 
@@ -83,15 +75,13 @@ data class ForecastDetailsDto(
     val windSpeedOfGust: Double? = null
 )
 
-@JsonIgnoreUnknownKeys
 @Serializable
-data class ForecastPeriodDto(
-    val summary: ForecastSummaryDto? = null
+data class ForecastPeriod(
+    val summary: ForecastSummary? = null
 )
 
-@JsonIgnoreUnknownKeys
 @Serializable
-data class ForecastSummaryDto(
+data class ForecastSummary(
     @SerialName("symbol_code")
-    val symbolCode: String
+    val symbolCode: WeatherSymbolCode? = null
 )
