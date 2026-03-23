@@ -1,36 +1,100 @@
 package no.uio.ifi.in2000.team4
 
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.Map
+import androidx.compose.material.icons.filled.Thunderstorm
+import androidx.compose.material.icons.filled.Warning
+import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import androidx.navigation.NavHostController
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
+import androidx.navigation.compose.rememberNavController
 import kotlinx.serialization.Serializable
+import no.uio.ifi.in2000.team4.ui.components.navbar.Navbar
+import no.uio.ifi.in2000.team4.ui.components.navbar.NavbarItem
 import no.uio.ifi.in2000.team4.ui.screens.alerts.AlertsScreen
 import no.uio.ifi.in2000.team4.ui.screens.home.HomeScreen
 import no.uio.ifi.in2000.team4.ui.screens.map.MapScreen
 
 @Serializable
-data object Home
+sealed interface Route {
+    @Serializable object Home : Route
+    @Serializable object Forecast : Route
+    @Serializable object Maps : Route
+    @Serializable object Alerts : Route
+}
 
-@Serializable
-data object Map
-
-@Serializable
-data object Alerts
+enum class BottomNavbarItems(
+    val label: String,
+    val icon: ImageVector,
+    val route: Route
+) {
+    HOME(label = "Home", icon = Icons.Filled.Home, route = Route.Home),
+    FORECAST(label = "Forecast", icon = Icons.Filled.Thunderstorm, route = Route.Forecast),
+    MAPS(label = "Maps", icon = Icons.Filled.Map, route = Route.Maps),
+    ALERTS(label = "Alerts", icon = Icons.Filled.Warning, route = Route.Alerts)
+}
 
 @Composable
-fun Team4App(
-    navController: NavHostController,
-    modifier: Modifier = Modifier,
+fun Team4App() {
+    val navController = rememberNavController()
+    val navBackStackEntry by navController.currentBackStackEntryAsState()
+
+    val activeNavbarItem = BottomNavbarItems.entries.find { item ->
+        navBackStackEntry?.destination?.hasRoute(item.route::class) == true
+    } ?: BottomNavbarItems.HOME
+
+    Scaffold(
+        modifier = Modifier.fillMaxSize(),
+        bottomBar = { BottomNavbar(
+            activeNavbarItem = activeNavbarItem,
+            onNavbarItemClick = { navbarItem ->
+                navController
+                    .navigate(route = navbarItem.route) {
+                        // Avoids building up av large stack of destinations as users select items
+                        popUpTo(Route.Home) { saveState = true }
+                        // Avoids multiple copies of the same destination on the back stack
+                        launchSingleTop = true
+                        // Restore state when re-selecting a previously selected item
+                        restoreState = true
+                    }
+                }
+            )
+        }
+    ) { innerPadding ->
+        NavHost(
+            navController = navController,
+            startDestination = Route.Home,
+            modifier = Modifier.padding(innerPadding)
+        ) {
+            composable<Route.Home> { HomeScreen() }
+            composable<Route.Maps> { MapScreen() }
+            composable<Route.Alerts> { AlertsScreen() }
+        }
+    }
+}
+
+@Composable
+fun BottomNavbar(
+    activeNavbarItem: BottomNavbarItems,
+    onNavbarItemClick: (BottomNavbarItems) -> Unit
 ) {
-    NavHost(
-        startDestination = Home,
-        navController = navController,
-        modifier = modifier
-    ) {
-        composable<Home> { HomeScreen() }
-        composable<Map> { MapScreen() }
-        composable<Alerts> { AlertsScreen() }
+    Navbar {
+        BottomNavbarItems.entries.forEach { navbarItem  ->
+            NavbarItem(
+                selected = navbarItem == activeNavbarItem,
+                onClick = { onNavbarItemClick(navbarItem) },
+                label = navbarItem.label,
+                icon = navbarItem.icon
+            )
+        }
     }
 }
