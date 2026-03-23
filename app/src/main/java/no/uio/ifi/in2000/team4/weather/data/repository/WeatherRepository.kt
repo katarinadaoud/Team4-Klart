@@ -2,9 +2,10 @@ package no.uio.ifi.in2000.team4.weather.data.repository
 
 import no.uio.ifi.in2000.team4.weather.data.datasource.ForecastDataSource
 import no.uio.ifi.in2000.team4.weather.data.datasource.NowcastDataSource
-import no.uio.ifi.in2000.team4.weather.data.dto.ForecastEntryDto
+import no.uio.ifi.in2000.team4.weather.data.dto.ForecastEntry
 import no.uio.ifi.in2000.team4.weather.data.model.WeatherDataPoint
 import no.uio.ifi.in2000.team4.weather.data.model.WeatherSymbolCode
+import no.uio.ifi.in2000.team4.weather.data.model.WindDirection
 
 class WeatherRepository(
     private val nowcastDataSource: NowcastDataSource = NowcastDataSource(),
@@ -12,64 +13,38 @@ class WeatherRepository(
 ) {
 
     suspend fun getCurrentWeather(): WeatherDataPoint? {
-        val response = nowcastDataSource.getWeatherData() ?: return null
+        val response = nowcastDataSource.getWeatherData()
 
-        //Iterating over the timeseries entries to get the correct data
-        for (entry in response.properties.timeseries) {
-            val mappedEntry = mapEntryToWeatherDataPoint(entry)
-            if (mappedEntry != null) return mappedEntry
-        }
-
-        return null
+        return response.properties.timeseries
+            .asSequence()
+            .mapNotNull(::mapEntryToWeatherDataPoint)
+            .firstOrNull { it.weatherSymbol != null }
     }
 
-    suspend fun getLocationForecast(): List<WeatherDataPoint>? {
-        val response = forecastDataSource.getLocationForecastData() ?: return null
+    suspend fun getLocationForecast(): List<WeatherDataPoint> {
+        val response = forecastDataSource.getLocationForecastData()
 
-        return response.properties.timeseries.mapNotNull { entry ->
-            mapEntryToWeatherDataPoint(entry)
-        }
+        return response.properties.timeseries
+            .mapNotNull(::mapEntryToWeatherDataPoint)
     }
 
-    private fun mapEntryToWeatherDataPoint(entry: ForecastEntryDto): WeatherDataPoint? {
+    private fun mapEntryToWeatherDataPoint(entry: ForecastEntry): WeatherDataPoint? {
         val details = entry.data.instant.details
-
-        //Instant data for temperature, wind, etc.
         val temperature = details.airTemperature ?: return null
-        val humidity = details.relativeHumidity ?: return null
-        val windSpeed = details.windSpeed ?: return null
-        val windDirectionDegrees = details.windFromDirection ?: return null
 
-        //Fetching symbol code based on period
-        val symbolCode = extractSymbolCode(entry) ?: return null
-
-        //Return WeatherDataPoint with all the required data mapped
         return WeatherDataPoint(
-            weathersymbol = WeatherSymbolCode.fromApi(symbolCode),
+            weatherSymbol = extractSymbolCode(entry),
             time = entry.time,
             temperature = temperature,
-            humidity = humidity,
-            windSpeed = windSpeed,
-            windDirection = toCompassDirection(windDirectionDegrees)
+            humidity = details.relativeHumidity,
+            windSpeed = details.windSpeed,
+            windDirection = details.windFromDirection?.let(WindDirection::fromDegrees)
         )
     }
 
-    // Correctly handle symbolCode extraction from different periods
-    private fun extractSymbolCode(entry: ForecastEntryDto): String? {
-        // Prioritize 1 hour forecast data first, then fall back to 6 and 12 hour forecasts
-        entry.data.next1Hours?.summary?.symbolCode?.let { return it }
-
-        entry.data.next6Hours?.summary?.symbolCode?.let { return it }
-        entry.data.next12Hours?.summary?.symbolCode?.let { return it }
-
-        return null
-    }
-
-    //Convert wind degrees to compass direction for presentation
-    private fun toCompassDirection(degrees: Double): String {
-        val normalized = ((degrees % 360) + 360) % 360
-        val directions = listOf("N", "NØ", "Ø", "SØ", "S", "SV", "V", "NV")
-        val index = ((normalized + 22.5) / 45.0).toInt() % directions.size
-        return directions[index]
+    private fun extractSymbolCode(entry: ForecastEntry): WeatherSymbolCode? {
+        return entry.data.next1Hours?.summary?.symbolCode
+            ?: entry.data.next6Hours?.summary?.symbolCode
+            ?: entry.data.next12Hours?.summary?.symbolCode
     }
 }
