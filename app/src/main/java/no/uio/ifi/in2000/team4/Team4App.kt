@@ -20,7 +20,9 @@ import androidx.navigation.compose.rememberNavController
 import kotlinx.serialization.Serializable
 import no.uio.ifi.in2000.team4.ui.components.navbar.Navbar
 import no.uio.ifi.in2000.team4.ui.components.navbar.NavbarItem
+import no.uio.ifi.in2000.team4.ui.screens.alerts.AlertsScreen
 import no.uio.ifi.in2000.team4.ui.screens.home.HomeScreen
+import no.uio.ifi.in2000.team4.ui.screens.map.MapScreen
 
 @Serializable
 sealed interface Route {
@@ -40,12 +42,6 @@ enum class BottomNavbarItems(
     MAPS(label = "Maps", icon = Icons.Filled.Map, route = Route.Maps),
     ALERTS(label = "Alerts", icon = Icons.Filled.Warning, route = Route.Alerts)
 }
-
-@Serializable
-data object Map
-
-@Serializable
-data object Alerts
 
 @Composable
 fun Team4App() {
@@ -80,6 +76,8 @@ fun Team4App() {
             modifier = Modifier.padding(innerPadding)
         ) {
             composable<Route.Home> { HomeScreen() }
+            composable<Route.Maps> { MapScreen() }
+            composable<Route.Alerts> { AlertsScreen() }
         }
     }
 }
