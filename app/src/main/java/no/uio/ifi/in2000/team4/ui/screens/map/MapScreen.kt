@@ -22,6 +22,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.viewmodel.compose.viewModel
 import no.uio.ifi.in2000.team4.BuildConfig
 import no.uio.ifi.in2000.team4.ui.screens.map.components.LayerSelector
+import no.uio.ifi.in2000.team4.ui.screens.map.components.TimelineScrubber
 import org.maplibre.android.camera.CameraPosition
 import org.maplibre.android.geometry.LatLng
 import org.maplibre.android.maps.MapLibreMap
@@ -36,6 +37,7 @@ private const val WEATHER_LAYER_ID = "weather-layer"
 
 /**
  * Map composable that displays a Protomaps basemap with a switchable WMS weather overlay.
+ * Supports animated playback and scrubbing through hourly time steps.
  *
  * @param initialCenter starting coordinates (defaults to Oslo)
  * @param viewModel the [MapScreenViewModel] managing map state
@@ -73,11 +75,12 @@ fun MapScreen(
     }
 
     val activeLayer = uiState.activeLayer
+    val currentTime = uiState.currentTime
 
-    // Only update WMS layer when the selection actually changes
-    LaunchedEffect(activeLayer) {
+    // Update WMS layer when the selection or time step changes
+    LaunchedEffect(activeLayer, currentTime) {
         mapLibreMap?.style?.let { style ->
-            replaceWeatherLayer(style, activeLayer)
+            replaceWeatherLayer(style, activeLayer, currentTime)
         }
     }
 
@@ -97,7 +100,7 @@ fun MapScreen(
                                 "?key=${BuildConfig.PROTOMAPS_API_KEY}"
 
                         map.setStyle(Style.Builder().fromUri(styleUrl)) { style ->
-                            addWeatherLayer(style, activeLayer)
+                            addWeatherLayer(style, activeLayer, currentTime)
                         }
                     }
                 }
@@ -112,21 +115,33 @@ fun MapScreen(
                 .align(Alignment.TopEnd)
                 .padding(16.dp)
         )
+
+        TimelineScrubber(
+            timeLabel = uiState.currentTimeLabel,
+            stepCount = uiState.timeSteps.size,
+            currentIndex = uiState.currentTimeIndex,
+            isPlaying = uiState.isPlaying,
+            onTogglePlayback = { viewModel.togglePlayback() },
+            onSeek = { viewModel.seekTo(it) },
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .padding(16.dp)
+        )
     }
 }
 
-private fun addWeatherLayer(style: Style, layer: WmsLayer) {
+private fun addWeatherLayer(style: Style, layer: WmsLayer, time: String?) {
     val source = RasterSource(
         WEATHER_SOURCE_ID,
-        TileSet("2.1.0", layer.buildUrlTemplate()),
+        TileSet("2.1.0", layer.buildUrlTemplate(time)),
         256
     )
     style.addSource(source)
     style.addLayer(RasterLayer(WEATHER_LAYER_ID, WEATHER_SOURCE_ID))
 }
 
-private fun replaceWeatherLayer(style: Style, layer: WmsLayer) {
+private fun replaceWeatherLayer(style: Style, layer: WmsLayer, time: String?) {
     style.removeLayer(WEATHER_LAYER_ID)
     style.removeSource(WEATHER_SOURCE_ID)
-    addWeatherLayer(style, layer)
+    addWeatherLayer(style, layer, time)
 }

@@ -29,10 +29,18 @@ enum class WmsLayer(
         layerName = "wind_10m_vector_meps_det_vdiv_2_5km_calculations"
     );
 
-    fun buildUrlTemplate(): String {
+    /**
+     * Builds a WMS tile URL template.
+     *
+     * @param time optional ISO 8601 timestamp (e.g. "2026-03-24T12:00:00Z").
+     *             When null, Victoria serves the latest available image.
+     */
+    fun buildUrlTemplate(time: String? = null): String {
+        val timeParam = if (time != null) "&time=$time" else ""
         return "$BASE_URL" +
                 "&layers=$layerName" +
                 "&styles=" +
+                timeParam +
                 "&$TILE_PARAMS"
     }
 
