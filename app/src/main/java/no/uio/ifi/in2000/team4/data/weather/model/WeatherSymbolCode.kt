@@ -1,4 +1,4 @@
-package no.uio.ifi.in2000.team4.weather.data.model
+package no.uio.ifi.in2000.team4.data.weather.model
 
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable

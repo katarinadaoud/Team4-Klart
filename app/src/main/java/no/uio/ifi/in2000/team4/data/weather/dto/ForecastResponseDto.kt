@@ -1,8 +1,8 @@
-package no.uio.ifi.in2000.team4.weather.data.dto
+package no.uio.ifi.in2000.team4.data.weather.dto
 
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
-import no.uio.ifi.in2000.team4.weather.data.model.WeatherSymbolCode
+import no.uio.ifi.in2000.team4.data.weather.model.WeatherSymbolCode
 
 @Serializable
 data class ForecastResponseDto(
