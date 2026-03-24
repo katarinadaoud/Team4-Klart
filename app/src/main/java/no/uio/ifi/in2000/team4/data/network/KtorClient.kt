@@ -4,6 +4,10 @@ import io.ktor.client.HttpClient
 import io.ktor.client.engine.cio.CIO
 import io.ktor.client.plugins.UserAgent
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
+import io.ktor.client.plugins.logging.ANDROID
+import io.ktor.client.plugins.logging.LogLevel
+import io.ktor.client.plugins.logging.Logger
+import io.ktor.client.plugins.logging.Logging
 import io.ktor.serialization.kotlinx.json.json
 import kotlinx.serialization.json.Json
 
@@ -20,6 +24,10 @@ object KtorClient {
         }
         install(ContentNegotiation) {
             json(PermissiveJson)
+        }
+        install(Logging) {
+            logger = Logger.ANDROID
+            level = LogLevel.ALL  // viser URL, headers og body
         }
     }
 }
