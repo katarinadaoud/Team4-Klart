@@ -122,7 +122,10 @@ fun MapScreen(
             currentIndex = uiState.currentTimeIndex,
             isPlaying = uiState.isPlaying,
             onTogglePlayback = { viewModel.togglePlayback() },
-            onSeek = { viewModel.seekTo(it) },
+            onSeek = {
+                viewModel.seekTo(it)
+                viewModel.pause()
+            },
             modifier = Modifier
                 .align(Alignment.BottomCenter)
                 .padding(16.dp)

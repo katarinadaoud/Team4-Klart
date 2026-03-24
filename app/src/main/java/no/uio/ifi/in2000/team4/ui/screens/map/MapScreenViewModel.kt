@@ -77,7 +77,7 @@ class MapScreenViewModel : ViewModel() {
         _uiState.value = state.copy(currentTimeIndex = clamped)
     }
 
-    private fun play() {
+    fun play() {
         _uiState.value = _uiState.value.copy(isPlaying = true)
         animationJob?.cancel()
         animationJob = viewModelScope.launch {
@@ -91,7 +91,7 @@ class MapScreenViewModel : ViewModel() {
         }
     }
 
-    private fun pause() {
+    fun pause() {
         animationJob?.cancel()
         _uiState.value = _uiState.value.copy(isPlaying = false)
     }
