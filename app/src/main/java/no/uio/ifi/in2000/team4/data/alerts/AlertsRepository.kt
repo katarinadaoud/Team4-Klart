@@ -1,12 +1,31 @@
 package no.uio.ifi.in2000.team4.data.alerts
 
+import android.util.Log
 import no.uio.ifi.in2000.team4.data.alerts.models.AwarenessType.Companion.displayName
+import no.uio.ifi.in2000.team4.data.alerts.models.CountryCodes
 import no.uio.ifi.in2000.team4.data.alerts.models.Timespan
 import no.uio.ifi.in2000.team4.data.alerts.models.WeatherAlert
 import kotlin.String
 
 class AlertsRepository {
     private val capDatasource = CapDatasource()
+    private val meteoalertDatasource = MeteoalertDatasource()
+
+    suspend fun getAlerts(countryCodes: CountryCodes) : List<WeatherAlert> {
+        val alertResponse = meteoalertDatasource.getMeteoalerts(countryCodes)
+
+        return alertResponse.features
+            .flatMap { feature -> feature.links }
+            .filter { link -> link.type == "application/json" }
+            .mapNotNull { link ->
+                try {
+                    fromJsonUrl(link.href)
+                } catch (e: Exception) {
+                    Log.e("AlertRepository", "Failed to fetch ${link.href}", e)
+                    null
+                }
+            }
+    }
 
     suspend fun fromJsonUrl(url: String): WeatherAlert {
         val alert = capDatasource.fromJsonUrl(url)
