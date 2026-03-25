@@ -253,5 +253,12 @@ enum class WeatherSymbolCode {
     HEAVYSNOWANDTHUNDER,
 
     @SerialName("fog")
-    FOG
+    FOG;
+
+    // TODO: Switch out in favor of a displayNames dict or something similar
+    fun displayName(): String =
+        name.lowercase()
+            .replace(Regex("(?<=[a-z])(?=heavy|light|rain|snow|sleet|shower|thunder|and|cloudy|sky|fair|polar|twilight|fog)"), " ")
+            .replace('_', ' ')
+            .replaceFirstChar { it.uppercase() }
 }
