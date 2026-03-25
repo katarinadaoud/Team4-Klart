@@ -1,20 +1,29 @@
 package no.uio.ifi.in2000.team4.ui.screens.alerts
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import no.uio.ifi.in2000.team4.data.query.QueryState
+import no.uio.ifi.in2000.team4.ui.screens.alerts.components.CountrySelector
 import no.uio.ifi.in2000.team4.ui.screens.alerts.components.WeatherAlertCard
 import no.uio.ifi.in2000.team4.ui.screens.alerts.components.WeatherAlertCardVariant
 import no.uio.ifi.in2000.team4.ui.theme.Typography
@@ -24,7 +33,9 @@ fun AlertsScreen(
     modifier: Modifier = Modifier,
     viewModel: AlertsScreenViewModel = viewModel()
 ) {
+    val selectedCountry by viewModel.selectedCountry.collectAsStateWithLifecycle()
     val data by viewModel.data.state.collectAsStateWithLifecycle()
+    val isFetching by viewModel.data.isFetching.collectAsStateWithLifecycle()
 
     Column(
         modifier = modifier
@@ -32,10 +43,37 @@ fun AlertsScreen(
             .fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        Text("Alerts", style = Typography.headlineLarge)
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text("Alerts", style = Typography.headlineLarge)
+            CountrySelector(
+                enabled = !isFetching,
+                selectedCountry = selectedCountry,
+                onCountrySelected = {
+                    viewModel.selectCountry(it)
+                    viewModel.data.refetch()
+                }
+            )
+        }
+
+        if (data is QueryState.Success && isFetching) {
+            LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+        }
 
         when (val result = data) {
-            is QueryState.Loading -> Text("Loading JSON CAP from S3")
+            is QueryState.Loading -> {
+                Box(
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(8.dp))
+                        .background(MaterialTheme.colorScheme.surfaceContainer)
+                        .fillMaxWidth()
+                        .fillMaxHeight()
+                )
+            }
+
             is QueryState.Error -> Text(
                 "Error: ${result.exception.message}",
                 color = MaterialTheme.colorScheme.error

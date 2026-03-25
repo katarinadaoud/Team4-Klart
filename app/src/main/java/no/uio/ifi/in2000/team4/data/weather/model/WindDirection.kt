@@ -1,4 +1,4 @@
-package no.uio.ifi.in2000.team4.weather.data.model
+package no.uio.ifi.in2000.team4.data.weather.model
 enum class WindDirection {
     N, NE, E, SE, S, SW, W, NW;
 

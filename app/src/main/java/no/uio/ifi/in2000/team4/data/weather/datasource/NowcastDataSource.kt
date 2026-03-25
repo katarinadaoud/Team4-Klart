@@ -1,9 +1,9 @@
-package no.uio.ifi.in2000.team4.weather.data.datasource
+package no.uio.ifi.in2000.team4.data.weather.datasource
 
 import io.ktor.client.call.body
 import io.ktor.client.request.get
 import no.uio.ifi.in2000.team4.data.network.KtorClient.client
-import no.uio.ifi.in2000.team4.weather.data.dto.ForecastResponseDto
+import no.uio.ifi.in2000.team4.data.weather.dto.ForecastResponseDto
 
 class NowcastDataSource {
     suspend fun getWeatherData(): ForecastResponseDto {

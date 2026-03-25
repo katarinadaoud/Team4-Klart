@@ -1,11 +1,11 @@
-package no.uio.ifi.in2000.team4.weather.data.repository
+package no.uio.ifi.in2000.team4.data.weather.repository
 
-import no.uio.ifi.in2000.team4.weather.data.datasource.ForecastDataSource
-import no.uio.ifi.in2000.team4.weather.data.datasource.NowcastDataSource
-import no.uio.ifi.in2000.team4.weather.data.dto.ForecastEntry
-import no.uio.ifi.in2000.team4.weather.data.model.WeatherDataPoint
-import no.uio.ifi.in2000.team4.weather.data.model.WeatherSymbolCode
-import no.uio.ifi.in2000.team4.weather.data.model.WindDirection
+import no.uio.ifi.in2000.team4.data.weather.datasource.ForecastDataSource
+import no.uio.ifi.in2000.team4.data.weather.datasource.NowcastDataSource
+import no.uio.ifi.in2000.team4.data.weather.dto.ForecastEntry
+import no.uio.ifi.in2000.team4.data.weather.model.WeatherDataPoint
+import no.uio.ifi.in2000.team4.data.weather.model.WeatherSymbolCode
+import no.uio.ifi.in2000.team4.data.weather.model.WindDirection
 
 class WeatherRepository(
     private val nowcastDataSource: NowcastDataSource = NowcastDataSource(),
