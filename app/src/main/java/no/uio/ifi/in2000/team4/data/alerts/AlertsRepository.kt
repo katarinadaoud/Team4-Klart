@@ -11,10 +11,10 @@ class AlertsRepository {
     private val capDatasource = CapDatasource()
     private val meteoalertDatasource = MeteoalertDatasource()
 
-    suspend fun getAlerts(countryCodes: CountryCodes) : List<WeatherAlert> {
+    suspend fun getAlerts(countryCodes: CountryCodes): List<WeatherAlert> {
         val alertResponse = meteoalertDatasource.getMeteoalerts(countryCodes)
 
-        return alertResponse.features
+        val alerts = alertResponse.features
             .flatMap { feature -> feature.links }
             .filter { link -> link.type == "application/json" }
             .mapNotNull { link ->
@@ -25,6 +25,8 @@ class AlertsRepository {
                     null
                 }
             }
+
+        return alerts.sortedByDescending { it.sent }.distinctBy { it.id }
     }
 
     suspend fun fromJsonUrl(url: String): WeatherAlert {
