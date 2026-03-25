@@ -2,7 +2,7 @@ package no.uio.ifi.in2000.team4.data.alerts
 
 import android.util.Log
 import no.uio.ifi.in2000.team4.data.alerts.models.AwarenessType.Companion.displayName
-import no.uio.ifi.in2000.team4.data.alerts.models.CountryCodes
+import no.uio.ifi.in2000.team4.data.alerts.models.CountryCode
 import no.uio.ifi.in2000.team4.data.alerts.models.Timespan
 import no.uio.ifi.in2000.team4.data.alerts.models.WeatherAlert
 import kotlin.String
@@ -11,8 +11,8 @@ class AlertsRepository {
     private val capDatasource = CapDatasource()
     private val meteoalertDatasource = MeteoalertDatasource()
 
-    suspend fun getAlerts(countryCodes: CountryCodes): List<WeatherAlert> {
-        val alertResponse = meteoalertDatasource.getMeteoalerts(countryCodes)
+    suspend fun getAlerts(countryCode: CountryCode): List<WeatherAlert> {
+        val alertResponse = meteoalertDatasource.getMeteoalerts(countryCode)
 
         val alerts = alertResponse.features
             .flatMap { feature -> feature.links }

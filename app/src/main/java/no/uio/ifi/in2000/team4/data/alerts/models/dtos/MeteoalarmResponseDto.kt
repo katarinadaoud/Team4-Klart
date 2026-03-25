@@ -11,7 +11,8 @@ data class MeteoalarmResponseDto(
 
 @Serializable
 data class AlertFeatureDto(
-    @SerialName("id") val uuid: String,
+    @SerialName("id")
+    val uuid: String,
     val links: List<AlertLinksDto>,
     val type: String,
 )
