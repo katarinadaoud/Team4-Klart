@@ -41,7 +41,11 @@ fun HomeScreen(
                     LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
                 }
 
-                WeatherCard(modifier = Modifier.fillMaxWidth(), weather = result.data)
+                if (result.data != null) {
+                    WeatherCard(modifier = Modifier.fillMaxWidth(), location = "Oslo", weather = result.data)
+                } else {
+                    Text("No weather data available")
+                }
             }
         }
 

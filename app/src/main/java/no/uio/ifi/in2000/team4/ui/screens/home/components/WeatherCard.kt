@@ -13,10 +13,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
-import no.uio.ifi.in2000.team4.data.demo.models.CurrentWeather
+import no.uio.ifi.in2000.team4.data.weather.model.WeatherDataPoint
 
 @Composable
-fun WeatherCard(modifier: Modifier = Modifier, weather: CurrentWeather) {
+fun WeatherCard(modifier: Modifier = Modifier, location: String, weather: WeatherDataPoint) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween,
@@ -27,9 +27,16 @@ fun WeatherCard(modifier: Modifier = Modifier, weather: CurrentWeather) {
     ) {
         Column {
             Text("Today", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.outline)
-            Text(weather.location, style = MaterialTheme.typography.headlineMedium)
+            Text(location, style = MaterialTheme.typography.headlineMedium)
+            Text(
+                weather.weatherSymbol?.name?.lowercase()
+                    ?.replace(Regex("(?<=[a-z])(?=heavy|light|rain|snow|sleet|shower|thunder|and|cloudy|sky|fair|polar|twilight|fog)"), " ")
+                    ?.replace('_', ' ')
+                    ?.replaceFirstChar { it.uppercase() } ?: "Unknown",
+                style = MaterialTheme.typography.bodyMedium
+            )
         }
 
-        Text("${weather.temperature}°C", style = MaterialTheme.typography.displayMedium)
+        Text("${weather.temperature.toInt()}°C", style = MaterialTheme.typography.displayMedium)
     }
 }

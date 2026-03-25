@@ -21,6 +21,7 @@ import kotlinx.serialization.Serializable
 import no.uio.ifi.in2000.team4.ui.components.navbar.Navbar
 import no.uio.ifi.in2000.team4.ui.components.navbar.NavbarItem
 import no.uio.ifi.in2000.team4.ui.screens.alerts.AlertsScreen
+import no.uio.ifi.in2000.team4.ui.screens.forecast.ForecastScreen
 import no.uio.ifi.in2000.team4.ui.screens.home.HomeScreen
 import no.uio.ifi.in2000.team4.ui.screens.map.MapScreen
 
@@ -76,6 +77,7 @@ fun Team4App() {
             modifier = Modifier.padding(innerPadding)
         ) {
             composable<Route.Home> { HomeScreen() }
+            composable<Route.Forecast> { ForecastScreen() }
             composable<Route.Maps> { MapScreen() }
             composable<Route.Alerts> { AlertsScreen() }
         }
