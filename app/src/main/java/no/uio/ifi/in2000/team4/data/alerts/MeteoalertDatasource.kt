@@ -2,10 +2,8 @@ package no.uio.ifi.in2000.team4.data.alerts
 
 import io.ktor.client.call.body
 import io.ktor.client.request.get
-import io.ktor.client.request.header
 import io.ktor.client.request.parameter
-import io.ktor.http.ContentType
-import io.ktor.http.HttpHeaders
+import io.ktor.http.HttpStatusCode
 import no.uio.ifi.in2000.team4.data.alerts.models.CountryCode
 import no.uio.ifi.in2000.team4.data.alerts.models.dtos.MeteoalarmResponseDto
 import no.uio.ifi.in2000.team4.data.network.KtorClient.client
@@ -30,18 +28,22 @@ fun getActive(offsetDuration: Duration): String {
 }
 
 class MeteoalertDatasource {
-    suspend fun getMeteoalerts(countryCode: CountryCode = CountryCode.ALL) : MeteoalarmResponseDto  {
+    suspend fun getMeteoalerts(countryCode: CountryCode = CountryCode.ALL): MeteoalarmResponseDto {
         val baseUrl = "https://api.meteogate.eu/warnings/collections/warnings/locations/"
         val language = "en-GB"
 
-        return client.get(baseUrl + countryCode.code) {
+        val response = client.get(baseUrl + countryCode.code) {
             parameter("datetime", getDatetime(1.days))
             parameter("active", getActive(10.milliseconds))
             parameter("language", language)
-
-            header(HttpHeaders.Accept, "application/geo+json")
-            header(HttpHeaders.ContentType, ContentType.Application.Json)
         }
-            .body<MeteoalarmResponseDto>()
+
+        return when (response.status) {
+            HttpStatusCode.NoContent -> MeteoalarmResponseDto(
+                type = "FeatureCollection",
+                features = emptyList()
+            )
+            else -> response.body<MeteoalarmResponseDto>()
+        }
     }
 }
