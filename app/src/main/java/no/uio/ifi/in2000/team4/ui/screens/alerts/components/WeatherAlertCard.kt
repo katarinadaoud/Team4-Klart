@@ -13,6 +13,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import no.uio.ifi.in2000.team4.data.alerts.models.WeatherAlert
@@ -47,6 +48,8 @@ fun WeatherAlertCard(
                     locations,
                     style = MaterialTheme.typography.labelLarge,
                     color = MaterialTheme.colorScheme.secondary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
                 )
                 Text(alert.title, style = MaterialTheme.typography.headlineSmall, lineHeight = 1.em)
             }
@@ -85,6 +88,15 @@ fun AlertDetails(modifier: Modifier = Modifier, alert: WeatherAlert) {
             Column {
                 Text("Description", fontWeight = FontWeight.Medium)
                 Text(alert.description, lineHeight = 1.2.em)
+            }
+        }
+
+        if(alert.areas.size > 5) {
+            val locations = alert.areas.joinToString(", ") { it.areaDesc }
+
+            Column {
+                Text("Areas", fontWeight = FontWeight.Medium)
+                Text(locations, lineHeight = 1.2.em)
             }
         }
     }
