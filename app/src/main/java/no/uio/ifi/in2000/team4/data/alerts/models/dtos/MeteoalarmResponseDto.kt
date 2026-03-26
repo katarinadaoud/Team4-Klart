@@ -15,6 +15,7 @@ data class AlertFeatureDto(
     val uuid: String,
     val links: List<AlertLinksDto>,
     val type: String,
+    val geometry: GeoJsonGeometry? = null,
 )
 
 @Serializable

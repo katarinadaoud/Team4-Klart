@@ -1,8 +1,15 @@
 package no.uio.ifi.in2000.team4.ui.screens.map
 
+import android.graphics.PointF
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -21,6 +28,8 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.viewmodel.compose.viewModel
 import no.uio.ifi.in2000.team4.BuildConfig
+import no.uio.ifi.in2000.team4.ui.screens.alerts.components.WeatherAlertCard
+import no.uio.ifi.in2000.team4.ui.screens.alerts.components.WeatherAlertCardVariant
 import no.uio.ifi.in2000.team4.ui.screens.map.components.LayerSelector
 import no.uio.ifi.in2000.team4.ui.screens.map.components.TimelineScrubber
 import org.maplibre.android.camera.CameraPosition
@@ -28,12 +37,20 @@ import org.maplibre.android.geometry.LatLng
 import org.maplibre.android.maps.MapLibreMap
 import org.maplibre.android.maps.MapView
 import org.maplibre.android.maps.Style
+import org.maplibre.android.style.expressions.Expression
+import org.maplibre.android.style.layers.FillLayer
+import org.maplibre.android.style.layers.LineLayer
+import org.maplibre.android.style.layers.PropertyFactory
 import org.maplibre.android.style.layers.RasterLayer
+import org.maplibre.android.style.sources.GeoJsonSource
 import org.maplibre.android.style.sources.RasterSource
 import org.maplibre.android.style.sources.TileSet
 
 private const val WEATHER_SOURCE_ID = "weather-source"
 private const val WEATHER_LAYER_ID = "weather-layer"
+private const val ALERTS_SOURCE_ID = "alerts-source"
+private const val ALERTS_FILL_LAYER_ID = "alerts-fill"
+private const val ALERTS_LINE_LAYER_ID = "alerts-line"
 
 /**
  * Map composable that displays a Protomaps basemap with a switchable WMS weather overlay.
@@ -42,6 +59,7 @@ private const val WEATHER_LAYER_ID = "weather-layer"
  * @param initialCenter starting coordinates (defaults to Oslo)
  * @param viewModel the [MapScreenViewModel] managing map state
  */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MapScreen(
     modifier: Modifier = Modifier,
@@ -76,11 +94,20 @@ fun MapScreen(
 
     val activeLayer = uiState.activeLayer
     val currentTime = uiState.currentTime
+    val alertsGeoJson = uiState.alertsGeoJson
 
     // Update WMS layer when the selection or time step changes
     LaunchedEffect(activeLayer, currentTime) {
         mapLibreMap?.style?.let { style ->
             replaceWeatherLayer(style, activeLayer, currentTime)
+        }
+    }
+
+    // Update alert polygons when GeoJSON is available
+    LaunchedEffect(alertsGeoJson) {
+        val geoJson = alertsGeoJson ?: return@LaunchedEffect
+        mapLibreMap?.style?.let { style ->
+            updateAlertsLayer(style, geoJson)
         }
     }
 
@@ -101,6 +128,22 @@ fun MapScreen(
 
                         map.setStyle(Style.Builder().fromUri(styleUrl)) { style ->
                             addWeatherLayer(style, activeLayer, currentTime)
+                            alertsGeoJson?.let { updateAlertsLayer(style, it) }
+                        }
+
+                        map.addOnMapClickListener { latLng ->
+                            val screenPoint = map.projection.toScreenLocation(latLng)
+                            val features = map.queryRenderedFeatures(
+                                PointF(screenPoint.x, screenPoint.y),
+                                ALERTS_FILL_LAYER_ID,
+                            )
+                            val alertId = features.firstOrNull()
+                                ?.getStringProperty("alertId")
+
+                            if (alertId != null) {
+                                viewModel.selectAlert(alertId)
+                            }
+                            alertId != null
                         }
                     }
                 }
@@ -131,6 +174,26 @@ fun MapScreen(
                 .padding(16.dp)
         )
     }
+
+    val selectedAlert = uiState.selectedAlert
+    if (selectedAlert != null) {
+        val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = false)
+
+        ModalBottomSheet(
+            onDismissRequest = { viewModel.dismissAlert() },
+            sheetState = sheetState,
+        ) {
+            WeatherAlertCard(
+                alert = selectedAlert,
+                variant = WeatherAlertCardVariant.Detailed,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = 16.dp)
+                    .padding(bottom = 32.dp),
+            )
+        }
+    }
 }
 
 private fun addWeatherLayer(style: Style, layer: WmsLayer, time: String?) {
@@ -147,4 +210,27 @@ private fun replaceWeatherLayer(style: Style, layer: WmsLayer, time: String?) {
     style.removeLayer(WEATHER_LAYER_ID)
     style.removeSource(WEATHER_SOURCE_ID)
     addWeatherLayer(style, layer, time)
+}
+
+private fun updateAlertsLayer(style: Style, geoJson: String) {
+    // Remove existing alert layers if present
+    style.removeLayer(ALERTS_LINE_LAYER_ID)
+    style.removeLayer(ALERTS_FILL_LAYER_ID)
+    style.removeSource(ALERTS_SOURCE_ID)
+
+    val source = GeoJsonSource(ALERTS_SOURCE_ID, geoJson)
+    style.addSource(source)
+
+    val fillLayer = FillLayer(ALERTS_FILL_LAYER_ID, ALERTS_SOURCE_ID).withProperties(
+        PropertyFactory.fillColor(Expression.get("color")),
+        PropertyFactory.fillOpacity(0.3f),
+    )
+    style.addLayer(fillLayer)
+
+    val lineLayer = LineLayer(ALERTS_LINE_LAYER_ID, ALERTS_SOURCE_ID).withProperties(
+        PropertyFactory.lineColor(Expression.get("color")),
+        PropertyFactory.lineWidth(2f),
+        PropertyFactory.lineOpacity(0.8f),
+    )
+    style.addLayer(lineLayer)
 }
