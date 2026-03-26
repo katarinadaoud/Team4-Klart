@@ -52,13 +52,6 @@ private const val ALERTS_SOURCE_ID = "alerts-source"
 private const val ALERTS_FILL_LAYER_ID = "alerts-fill"
 private const val ALERTS_LINE_LAYER_ID = "alerts-line"
 
-/**
- * Map composable that displays a Protomaps basemap with a switchable WMS weather overlay.
- * Supports animated playback and scrubbing through hourly time steps.
- *
- * @param initialCenter starting coordinates (defaults to Oslo)
- * @param viewModel the [MapScreenViewModel] managing map state
- */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MapScreen(
@@ -95,19 +88,21 @@ fun MapScreen(
     val activeLayer = uiState.activeLayer
     val currentTime = uiState.currentTime
     val alertsGeoJson = uiState.alertsGeoJson
+    val showAlerts = uiState.showAlerts
+    val wmsLayer = uiState.wmsLayer
 
-    // Update WMS layer when the selection or time step changes
-    LaunchedEffect(activeLayer, currentTime) {
+    // Update layers when selection or time changes
+    LaunchedEffect(activeLayer, currentTime, alertsGeoJson) {
         mapLibreMap?.style?.let { style ->
-            replaceWeatherLayer(style, activeLayer, currentTime)
-        }
-    }
-
-    // Update alert polygons when GeoJSON is available
-    LaunchedEffect(alertsGeoJson) {
-        val geoJson = alertsGeoJson ?: return@LaunchedEffect
-        mapLibreMap?.style?.let { style ->
-            updateAlertsLayer(style, geoJson)
+            if (wmsLayer != null) {
+                replaceWeatherLayer(style, wmsLayer, currentTime)
+                removeAlertsLayer(style)
+            } else {
+                removeWeatherLayer(style)
+                if (alertsGeoJson != null) {
+                    updateAlertsLayer(style, alertsGeoJson)
+                }
+            }
         }
     }
 
@@ -127,8 +122,11 @@ fun MapScreen(
                                 "?key=${BuildConfig.PROTOMAPS_API_KEY}"
 
                         map.setStyle(Style.Builder().fromUri(styleUrl)) { style ->
-                            addWeatherLayer(style, activeLayer, currentTime)
-                            alertsGeoJson?.let { updateAlertsLayer(style, it) }
+                            if (wmsLayer != null) {
+                                addWeatherLayer(style, wmsLayer, currentTime)
+                            } else if (alertsGeoJson != null) {
+                                updateAlertsLayer(style, alertsGeoJson)
+                            }
                         }
 
                         map.addOnMapClickListener { latLng ->
@@ -159,20 +157,22 @@ fun MapScreen(
                 .padding(16.dp)
         )
 
-        TimelineScrubber(
-            timeLabel = uiState.currentTimeLabel,
-            stepCount = uiState.timeSteps.size,
-            currentIndex = uiState.currentTimeIndex,
-            isPlaying = uiState.isPlaying,
-            onTogglePlayback = { viewModel.togglePlayback() },
-            onSeek = {
-                viewModel.seekTo(it)
-                viewModel.pause()
-            },
-            modifier = Modifier
-                .align(Alignment.BottomCenter)
-                .padding(16.dp)
-        )
+        if (!showAlerts) {
+            TimelineScrubber(
+                timeLabel = uiState.currentTimeLabel,
+                stepCount = uiState.timeSteps.size,
+                currentIndex = uiState.currentTimeIndex,
+                isPlaying = uiState.isPlaying,
+                onTogglePlayback = { viewModel.togglePlayback() },
+                onSeek = {
+                    viewModel.seekTo(it)
+                    viewModel.pause()
+                },
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .padding(16.dp)
+            )
+        }
     }
 
     val selectedAlert = uiState.selectedAlert
@@ -206,17 +206,24 @@ private fun addWeatherLayer(style: Style, layer: WmsLayer, time: String?) {
     style.addLayer(RasterLayer(WEATHER_LAYER_ID, WEATHER_SOURCE_ID))
 }
 
-private fun replaceWeatherLayer(style: Style, layer: WmsLayer, time: String?) {
+private fun removeWeatherLayer(style: Style) {
     style.removeLayer(WEATHER_LAYER_ID)
     style.removeSource(WEATHER_SOURCE_ID)
+}
+
+private fun replaceWeatherLayer(style: Style, layer: WmsLayer, time: String?) {
+    removeWeatherLayer(style)
     addWeatherLayer(style, layer, time)
 }
 
-private fun updateAlertsLayer(style: Style, geoJson: String) {
-    // Remove existing alert layers if present
+private fun removeAlertsLayer(style: Style) {
     style.removeLayer(ALERTS_LINE_LAYER_ID)
     style.removeLayer(ALERTS_FILL_LAYER_ID)
     style.removeSource(ALERTS_SOURCE_ID)
+}
+
+private fun updateAlertsLayer(style: Style, geoJson: String) {
+    removeAlertsLayer(style)
 
     val source = GeoJsonSource(ALERTS_SOURCE_ID, geoJson)
     style.addSource(source)

@@ -2,6 +2,7 @@ package no.uio.ifi.in2000.team4.data.alerts.models
 
 import no.uio.ifi.in2000.team4.data.alerts.models.dtos.CapArea
 import no.uio.ifi.in2000.team4.data.alerts.models.dtos.CapCategory
+import no.uio.ifi.in2000.team4.data.alerts.models.dtos.GeoJsonGeometry
 
 data class Timespan(
     val from: String,
@@ -24,8 +25,6 @@ data class WeatherAlert(
     val impacts: List<String>,
     val link: String?,
 
-    // CapArea for now but once MapLibre is added
-    // this can be switched to a custom type that
-    // has areaName + arbitrary GeoJSON
-    val areas: List<CapArea>
+    val areas: List<CapArea>,
+    val geometry: GeoJsonGeometry? = null,
 )

@@ -11,7 +11,6 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.Json
 import no.uio.ifi.in2000.team4.data.alerts.AlertsRepository
-import no.uio.ifi.in2000.team4.data.alerts.models.AlertWithGeometry
 import no.uio.ifi.in2000.team4.data.alerts.models.CountryCode
 import no.uio.ifi.in2000.team4.data.alerts.models.WeatherAlert
 import org.maplibre.android.geometry.LatLng
@@ -25,10 +24,20 @@ val OSLO = LatLng(59.91, 10.75)
 private const val ANIMATION_STEP_COUNT = 12
 private const val ANIMATION_INTERVAL_MS = 1000L
 
+/**
+ * All available map layers: WMS weather overlays and the farevarsler polygon layer.
+ */
+enum class MapLayer(val displayName: String) {
+    PRECIPITATION("Nedbør"),
+    TEMPERATURE("Temperatur"),
+    WIND("Vind"),
+    FAREVARSLER("Farevarsler"),
+}
+
 data class MapUiState(
     val center: LatLng = OSLO,
     val zoom: Double = 5.0,
-    val activeLayer: WmsLayer = WmsLayer.PRECIPITATION,
+    val activeLayer: MapLayer = MapLayer.PRECIPITATION,
     val timeSteps: List<String> = emptyList(),
     val currentTimeIndex: Int = 0,
     val isPlaying: Boolean = false,
@@ -45,6 +54,17 @@ data class MapUiState(
             val instant = Instant.parse(iso)
             val local = instant.atZone(ZoneOffset.systemDefault())
             return local.format(DateTimeFormatter.ofPattern("HH:mm"))
+        }
+
+    val showAlerts: Boolean
+        get() = activeLayer == MapLayer.FAREVARSLER
+
+    val wmsLayer: WmsLayer?
+        get() = when (activeLayer) {
+            MapLayer.PRECIPITATION -> WmsLayer.PRECIPITATION
+            MapLayer.TEMPERATURE -> WmsLayer.TEMPERATURE
+            MapLayer.WIND -> WmsLayer.WIND
+            MapLayer.FAREVARSLER -> null
         }
 }
 
@@ -65,9 +85,9 @@ class MapScreenViewModel : ViewModel() {
     private fun fetchAlerts() {
         viewModelScope.launch {
             try {
-                val alertsWithGeo = alertsRepository.getAlertsWithGeometry(CountryCode.NORWAY)
-                val geoJson = buildAlertsGeoJson(alertsWithGeo)
-                val alertsById = alertsWithGeo.associate { it.alert.id to it.alert }
+                val alerts = alertsRepository.getAlerts(CountryCode.NORWAY)
+                val geoJson = buildAlertsGeoJson(alerts)
+                val alertsById = alerts.associateBy { it.id }
                 _uiState.value = _uiState.value.copy(
                     alertsGeoJson = geoJson,
                     alerts = alertsById,
@@ -95,7 +115,7 @@ class MapScreenViewModel : ViewModel() {
         _uiState.value = _uiState.value.copy(zoom = zoom)
     }
 
-    fun selectLayer(layer: WmsLayer) {
+    fun selectLayer(layer: MapLayer) {
         _uiState.value = _uiState.value.copy(activeLayer = layer)
     }
 
@@ -145,11 +165,11 @@ class MapScreenViewModel : ViewModel() {
 /**
  * Builds a GeoJSON FeatureCollection string from [alerts] that MapLibre
  * can render. Each feature carries `color` and `title` properties so
- * the fill layer can be styled per awareness level.
+ * the fill layer can be styled per awareness type.
  */
-private fun buildAlertsGeoJson(alerts: List<AlertWithGeometry>): String {
-    val features = alerts.mapNotNull { (alert, geometry) ->
-        geometry ?: return@mapNotNull null
+private fun buildAlertsGeoJson(alerts: List<WeatherAlert>): String {
+    val features = alerts.mapNotNull { alert ->
+        val geometry = alert.geometry ?: return@mapNotNull null
 
         val coords = Json.encodeToString(geometry.coordinates)
         val escapedTitle = alert.title.replace("\"", "\\\"")
@@ -161,7 +181,7 @@ private fun buildAlertsGeoJson(alerts: List<AlertWithGeometry>): String {
           "geometry": { "type": "${geometry.type}", "coordinates": $coords },
           "properties": {
             "alertId": "$escapedId",
-            "color": "${alert.level.color}",
+            "color": "${alert.type.color}",
             "title": "$escapedTitle",
             "levelCode": ${alert.level.code}
           }

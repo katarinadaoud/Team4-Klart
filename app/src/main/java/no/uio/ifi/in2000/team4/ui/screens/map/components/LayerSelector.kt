@@ -11,12 +11,12 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import no.uio.ifi.in2000.team4.ui.screens.map.WmsLayer
+import no.uio.ifi.in2000.team4.ui.screens.map.MapLayer
 
 @Composable
 fun LayerSelector(
-    activeLayer: WmsLayer,
-    onLayerSelected: (WmsLayer) -> Unit,
+    activeLayer: MapLayer,
+    onLayerSelected: (MapLayer) -> Unit,
     modifier: Modifier = Modifier
 ) {
     var expanded by remember { mutableStateOf(false) }
@@ -26,7 +26,7 @@ fun LayerSelector(
             Text(activeLayer.displayName)
         }
         DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
-            WmsLayer.entries.forEach { layer ->
+            MapLayer.entries.forEach { layer ->
                 DropdownMenuItem(
                     text = { Text(layer.displayName) },
                     onClick = {

@@ -1,11 +1,11 @@
 package no.uio.ifi.in2000.team4.data.alerts
 
 import android.util.Log
-import no.uio.ifi.in2000.team4.data.alerts.models.AlertWithGeometry
 import no.uio.ifi.in2000.team4.data.alerts.models.AwarenessType.Companion.displayName
 import no.uio.ifi.in2000.team4.data.alerts.models.CountryCode
 import no.uio.ifi.in2000.team4.data.alerts.models.Timespan
 import no.uio.ifi.in2000.team4.data.alerts.models.WeatherAlert
+import no.uio.ifi.in2000.team4.data.alerts.models.dtos.GeoJsonGeometry
 import kotlin.String
 
 class AlertsRepository {
@@ -13,10 +13,6 @@ class AlertsRepository {
     private val meteoalertDatasource = MeteoalertDatasource()
 
     suspend fun getAlerts(countryCode: CountryCode): List<WeatherAlert> {
-        return getAlertsWithGeometry(countryCode).map { it.alert }
-    }
-
-    suspend fun getAlertsWithGeometry(countryCode: CountryCode): List<AlertWithGeometry> {
         val alertResponse = meteoalertDatasource.getMeteoalerts(countryCode)
 
         val alerts = alertResponse.features.flatMap { feature ->
@@ -24,10 +20,7 @@ class AlertsRepository {
                 .filter { link -> link.type == "application/json" }
                 .mapNotNull { link ->
                     try {
-                        AlertWithGeometry(
-                            alert = fromJsonUrl(link.href),
-                            geometry = feature.geometry,
-                        )
+                        fromJsonUrl(link.href, geometry = feature.geometry)
                     } catch (e: Exception) {
                         Log.e("AlertRepository", "Failed to fetch ${link.href}", e)
                         null
@@ -35,10 +28,10 @@ class AlertsRepository {
                 }
         }
 
-        return alerts.sortedByDescending { it.alert.sent }.distinctBy { it.alert.id }
+        return alerts.sortedByDescending { it.sent }.distinctBy { it.id }
     }
 
-    suspend fun fromJsonUrl(url: String): WeatherAlert {
+    suspend fun fromJsonUrl(url: String, geometry: GeoJsonGeometry? = null): WeatherAlert {
         val alert = capDatasource.fromJsonUrl(url)
 
         val info = alert.getInfoByLanguage("no")
@@ -69,6 +62,7 @@ class AlertsRepository {
             link = info.web,
 
             areas = info.area,
+            geometry = geometry,
         )
     }
 }
