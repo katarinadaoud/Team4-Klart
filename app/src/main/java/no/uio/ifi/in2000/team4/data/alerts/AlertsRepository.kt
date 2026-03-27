@@ -1,6 +1,12 @@
 package no.uio.ifi.in2000.team4.data.alerts
 
 import android.util.Log
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withPermit
 import no.uio.ifi.in2000.team4.data.alerts.models.AwarenessType.Companion.displayName
 import no.uio.ifi.in2000.team4.data.alerts.models.CountryCode
 import no.uio.ifi.in2000.team4.data.alerts.models.Timespan
@@ -14,22 +20,31 @@ class AlertsRepository {
     suspend fun getAlerts(countryCode: CountryCode): List<WeatherAlert> {
         val alertResponse = meteoalertDatasource.getMeteoalerts(countryCode)
 
-        val alerts = alertResponse.features
-            .mapNotNull { alert ->
-                val capLink = alert.links.find { it.type == "application/json" }
-                val geojsonLink = alert.links.find { it.type == "application/geo+json" }
+        // Do not fetch more than 10 alerts at a time to avoid
+        // running out of memory.
+        val semaphore = Semaphore(10)
+        val alerts = coroutineScope {
+            alertResponse.features
+                .map { alert ->
+                    async(Dispatchers.IO) {
+                        semaphore.withPermit {
+                            val capLink = alert.links.find { it.type == "application/json" }
+                            val geojsonLink = alert.links.find { it.type == "application/geo+json" }
 
-                if (capLink == null || geojsonLink == null) {
-                    throw Exception("Invariant: Missing JSON or GeoJSON files for ${alert.uuid}")
-                }
+                            if (capLink == null || geojsonLink == null) {
+                                throw Exception("Invariant: Missing JSON or GeoJSON files for ${alert.uuid}")
+                            }
 
-                try {
-                    fromLinks(capLink.href, geojsonLink.href)
-                } catch (e: Exception) {
-                    Log.e("AlertRepository", "Failed to fetch ${alert.uuid}", e)
-                    null
+                            try {
+                                fromLinks(capLink.href, geojsonLink.href)
+                            } catch (e: Exception) {
+                                Log.e("AlertRepository", "Failed to fetch ${alert.uuid}", e)
+                                null
+                            }
+                        }
+                    }
                 }
-            }
+        }.awaitAll().filterNotNull()
 
         return alerts.sortedByDescending { it.sent }.distinctBy { it.id }
     }
