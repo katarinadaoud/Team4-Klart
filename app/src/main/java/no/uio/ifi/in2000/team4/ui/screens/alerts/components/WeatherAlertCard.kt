@@ -42,10 +42,8 @@ fun WeatherAlertCard(
             LevelIndicator(level = alert.level)
 
             Column {
-                val locations = alert.areas.joinToString(", ") { it.areaDesc }
-
                 Text(
-                    locations,
+                    alert.areaNames.joinToString(", "),
                     style = MaterialTheme.typography.labelLarge,
                     color = MaterialTheme.colorScheme.secondary,
                     maxLines = 1,
@@ -91,12 +89,10 @@ fun AlertDetails(modifier: Modifier = Modifier, alert: WeatherAlert) {
             }
         }
 
-        if(alert.areas.size > 5) {
-            val locations = alert.areas.joinToString(", ") { it.areaDesc }
-
+        if (alert.areaNames.size > 5) {
             Column {
                 Text("Areas", fontWeight = FontWeight.Medium)
-                Text(locations, lineHeight = 1.2.em)
+                Text(alert.areaNames.joinToString(", "), lineHeight = 1.2.em)
             }
         }
     }
