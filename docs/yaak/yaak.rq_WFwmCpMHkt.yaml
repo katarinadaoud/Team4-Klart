@@ -1,0 +1,30 @@
+type: http_request
+model: http_request
+id: rq_WFwmCpMHkt
+createdAt: 2026-03-25T18:58:03.028222
+updatedAt: 2026-03-25T19:38:25.330842
+workspaceId: wk_wX5gD3mcAa
+folderId: fl_59Unwquoyp
+authentication: {}
+authenticationType: null
+body: {}
+bodyType: null
+description: ''
+headers: []
+method: GET
+name: Reverse
+sortPriority: 1000.0
+url: photon.komoot.io/reverse
+urlParameters:
+- enabled: true
+  name: lat
+  value: ${[ lat ]}
+  id: 3SVb9cet6J
+- enabled: true
+  name: lon
+  value: ${[ lon ]}
+  id: 2fVCRsBPZm
+- enabled: true
+  name: ''
+  value: ''
+  id: ecJHjdswXH
