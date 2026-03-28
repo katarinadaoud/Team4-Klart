@@ -9,7 +9,7 @@ import no.uio.ifi.in2000.team4.data.network.KtorClient.client
 
 class PhotonDatasource {
     suspend fun searchAddress(
-        address: String = "Institutt for informatikk", // Only for testing before HomeScreenViewModel is implemented. Delete before merging to main
+        address: String,
         lat: Double? = null,
         lon: Double? = null
     ): PhotonResponseDto {
