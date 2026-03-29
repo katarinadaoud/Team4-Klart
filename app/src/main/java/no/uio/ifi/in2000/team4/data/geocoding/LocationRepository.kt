@@ -1,8 +1,8 @@
 package no.uio.ifi.in2000.team4.data.geocoding
 
 import no.uio.ifi.in2000.team4.data.geocoding.dto.PhotonFeatureDto
-import no.uio.ifi.in2000.team4.data.geocoding.models.Coordinates
 import no.uio.ifi.in2000.team4.data.geocoding.models.Place
+import org.maplibre.android.geometry.LatLng
 
 class LocationRepository {
     private val photonDatasource = PhotonDatasource()
@@ -19,6 +19,7 @@ class LocationRepository {
 
     private fun mapPlace(response: PhotonFeatureDto): Place {
         return Place(
+            osmType = response.properties.osmType,
             type = response.properties.type,
             name = response.properties.name,
             postCode = response.properties.postCode,
@@ -29,16 +30,11 @@ class LocationRepository {
             country = response.properties.country,
             countryCode = response.properties.countryCode,
             locality = response.properties.locality,
-            coordinates = response.geometry.coordinates.toCoordinates(),
+            coordinates = setCoordinates(response.geometry.coordinates),
             extent = response.properties.extent
         )
     }
 
-    // Unsure which of the functions to prefer
-    private fun List<Double>.toCoordinates(): Coordinates? =
-        takeIf { it.size > 1}?.let {Coordinates(it[0], it[1]) }
-
-    private fun setCoordinates(coordinates: List<Double>): Coordinates? =
-        if (coordinates.size < 2) null else Coordinates(coordinates[0], coordinates[1])
-
+    private fun setCoordinates(coordinates: List<Double>): LatLng =
+        LatLng(coordinates[0], coordinates[1])
 }
