@@ -19,6 +19,7 @@ class LocationRepository {
 
     private fun mapPlace(response: PhotonFeatureDto): Place {
         return Place(
+            osmKey = response.properties.osmKey,
             osmValue = response.properties.osmValue,
             type = response.properties.type,
             name = response.properties.name,
