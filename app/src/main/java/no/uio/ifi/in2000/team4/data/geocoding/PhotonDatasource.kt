@@ -6,19 +6,21 @@ import io.ktor.client.request.parameter
 import io.ktor.http.HttpStatusCode
 import no.uio.ifi.in2000.team4.data.geocoding.dto.PhotonResponseDto
 import no.uio.ifi.in2000.team4.data.network.KtorClient.client
+import org.maplibre.android.geometry.LatLng
 
 class PhotonDatasource {
     suspend fun searchAddress(
         address: String,
-        lat: Double? = null,
-        lon: Double? = null
+        locationBias: LatLng? = null
     ): PhotonResponseDto {
 
         val baseUrl = "https://photon.komoot.io/api/"
         val response = client.get(baseUrl) {
             parameter("q", address)
-            if (lat != null) { parameter("lat", lat) }
-            if (lon != null) { parameter("lon", lon) }
+            if (locationBias != null) {
+                parameter("lat", locationBias.latitude)
+                parameter("lon", locationBias.longitude)
+            }
         }
 
         return when (response.status) {
