@@ -1,6 +1,9 @@
 package no.uio.ifi.in2000.team4.data.geocoding.models
 
+import org.maplibre.android.geometry.LatLng
+
 data class Place(
+    val osmType: String, // For later: Either go with osmType or type.
     val type: String, // Refactor later to enum class. Check with Open Street Map put in enum class.
     val name: String? = null, // For locations without house number. Ex. "Institutt for informatikk"
     val postCode: String? = null,
@@ -12,11 +15,6 @@ data class Place(
     val countryCode: String? = null,
     val locality: String? = null, // This can perhaps be omitted?
 
-    val coordinates: Coordinates? = null,
+    val coordinates: LatLng,
     val extent: List<Double>? = null // This can perhaps be omitted?
-)
-
-data class Coordinates(
-    val lon: Double,
-    val lat: Double
 )
