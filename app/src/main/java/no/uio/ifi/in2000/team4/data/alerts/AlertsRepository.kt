@@ -15,10 +15,10 @@ import no.uio.ifi.in2000.team4.data.alerts.models.WeatherAlert
 class AlertsRepository {
     private val capDatasource = CapDatasource()
     private val geojsonDatasource = GeojsonDatasource()
-    private val meteoalertDatasource = MeteoalertDatasource()
+    private val meteoalertDatasource = MeteoAlertDatasource()
 
     suspend fun getAlerts(countryCode: CountryCode): List<WeatherAlert> {
-        val alertResponse = meteoalertDatasource.getMeteoalerts(countryCode)
+        val alertResponse = meteoalertDatasource.getMeteoAlerts(countryCode)
 
         // Do not fetch more than 10 alerts at a time to avoid
         // running out of memory.
