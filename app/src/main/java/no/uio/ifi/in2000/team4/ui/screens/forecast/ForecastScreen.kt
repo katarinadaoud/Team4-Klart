@@ -28,6 +28,7 @@ import no.uio.ifi.in2000.team4.data.query.QueryState
 import no.uio.ifi.in2000.team4.ui.screens.forecast.components.CurrentWeatherCard
 import no.uio.ifi.in2000.team4.ui.screens.forecast.components.ForecastCard
 import no.uio.ifi.in2000.team4.ui.theme.Typography
+import no.uio.ifi.in2000.team4.ui.utils.location.rememberRequestLocation
 import no.uio.ifi.in2000.team4.ui.utils.location.limitedPrecision
 import no.uio.ifi.in2000.team4.ui.utils.location.rememberRequestLocation
 import java.time.LocalDate
