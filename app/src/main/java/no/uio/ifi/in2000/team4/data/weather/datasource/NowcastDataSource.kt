@@ -2,14 +2,19 @@ package no.uio.ifi.in2000.team4.data.weather.datasource
 
 import io.ktor.client.call.body
 import io.ktor.client.request.get
+import io.ktor.client.request.parameter
 import no.uio.ifi.in2000.team4.data.network.KtorClient.client
 import no.uio.ifi.in2000.team4.data.weather.dto.ForecastResponseDto
+import no.uio.ifi.in2000.team4.data.weather.model.Coordinates
+import no.uio.ifi.in2000.team4.data.weather.util.truncateTo4Decimals
 
 class NowcastDataSource {
-    suspend fun getWeatherData(): ForecastResponseDto {
-        val url =
-            "https://in2000.api.met.no/weatherapi/nowcast/2.0/complete?lat=59.9333&lon=10.7166"
 
-        return client.get(url).body<ForecastResponseDto>()
+    suspend fun getWeatherData(coordinates: Coordinates): ForecastResponseDto {
+        return client.get("https://api.met.no/weatherapi/nowcast/2.0/complete") {
+            parameter("lat", coordinates.lat.truncateTo4Decimals())
+            parameter("lon", coordinates.lon.truncateTo4Decimals())
+            coordinates.altitude?.let { parameter("altitude", it) }
+        }.body()
     }
 }
