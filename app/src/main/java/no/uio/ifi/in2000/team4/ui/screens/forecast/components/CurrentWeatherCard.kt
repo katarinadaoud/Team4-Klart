@@ -16,7 +16,11 @@ import androidx.compose.ui.unit.em
 import no.uio.ifi.in2000.team4.data.weather.model.WeatherDataPoint
 
 @Composable
-fun CurrentWeatherCard(modifier: Modifier = Modifier, weather: WeatherDataPoint) {
+fun CurrentWeatherCard(
+    modifier: Modifier = Modifier,
+    locationName: String,
+    weather: WeatherDataPoint
+) {
     Card(
         modifier = modifier,
         colors = CardDefaults.cardColors(
@@ -24,11 +28,13 @@ fun CurrentWeatherCard(modifier: Modifier = Modifier, weather: WeatherDataPoint)
         ),
     ) {
         Column(
-            modifier = Modifier.fillMaxWidth().padding(vertical = 24.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(vertical = 24.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Text(
-                "Oslo",
+                locationName,
                 style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.onPrimaryContainer
             )
