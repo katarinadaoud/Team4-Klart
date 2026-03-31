@@ -1,6 +1,7 @@
 package no.uio.ifi.in2000.team4.ui.components.placesearch
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -85,7 +86,8 @@ fun PlaceSearchContent(
     modifier: Modifier = Modifier,
     state: PlaceSearchState,
     onDismissRequest: () -> Unit = {},
-    onTermChange: (term: String) -> Unit = {}
+    onTermChange: (term: String) -> Unit = {},
+    onPlaceSelect: (place: Place) -> Unit = {}
 ) {
     Column(modifier = modifier) {
         Row(
@@ -152,6 +154,9 @@ fun PlaceSearchContent(
                                 .clip(RoundedCornerShape(10.dp))
                                 .background(MaterialTheme.colorScheme.surfaceVariant)
                                 .padding(8.dp)
+                                .clickable {
+                                    onPlaceSelect(place)
+                                }
                         ) {
                             Text(
                                 name,
