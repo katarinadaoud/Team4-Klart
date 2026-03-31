@@ -4,10 +4,14 @@ import no.uio.ifi.in2000.team4.data.geocoding.dto.PhotonFeatureDto
 import no.uio.ifi.in2000.team4.data.geocoding.models.Place
 import org.maplibre.android.geometry.LatLng
 
-class LocationRepository {
+interface LocationRepositoryInterface {
+    suspend fun searchLocations(location: String): List<Place>
+}
+
+class LocationRepository : LocationRepositoryInterface {
     private val photonDatasource = PhotonDatasource()
 
-    suspend fun searchLocations(location: String): List<Place> {
+    override suspend fun searchLocations(location: String): List<Place> {
         val photonResponses = photonDatasource.searchAddress(location)
 
         val places = photonResponses.features
