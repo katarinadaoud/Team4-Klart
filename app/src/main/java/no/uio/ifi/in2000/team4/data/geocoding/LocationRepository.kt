@@ -6,6 +6,7 @@ import org.maplibre.android.geometry.LatLng
 
 interface LocationRepositoryInterface {
     suspend fun searchLocations(location: String): List<Place>
+    suspend fun reverseGeocode(location: LatLng): Place?
 }
 
 class LocationRepository(
@@ -20,6 +21,19 @@ class LocationRepository(
             }
 
         return places
+    }
+
+    override suspend fun reverseGeocode(location: LatLng): Place? {
+        val photonResponses = photonDatasource.reverseGeocode(location)
+
+        val place = photonResponses.features
+            .firstOrNull()
+
+        if (place == null) {
+            return null
+        }
+
+        return mapPlace(place)
     }
 
     private fun mapPlace(response: PhotonFeatureDto): Place {
