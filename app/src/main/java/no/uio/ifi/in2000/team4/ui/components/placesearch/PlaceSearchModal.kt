@@ -39,13 +39,14 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import kotlinx.coroutines.launch
 import no.uio.ifi.in2000.team4.data.geocoding.models.Place
+import no.uio.ifi.in2000.team4.data.geocoding.models.toAddress
 import no.uio.ifi.in2000.team4.data.query.QueryState
 
-@OptIn(ExperimentalMaterial3Api::class)
+
 @Composable
+@OptIn(ExperimentalMaterial3Api::class)
 fun PlaceSearchModal(
     modifier: Modifier = Modifier,
-    expanded: Boolean = false,
     onDismissRequest: () -> Unit = {},
     onPlaceSelect: (place: Place) -> Unit = {},
     viewModel: PlaceSearchModalViewModel = viewModel()
@@ -59,35 +60,35 @@ fun PlaceSearchModal(
             sheetState.hide()
         }.invokeOnCompletion {
             onDismissRequest()
+            viewModel.reset()
         }
     }
 
-    if (expanded) {
-        ModalBottomSheet(
-            onDismissRequest = onDismissRequest,
-            sheetState = sheetState,
-            dragHandle = {},
+
+    ModalBottomSheet(
+        onDismissRequest = onDismissRequest,
+        sheetState = sheetState,
+        dragHandle = {},
+    ) {
+        Column(
+            modifier = modifier
+                .testTag("modal")
+                .fillMaxHeight(0.9f)
+                .padding(12.dp)
         ) {
-            Column(
-                modifier = modifier
-                    .testTag("modal")
-                    .fillMaxHeight(0.9f)
-                    .padding(12.dp)
-            ) {
-                PlaceSearchContent(
-                    state = state,
-                    onDismissRequest = {
-                        dismissSheet()
-                    },
-                    onTermChange = {
-                        viewModel.updateTerm(it)
-                    },
-                    onPlaceSelect = {
-                        onPlaceSelect(it)
-                        dismissSheet()
-                    }
-                )
-            }
+            PlaceSearchContent(
+                state = state,
+                onDismissRequest = {
+                    dismissSheet()
+                },
+                onTermChange = {
+                    viewModel.updateTerm(it)
+                },
+                onPlaceSelect = {
+                    onPlaceSelect(it)
+                    dismissSheet()
+                }
+            )
         }
     }
 }
@@ -147,16 +148,7 @@ fun PlaceSearchContent(
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     itemsIndexed(results.data) { index, place ->
-                        val name = place.name ?: listOfNotNull(
-                            place.street,
-                            place.houseNumber
-                        ).joinToString(" ")
-
-                        val remaining = listOfNotNull(
-                            place.postCode,
-                            place.city ?: place.locality,
-                            place.country
-                        ).joinToString(", ")
+                        val address = place.toAddress()
 
                         Column(
                             modifier = Modifier
@@ -170,11 +162,11 @@ fun PlaceSearchContent(
                                 }
                         ) {
                             Text(
-                                name,
+                                address.line1,
                                 fontWeight = FontWeight.Medium,
                                 style = MaterialTheme.typography.bodyLarge,
                             )
-                            Text(remaining, color = MaterialTheme.colorScheme.secondary)
+                            Text(address.line2, color = MaterialTheme.colorScheme.secondary)
                         }
                     }
                 }
@@ -194,5 +186,5 @@ fun PlaceSearchContent(
 @Preview
 @Composable
 fun PlaceSearchPreview() {
-    PlaceSearchModal(expanded = true)
+    PlaceSearchModal()
 }

@@ -6,6 +6,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import no.uio.ifi.in2000.team4.data.geocoding.LocationRepository
 import no.uio.ifi.in2000.team4.data.geocoding.LocationRepositoryInterface
@@ -49,5 +50,9 @@ class PlaceSearchModalViewModel(
     fun updateTerm(term: String) {
         _state.value = _state.value.copy(term = term)
         results.refetch()
+    }
+
+    fun reset() {
+        _state.update { PlaceSearchState() }
     }
 }

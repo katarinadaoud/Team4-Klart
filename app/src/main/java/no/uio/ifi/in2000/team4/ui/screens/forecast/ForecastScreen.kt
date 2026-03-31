@@ -11,6 +11,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.MyLocation
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -19,12 +20,17 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import no.uio.ifi.in2000.team4.data.geocoding.models.toAddress
 import no.uio.ifi.in2000.team4.data.query.QueryState
+import no.uio.ifi.in2000.team4.ui.components.placesearch.PlaceSearchModal
 import no.uio.ifi.in2000.team4.ui.screens.forecast.components.CurrentWeatherCard
 import no.uio.ifi.in2000.team4.ui.screens.forecast.components.ForecastCard
 import no.uio.ifi.in2000.team4.ui.theme.Typography
@@ -41,6 +47,8 @@ fun ForecastScreen(
     modifier: Modifier = Modifier,
     viewModel: ForecastScreenViewModel = viewModel()
 ) {
+    var expanded by remember { mutableStateOf(false) }
+
     val requestLocation = rememberRequestLocation {
         if (it != null) {
             val c = it.limitedPrecision(2)
@@ -55,6 +63,24 @@ fun ForecastScreen(
     val currentWeatherState by viewModel.currentWeather.state.collectAsStateWithLifecycle()
     val forecastState by viewModel.forecast.state.collectAsStateWithLifecycle()
 
+    if (expanded) {
+        PlaceSearchModal(
+            onDismissRequest = {
+                expanded = false
+            },
+            onPlaceSelect = {
+                val address = it.toAddress()
+                var name = address.line1
+
+                if (name.isEmpty()) {
+                    name = address.line2
+                }
+
+                viewModel.updateLocation(name, it.coordinates)
+            }
+        )
+    }
+
     Column(modifier = modifier.padding(16.dp)) {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -62,8 +88,16 @@ fun ForecastScreen(
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
             Text("Forecast", style = Typography.headlineLarge)
-            IconButton(onClick = requestLocation) {
-                Icon(imageVector = Icons.Filled.MyLocation, contentDescription = "My Location")
+
+            Row {
+                IconButton(onClick = {
+                    expanded = true
+                }) {
+                    Icon(imageVector = Icons.Filled.Search, contentDescription = "Search Locations")
+                }
+                IconButton(onClick = requestLocation) {
+                    Icon(imageVector = Icons.Filled.MyLocation, contentDescription = "My Location")
+                }
             }
         }
         Spacer(Modifier.height(16.dp))
