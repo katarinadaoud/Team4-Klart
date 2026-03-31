@@ -9,7 +9,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 
 @RunWith(AndroidJUnit4::class)
-class PlaceSearchTest {
+class PlaceSearchModalTest {
     @get:Rule
     val rule = createComposeRule()
 
@@ -48,7 +48,7 @@ class PlaceSearchTest {
 
         rule.onNodeWithTag("close").performClick()
         rule.waitForIdle()
-        
+
         assert(called)
     }
 }
