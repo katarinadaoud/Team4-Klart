@@ -26,11 +26,9 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -38,28 +36,38 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.viewmodel.compose.viewModel
 import kotlinx.coroutines.launch
 import no.uio.ifi.in2000.team4.data.geocoding.models.Place
 import no.uio.ifi.in2000.team4.data.query.QueryState
-import org.maplibre.android.geometry.LatLng
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PlaceSearchModal(
     modifier: Modifier = Modifier,
     expanded: Boolean = false,
-    onDismissRequest: () -> Unit = {}
+    onDismissRequest: () -> Unit = {},
+    onPlaceSelect: (place: Place) -> Unit = {},
+    viewModel: PlaceSearchModalViewModel = viewModel()
 ) {
     val scope = rememberCoroutineScope()
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val state by viewModel.state.collectAsState()
+
+    fun dismissSheet() {
+        scope.launch {
+            sheetState.hide()
+        }.invokeOnCompletion {
+            onDismissRequest()
+        }
+    }
 
     if (expanded) {
         ModalBottomSheet(
             onDismissRequest = onDismissRequest,
             sheetState = sheetState,
             dragHandle = {},
-
-            ) {
+        ) {
             Column(
                 modifier = modifier
                     .testTag("modal")
@@ -67,13 +75,16 @@ fun PlaceSearchModal(
                     .padding(12.dp)
             ) {
                 PlaceSearchContent(
-                    state = PlaceSearchState(),
+                    state = state,
                     onDismissRequest = {
-                        scope.launch {
-                            sheetState.hide()
-                        }.invokeOnCompletion {
-                            onDismissRequest()
-                        }
+                        dismissSheet()
+                    },
+                    onTermChange = {
+                        viewModel.updateTerm(it)
+                    },
+                    onPlaceSelect = {
+                        onPlaceSelect(it)
+                        dismissSheet()
                     }
                 )
             }
@@ -183,32 +194,5 @@ fun PlaceSearchContent(
 @Preview
 @Composable
 fun PlaceSearchPreview() {
-    var expanded by remember { mutableStateOf(true) }
-
-    Text(expanded.toString())
-    PlaceSearchModal(expanded = expanded, onDismissRequest = {
-        expanded = false
-    })
-}
-
-@Preview
-@Composable
-fun PlaceSearchContentPreview() {
-    var term by remember { mutableStateOf("") }
-
-    Column {
-        Text(term)
-        PlaceSearchContent(
-            state = PlaceSearchState(
-                term = term, isFetching = true, results = QueryState.Success(
-                    listOf(
-                        Place(type = "x", coordinates = LatLng(0.0, 0.0)),
-                        Place(type = "x", coordinates = LatLng(0.0, 0.0)),
-                        Place(type = "x", coordinates = LatLng(0.0, 0.0))
-                    )
-                )
-            ),
-            onTermChange = { term = it }
-        )
-    }
+    PlaceSearchModal(expanded = true)
 }
