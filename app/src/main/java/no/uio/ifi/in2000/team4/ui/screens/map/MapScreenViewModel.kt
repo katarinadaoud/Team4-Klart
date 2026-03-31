@@ -90,9 +90,19 @@ class MapScreenViewModel : ViewModel() {
 
     private var animationJob: Job? = null
 
+    private val defaultPlace = Place(
+        type = "city",
+        name = "Oslo",
+        city = "Oslo",
+        country = "Norge",
+        countryCode = "NO",
+        coordinates = OSLO,
+    )
+
     init {
         generateTimeSteps()
         fetchAlerts()
+        selectPlace(defaultPlace)
     }
 
     private fun fetchAlerts() {
