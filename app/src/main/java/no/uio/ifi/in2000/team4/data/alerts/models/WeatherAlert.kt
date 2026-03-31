@@ -1,8 +1,7 @@
 package no.uio.ifi.in2000.team4.data.alerts.models
 
-import no.uio.ifi.in2000.team4.data.alerts.models.dtos.CapArea
 import no.uio.ifi.in2000.team4.data.alerts.models.dtos.CapCategory
-import no.uio.ifi.in2000.team4.data.alerts.models.dtos.GeoJsonGeometry
+import org.maplibre.geojson.Feature
 
 data class Timespan(
     val from: String,
@@ -25,6 +24,6 @@ data class WeatherAlert(
     val impacts: List<String>,
     val link: String?,
 
-    val areas: List<CapArea>,
-    val geometry: GeoJsonGeometry? = null,
+    val area: Feature,
+    val areaNames: List<String>
 )

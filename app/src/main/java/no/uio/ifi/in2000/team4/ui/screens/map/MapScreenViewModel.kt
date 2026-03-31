@@ -9,17 +9,16 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
-import kotlinx.serialization.json.Json
 import no.uio.ifi.in2000.team4.data.alerts.AlertsRepository
 import no.uio.ifi.in2000.team4.data.alerts.models.CountryCode
 import no.uio.ifi.in2000.team4.data.alerts.models.WeatherAlert
+import no.uio.ifi.in2000.team4.ui.utils.location.OSLO
 import org.maplibre.android.geometry.LatLng
+import org.maplibre.geojson.FeatureCollection
 import java.time.Instant
 import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
 import java.time.temporal.ChronoUnit
-
-val OSLO = LatLng(59.91, 10.75)
 
 private const val ANIMATION_STEP_COUNT = 12
 private const val ANIMATION_INTERVAL_MS = 1000L
@@ -168,26 +167,17 @@ class MapScreenViewModel : ViewModel() {
  * the fill layer can be styled per awareness type.
  */
 private fun buildAlertsGeoJson(alerts: List<WeatherAlert>): String {
-    val features = alerts.mapNotNull { alert ->
-        val geometry = alert.geometry ?: return@mapNotNull null
+    val features = alerts.map { alert ->
+        val feature = alert.area
 
-        val coords = Json.encodeToString(geometry.coordinates)
-        val escapedTitle = alert.title.replace("\"", "\\\"")
-        val escapedId = alert.id.replace("\"", "\\\"")
+        // Add styling properties to the existing Feature
+        feature.addStringProperty("alertId", alert.id)
+        feature.addStringProperty("color", alert.type.color)
+        feature.addStringProperty("title", alert.title)
+        feature.addNumberProperty("levelCode", alert.level.code)
 
-        """
-        {
-          "type": "Feature",
-          "geometry": { "type": "${geometry.type}", "coordinates": $coords },
-          "properties": {
-            "alertId": "$escapedId",
-            "color": "${alert.type.color}",
-            "title": "$escapedTitle",
-            "levelCode": ${alert.level.code}
-          }
-        }
-        """.trimIndent()
+        feature
     }
 
-    return """{"type":"FeatureCollection","features":[${features.joinToString(",")}]}"""
+    return FeatureCollection.fromFeatures(features).toJson()
 }

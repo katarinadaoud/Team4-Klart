@@ -4,7 +4,7 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
 @Serializable
-data class MeteoalarmResponseDto(
+data class MeteoAlertResponseDto(
     val type: String,
     val features: List<AlertFeatureDto>
 )
@@ -15,7 +15,6 @@ data class AlertFeatureDto(
     val uuid: String,
     val links: List<AlertLinksDto>,
     val type: String,
-    val geometry: GeoJsonGeometry? = null,
 )
 
 @Serializable

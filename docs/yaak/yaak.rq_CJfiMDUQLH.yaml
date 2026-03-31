@@ -1,0 +1,34 @@
+type: http_request
+model: http_request
+id: rq_CJfiMDUQLH
+createdAt: 2026-03-25T19:37:27.109934
+updatedAt: 2026-03-25T20:05:08.035630
+workspaceId: wk_wX5gD3mcAa
+folderId: fl_59Unwquoyp
+authentication: {}
+authenticationType: null
+body: {}
+bodyType: null
+description: ''
+headers: []
+method: GET
+name: Geocode
+sortPriority: 0.0
+url: photon.komoot.io/api
+urlParameters:
+- enabled: true
+  name: lat
+  value: ${[ lat ]}
+  id: ACIaID9re7
+- enabled: true
+  name: lon
+  value: ${[ lon ]}
+  id: qgKqpVx2jx
+- enabled: true
+  name: q
+  value: Institutt for informatikk
+  id: sNyXIDjSab
+- enabled: true
+  name: ''
+  value: ''
+  id: kIz5dhDafM
