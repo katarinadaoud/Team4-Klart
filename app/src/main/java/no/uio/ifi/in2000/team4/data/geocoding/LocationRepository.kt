@@ -7,19 +7,15 @@ import org.maplibre.android.geometry.LatLng
 class LocationRepository {
     private val photonDatasource = PhotonDatasource()
 
-    // Bias toward Norway so Norwegian cities rank higher
-    private val norwayBias = LatLng(64.0, 12.0)
-
-    // osm_values whose centroids can be in the sea for coastal municipalities
-    private val excludedOsmValues = setOf("municipality", "county", "state", "country")
-
     suspend fun searchLocations(location: String): List<Place> {
-        val photonResponses = photonDatasource.searchAddress(location, norwayBias)
+        val photonResponses = photonDatasource.searchAddress(location)
 
-        return photonResponses.features
-            .map { response -> mapPlace(response) }
-            .filter { it.osmValue !in excludedOsmValues }
-            .sortedByDescending { it.countryCode == "NO" }
+        val places = photonResponses.features
+            .map { response ->
+                mapPlace(response)
+            }
+
+        return places
     }
 
     private fun mapPlace(response: PhotonFeatureDto): Place {
@@ -32,7 +28,7 @@ class LocationRepository {
             street = response.properties.street,
             houseNumber = response.properties.houseNumber,
             district = response.properties.district,
-            city = response.properties.district,
+            city = response.properties.city,
             country = response.properties.country,
             countryCode = response.properties.countryCode,
             locality = response.properties.locality,
