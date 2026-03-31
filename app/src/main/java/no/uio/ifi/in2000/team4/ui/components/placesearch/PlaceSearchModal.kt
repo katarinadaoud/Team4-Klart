@@ -1,11 +1,18 @@
 package no.uio.ifi.in2000.team4.ui.components.placesearch
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.CircularProgressIndicator
@@ -23,8 +30,11 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
@@ -53,7 +63,7 @@ fun PlaceSearchModal(
                 modifier = modifier
                     .testTag("modal")
                     .fillMaxHeight(0.9f)
-                    .padding(8.dp)
+                    .padding(12.dp)
             ) {
                 PlaceSearchContent(
                     state = PlaceSearchState(),
@@ -77,21 +87,34 @@ fun PlaceSearchContent(
     onDismissRequest: () -> Unit = {},
     onTermChange: (term: String) -> Unit = {}
 ) {
-    Column {
+    Column(modifier = modifier) {
         Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(start = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween,
         ) {
-            OutlinedTextField(
-                modifier = Modifier.testTag("input"),
-                value = state.term,
-                onValueChange = onTermChange,
-                placeholder = { Text("Search") }
-            )
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                OutlinedTextField(
+                    modifier = Modifier.testTag("input"),
+                    value = state.term,
+                    onValueChange = onTermChange,
+                    placeholder = { Text("Search") }
+                )
 
-            if (state.isFetching) {
-                CircularProgressIndicator(modifier = Modifier.testTag("fetching_indicator"))
+                if (state.isFetching) {
+                    CircularProgressIndicator(
+                        modifier = Modifier
+                            .testTag("fetching_indicator")
+                            .size(24.dp)
+                    )
+                }
             }
+
 
             IconButton(
                 modifier = Modifier.testTag("close"),
@@ -101,11 +124,43 @@ fun PlaceSearchContent(
             }
         }
 
+        Spacer(modifier = Modifier.height(16.dp))
+
         when (val results = state.results) {
             is QueryState.Loading -> Unit
             is QueryState.Success -> {
-                results.data.forEachIndexed { index, place ->
-                    Text(place.coordinates.toString(), modifier = Modifier.testTag("result_$index"))
+                LazyColumn(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    itemsIndexed(results.data) { index, place ->
+                        val name = place.name ?: listOfNotNull(
+                            place.street,
+                            place.houseNumber
+                        ).joinToString(" ")
+
+                        val remaining = listOfNotNull(
+                            place.postCode,
+                            place.city ?: place.locality,
+                            place.country
+                        ).joinToString(", ")
+
+                        Column(
+                            modifier = Modifier
+                                .testTag("result_$index")
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(10.dp))
+                                .background(MaterialTheme.colorScheme.surfaceVariant)
+                                .padding(8.dp)
+                        ) {
+                            Text(
+                                name,
+                                fontWeight = FontWeight.Medium,
+                                style = MaterialTheme.typography.bodyLarge,
+                            )
+                            Text(remaining, color = MaterialTheme.colorScheme.secondary)
+                        }
+                    }
                 }
             }
 
