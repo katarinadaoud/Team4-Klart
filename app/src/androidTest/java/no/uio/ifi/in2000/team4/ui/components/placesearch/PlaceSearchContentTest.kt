@@ -2,6 +2,7 @@ package no.uio.ifi.in2000.team4.ui.components.placesearch
 
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import no.uio.ifi.in2000.team4.data.geocoding.models.Place
@@ -16,6 +17,8 @@ class PlaceSearchContentTest {
     @get:Rule
     val rule = createComposeRule()
 
+    val place =
+        { name: String -> Place(type = "", name = name, coordinates = LatLng(0.0, 0.0)) }
 
     @Test
     fun content_updatesTerm() {
@@ -45,9 +48,6 @@ class PlaceSearchContentTest {
 
     @Test
     fun content_showsResults() {
-        val place =
-            { name: String -> Place(type = "", name = name, coordinates = LatLng(0.0, 0.0)) }
-
         rule.setContent {
             PlaceSearchContent(
                 state = PlaceSearchState(
@@ -76,5 +76,31 @@ class PlaceSearchContentTest {
         }
 
         rule.onNodeWithTag("error").assertExists()
+    }
+
+    @Test
+    fun content_firesOnPlaceSelect() {
+        var selectedPlace: Place? = null
+
+        rule.setContent {
+            PlaceSearchContent(
+                state = PlaceSearchState(
+                    results = QueryState.Success(
+                        listOf(
+                            place("test1"),
+                            place("test2")
+                        )
+                    )
+                ),
+                onPlaceSelect = {
+                    selectedPlace = it
+                }
+            )
+        }
+
+        rule.onNodeWithTag("result_0").performClick()
+
+        assert(selectedPlace != null)
+        assert(selectedPlace!!.name == "test1")
     }
 }
