@@ -8,9 +8,9 @@ interface LocationRepositoryInterface {
     suspend fun searchLocations(location: String): List<Place>
 }
 
-class LocationRepository : LocationRepositoryInterface {
-    private val photonDatasource = PhotonDatasource()
-
+class LocationRepository(
+    private val photonDatasource: PhotonDatasourceInterface = PhotonDatasource()
+) : LocationRepositoryInterface {
     override suspend fun searchLocations(location: String): List<Place> {
         val photonResponses = photonDatasource.searchAddress(location)
 

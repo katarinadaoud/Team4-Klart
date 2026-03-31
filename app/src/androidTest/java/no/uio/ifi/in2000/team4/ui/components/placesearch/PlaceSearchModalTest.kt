@@ -14,22 +14,9 @@ class PlaceSearchModalTest {
     val rule = createComposeRule()
 
     @Test
-    fun modal_notVisibleInitially() {
+    fun modal_isVisible() {
         rule.setContent {
-            PlaceSearchModal(
-                expanded = false
-            )
-        }
-
-        rule.onNodeWithTag("modal").assertDoesNotExist()
-    }
-
-    @Test
-    fun modal_canBeExpanded() {
-        rule.setContent {
-            PlaceSearchModal(
-                expanded = true
-            )
+            PlaceSearchModal()
         }
 
         rule.onNodeWithTag("modal").assertExists()
@@ -41,7 +28,6 @@ class PlaceSearchModalTest {
 
         rule.setContent {
             PlaceSearchModal(
-                expanded = true,
                 onDismissRequest = { called = true }
             )
         }

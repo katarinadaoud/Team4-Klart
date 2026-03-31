@@ -8,10 +8,21 @@ import no.uio.ifi.in2000.team4.data.geocoding.dto.PhotonResponseDto
 import no.uio.ifi.in2000.team4.data.network.KtorClient.client
 import org.maplibre.android.geometry.LatLng
 
-class PhotonDatasource {
+interface PhotonDatasourceInterface {
     suspend fun searchAddress(
         address: String,
         locationBias: LatLng? = null
+    ): PhotonResponseDto
+
+    suspend fun reverseGeocode(
+        coordinates: LatLng
+    ): PhotonResponseDto
+}
+
+class PhotonDatasource : PhotonDatasourceInterface {
+    override suspend fun searchAddress(
+        address: String,
+        locationBias: LatLng?
     ): PhotonResponseDto {
 
         val baseUrl = "https://photon.komoot.io/api/"
@@ -30,6 +41,27 @@ class PhotonDatasource {
                 type = "FeatureCollection",
                 features = emptyList()
             )
+
+            else -> response.body<PhotonResponseDto>()
+        }
+    }
+
+    override suspend fun reverseGeocode(
+        coordinates: LatLng
+    ): PhotonResponseDto {
+
+        val baseUrl = "https://photon.komoot.io/api/reverse"
+        val response = client.get(baseUrl) {
+            parameter("lat", coordinates.latitude)
+            parameter("lon", coordinates.longitude)
+        }
+
+        return when (response.status) {
+            HttpStatusCode.NoContent -> PhotonResponseDto(
+                type = "FeatureCollection",
+                features = emptyList()
+            )
+
             else -> response.body<PhotonResponseDto>()
         }
     }
