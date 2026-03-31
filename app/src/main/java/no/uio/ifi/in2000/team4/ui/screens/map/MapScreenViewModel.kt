@@ -257,7 +257,7 @@ private fun buildAlertsGeoJson(alerts: List<WeatherAlert>): String {
 
         // Add styling properties to the existing Feature
         feature.addStringProperty("alertId", alert.id)
-        feature.addStringProperty("color", alert.type.color)
+        feature.addStringProperty("color", alert.level.color)
         feature.addStringProperty("title", alert.title)
         feature.addNumberProperty("levelCode", alert.level.code)
 
