@@ -1,7 +1,9 @@
 package no.uio.ifi.in2000.team4.ui.screens.map
 
 import android.graphics.PointF
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -31,9 +33,12 @@ import no.uio.ifi.in2000.team4.BuildConfig
 import no.uio.ifi.in2000.team4.ui.screens.alerts.components.WeatherAlertCard
 import no.uio.ifi.in2000.team4.ui.screens.alerts.components.WeatherAlertCardVariant
 import no.uio.ifi.in2000.team4.ui.screens.map.components.LayerSelector
+import no.uio.ifi.in2000.team4.ui.screens.map.components.MapSearchBar
+import no.uio.ifi.in2000.team4.ui.screens.map.components.PlaceWeatherCard
 import no.uio.ifi.in2000.team4.ui.screens.map.components.TimelineScrubber
 import no.uio.ifi.in2000.team4.ui.utils.location.OSLO
 import org.maplibre.android.camera.CameraPosition
+import org.maplibre.android.camera.CameraUpdateFactory
 import org.maplibre.android.geometry.LatLng
 import org.maplibre.android.maps.MapLibreMap
 import org.maplibre.android.maps.MapView
@@ -91,6 +96,16 @@ fun MapScreen(
     val alertsGeoJson = uiState.alertsGeoJson
     val showAlerts = uiState.showAlerts
     val wmsLayer = uiState.wmsLayer
+    val selectedPlace = uiState.selectedPlace
+
+    // Animate camera to selected place
+    LaunchedEffect(selectedPlace) {
+        val place = selectedPlace ?: return@LaunchedEffect
+        mapLibreMap?.animateCamera(
+            CameraUpdateFactory.newLatLngZoom(place.coordinates, 12.0),
+            1000
+        )
+    }
 
     // Update layers when selection or time changes
     LaunchedEffect(activeLayer, currentTime, alertsGeoJson) {
@@ -105,6 +120,13 @@ fun MapScreen(
                 }
             }
         }
+        // Re-center on selected place after layer switch
+        if (selectedPlace != null) {
+            mapLibreMap?.animateCamera(
+                CameraUpdateFactory.newLatLngZoom(selectedPlace.coordinates, 12.0),
+                500
+            )
+        }
     }
 
     Box(modifier = modifier.fillMaxSize()) {
@@ -115,7 +137,7 @@ fun MapScreen(
                         mapLibreMap = map
 
                         map.cameraPosition = CameraPosition.Builder()
-                            .target(initialCenter)
+                            .target(uiState.center)
                             .zoom(uiState.zoom)
                             .build()
 
@@ -150,6 +172,18 @@ fun MapScreen(
             modifier = Modifier.fillMaxSize()
         )
 
+        MapSearchBar(
+            query = uiState.searchQuery,
+            results = uiState.searchResults,
+            onQueryChange = { viewModel.updateSearchQuery(it) },
+            onPlaceSelected = { viewModel.selectPlace(it) },
+            onClear = { viewModel.dismissPlace() },
+            modifier = Modifier
+                .align(Alignment.TopStart)
+                .fillMaxWidth(0.65f)
+                .padding(16.dp),
+        )
+
         LayerSelector(
             activeLayer = activeLayer,
             onLayerSelected = { viewModel.selectLayer(it) },
@@ -158,21 +192,36 @@ fun MapScreen(
                 .padding(16.dp)
         )
 
-        if (!showAlerts) {
-            TimelineScrubber(
-                timeLabel = uiState.currentTimeLabel,
-                stepCount = uiState.timeSteps.size,
-                currentIndex = uiState.currentTimeIndex,
-                isPlaying = uiState.isPlaying,
-                onTogglePlayback = { viewModel.togglePlayback() },
-                onSeek = {
-                    viewModel.seekTo(it)
-                    viewModel.pause()
-                },
-                modifier = Modifier
-                    .align(Alignment.BottomCenter)
-                    .padding(16.dp)
-            )
+        Column(
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            if (selectedPlace != null) {
+                PlaceWeatherCard(
+                    place = selectedPlace,
+                    weather = uiState.placeWeather,
+                    alerts = uiState.placeAlerts,
+                    onDismiss = { viewModel.dismissPlace() },
+                    onAlertClick = { viewModel.selectAlert(it.id) },
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
+
+            if (!showAlerts) {
+                TimelineScrubber(
+                    timeLabel = uiState.currentTimeLabel,
+                    stepCount = uiState.timeSteps.size,
+                    currentIndex = uiState.currentTimeIndex,
+                    isPlaying = uiState.isPlaying,
+                    onTogglePlayback = { viewModel.togglePlayback() },
+                    onSeek = {
+                        viewModel.seekTo(it)
+                        viewModel.pause()
+                    },
+                )
+            }
         }
     }
 
@@ -204,7 +253,11 @@ private fun addWeatherLayer(style: Style, layer: WmsLayer, time: String?) {
         256
     )
     style.addSource(source)
-    style.addLayer(RasterLayer(WEATHER_LAYER_ID, WEATHER_SOURCE_ID))
+
+    val layer = RasterLayer(WEATHER_LAYER_ID, WEATHER_SOURCE_ID).withProperties(
+        PropertyFactory.rasterOpacity(0.5f),
+    )
+    style.addLayer(layer)
 }
 
 private fun removeWeatherLayer(style: Style) {

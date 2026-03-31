@@ -7,14 +7,15 @@ import org.maplibre.android.geometry.LatLng
 class LocationRepository {
     private val photonDatasource = PhotonDatasource()
 
+    // Bias toward Norway so Norwegian cities rank higher
+    private val norwayBias = LatLng(64.0, 12.0)
+
     suspend fun searchLocations(location: String): List<Place> {
-        val photonResponses = photonDatasource.searchAddress(location)
+        val photonResponses = photonDatasource.searchAddress(location, norwayBias)
 
-        val places = photonResponses.features
-            .map { response ->
-                mapPlace(response) }
-
-        return places
+        return photonResponses.features
+            .map { response -> mapPlace(response) }
+            .sortedByDescending { it.countryCode == "NO" }
     }
 
     private fun mapPlace(response: PhotonFeatureDto): Place {
@@ -37,5 +38,5 @@ class LocationRepository {
     }
 
     private fun setCoordinates(coordinates: List<Double>): LatLng =
-        LatLng(coordinates[0], coordinates[1])
+        LatLng(coordinates[1], coordinates[0])
 }
