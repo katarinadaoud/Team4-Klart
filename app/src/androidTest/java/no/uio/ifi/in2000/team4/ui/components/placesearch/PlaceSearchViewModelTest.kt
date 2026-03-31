@@ -71,6 +71,10 @@ class FakeLocationRepository : LocationRepositoryInterface {
             place("test2")
         )
     }
+
+    override suspend fun reverseGeocode(location: LatLng): Place? {
+        throw Exception("Not implemented")
+    }
 }
 
 // https://developer.android.com/kotlin/coroutines/test#injecting-test-dispatchers
