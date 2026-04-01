@@ -1,8 +1,17 @@
 package no.uio.ifi.in2000.team4.ui.screens.map
 
+import android.graphics.PointF
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -21,28 +30,35 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.viewmodel.compose.viewModel
 import no.uio.ifi.in2000.team4.BuildConfig
+import no.uio.ifi.in2000.team4.ui.screens.alerts.components.WeatherAlertCard
+import no.uio.ifi.in2000.team4.ui.screens.alerts.components.WeatherAlertCardVariant
 import no.uio.ifi.in2000.team4.ui.screens.map.components.LayerSelector
+import no.uio.ifi.in2000.team4.ui.screens.map.components.MapSearchBar
+import no.uio.ifi.in2000.team4.ui.screens.map.components.PlaceWeatherCard
 import no.uio.ifi.in2000.team4.ui.screens.map.components.TimelineScrubber
 import no.uio.ifi.in2000.team4.ui.utils.location.OSLO
 import org.maplibre.android.camera.CameraPosition
+import org.maplibre.android.camera.CameraUpdateFactory
 import org.maplibre.android.geometry.LatLng
 import org.maplibre.android.maps.MapLibreMap
 import org.maplibre.android.maps.MapView
 import org.maplibre.android.maps.Style
+import org.maplibre.android.style.expressions.Expression
+import org.maplibre.android.style.layers.FillLayer
+import org.maplibre.android.style.layers.LineLayer
+import org.maplibre.android.style.layers.PropertyFactory
 import org.maplibre.android.style.layers.RasterLayer
+import org.maplibre.android.style.sources.GeoJsonSource
 import org.maplibre.android.style.sources.RasterSource
 import org.maplibre.android.style.sources.TileSet
 
 private const val WEATHER_SOURCE_ID = "weather-source"
 private const val WEATHER_LAYER_ID = "weather-layer"
+private const val ALERTS_SOURCE_ID = "alerts-source"
+private const val ALERTS_FILL_LAYER_ID = "alerts-fill"
+private const val ALERTS_LINE_LAYER_ID = "alerts-line"
 
-/**
- * Map composable that displays a Protomaps basemap with a switchable WMS weather overlay.
- * Supports animated playback and scrubbing through hourly time steps.
- *
- * @param initialCenter starting coordinates (defaults to Oslo)
- * @param viewModel the [MapScreenViewModel] managing map state
- */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MapScreen(
     modifier: Modifier = Modifier,
@@ -77,11 +93,39 @@ fun MapScreen(
 
     val activeLayer = uiState.activeLayer
     val currentTime = uiState.currentTime
+    val alertsGeoJson = uiState.alertsGeoJson
+    val showAlerts = uiState.showAlerts
+    val wmsLayer = uiState.wmsLayer
+    val selectedPlace = uiState.selectedPlace
 
-    // Update WMS layer when the selection or time step changes
-    LaunchedEffect(activeLayer, currentTime) {
+    // Animate camera to selected place
+    LaunchedEffect(selectedPlace) {
+        val place = selectedPlace ?: return@LaunchedEffect
+        mapLibreMap?.animateCamera(
+            CameraUpdateFactory.newLatLngZoom(place.coordinates, 12.0),
+            1000
+        )
+    }
+
+    // Update layers when selection or time changes
+    LaunchedEffect(activeLayer, currentTime, alertsGeoJson) {
         mapLibreMap?.style?.let { style ->
-            replaceWeatherLayer(style, activeLayer, currentTime)
+            if (wmsLayer != null) {
+                replaceWeatherLayer(style, wmsLayer, currentTime)
+                removeAlertsLayer(style)
+            } else {
+                removeWeatherLayer(style)
+                if (alertsGeoJson != null) {
+                    updateAlertsLayer(style, alertsGeoJson)
+                }
+            }
+        }
+        // Re-center on selected place after layer switch
+        if (selectedPlace != null) {
+            mapLibreMap?.animateCamera(
+                CameraUpdateFactory.newLatLngZoom(selectedPlace.coordinates, 12.0),
+                500
+            )
         }
     }
 
@@ -93,7 +137,7 @@ fun MapScreen(
                         mapLibreMap = map
 
                         map.cameraPosition = CameraPosition.Builder()
-                            .target(initialCenter)
+                            .target(uiState.center)
                             .zoom(uiState.zoom)
                             .build()
 
@@ -101,12 +145,43 @@ fun MapScreen(
                                 "?key=${BuildConfig.PROTOMAPS_API_KEY}"
 
                         map.setStyle(Style.Builder().fromUri(styleUrl)) { style ->
-                            addWeatherLayer(style, activeLayer, currentTime)
+                            if (wmsLayer != null) {
+                                addWeatherLayer(style, wmsLayer, currentTime)
+                            } else if (alertsGeoJson != null) {
+                                updateAlertsLayer(style, alertsGeoJson)
+                            }
+                        }
+
+                        map.addOnMapClickListener { latLng ->
+                            val screenPoint = map.projection.toScreenLocation(latLng)
+                            val features = map.queryRenderedFeatures(
+                                PointF(screenPoint.x, screenPoint.y),
+                                ALERTS_FILL_LAYER_ID,
+                            )
+                            val alertId = features.firstOrNull()
+                                ?.getStringProperty("alertId")
+
+                            if (alertId != null) {
+                                viewModel.selectAlert(alertId)
+                            }
+                            alertId != null
                         }
                     }
                 }
             },
             modifier = Modifier.fillMaxSize()
+        )
+
+        MapSearchBar(
+            query = uiState.searchQuery,
+            results = uiState.searchResults,
+            onQueryChange = { viewModel.updateSearchQuery(it) },
+            onPlaceSelected = { viewModel.selectPlace(it) },
+            onClear = { viewModel.dismissPlace() },
+            modifier = Modifier
+                .align(Alignment.TopStart)
+                .fillMaxWidth(0.65f)
+                .padding(16.dp),
         )
 
         LayerSelector(
@@ -117,20 +192,57 @@ fun MapScreen(
                 .padding(16.dp)
         )
 
-        TimelineScrubber(
-            timeLabel = uiState.currentTimeLabel,
-            stepCount = uiState.timeSteps.size,
-            currentIndex = uiState.currentTimeIndex,
-            isPlaying = uiState.isPlaying,
-            onTogglePlayback = { viewModel.togglePlayback() },
-            onSeek = {
-                viewModel.seekTo(it)
-                viewModel.pause()
-            },
+        Column(
             modifier = Modifier
                 .align(Alignment.BottomCenter)
-                .padding(16.dp)
-        )
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            if (selectedPlace != null) {
+                PlaceWeatherCard(
+                    place = selectedPlace,
+                    weather = uiState.placeWeather,
+                    alerts = uiState.placeAlerts,
+                    onDismiss = { viewModel.dismissPlace() },
+                    onAlertClick = { viewModel.selectAlert(it.id) },
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
+
+            if (!showAlerts) {
+                TimelineScrubber(
+                    timeLabel = uiState.currentTimeLabel,
+                    stepCount = uiState.timeSteps.size,
+                    currentIndex = uiState.currentTimeIndex,
+                    isPlaying = uiState.isPlaying,
+                    onTogglePlayback = { viewModel.togglePlayback() },
+                    onSeek = {
+                        viewModel.seekTo(it)
+                        viewModel.pause()
+                    },
+                )
+            }
+        }
+    }
+
+    val selectedAlert = uiState.selectedAlert
+    if (selectedAlert != null) {
+        val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = false)
+
+        ModalBottomSheet(
+            onDismissRequest = { viewModel.dismissAlert() },
+            sheetState = sheetState,
+        ) {
+            WeatherAlertCard(
+                alert = selectedAlert,
+                variant = WeatherAlertCardVariant.Detailed,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = 16.dp)
+                    .padding(bottom = 32.dp),
+            )
+        }
     }
 }
 
@@ -141,11 +253,45 @@ private fun addWeatherLayer(style: Style, layer: WmsLayer, time: String?) {
         256
     )
     style.addSource(source)
-    style.addLayer(RasterLayer(WEATHER_LAYER_ID, WEATHER_SOURCE_ID))
+
+    val layer = RasterLayer(WEATHER_LAYER_ID, WEATHER_SOURCE_ID).withProperties(
+        PropertyFactory.rasterOpacity(0.5f),
+    )
+    style.addLayer(layer)
+}
+
+private fun removeWeatherLayer(style: Style) {
+    style.removeLayer(WEATHER_LAYER_ID)
+    style.removeSource(WEATHER_SOURCE_ID)
 }
 
 private fun replaceWeatherLayer(style: Style, layer: WmsLayer, time: String?) {
-    style.removeLayer(WEATHER_LAYER_ID)
-    style.removeSource(WEATHER_SOURCE_ID)
+    removeWeatherLayer(style)
     addWeatherLayer(style, layer, time)
+}
+
+private fun removeAlertsLayer(style: Style) {
+    style.removeLayer(ALERTS_LINE_LAYER_ID)
+    style.removeLayer(ALERTS_FILL_LAYER_ID)
+    style.removeSource(ALERTS_SOURCE_ID)
+}
+
+private fun updateAlertsLayer(style: Style, geoJson: String) {
+    removeAlertsLayer(style)
+
+    val source = GeoJsonSource(ALERTS_SOURCE_ID, geoJson)
+    style.addSource(source)
+
+    val fillLayer = FillLayer(ALERTS_FILL_LAYER_ID, ALERTS_SOURCE_ID).withProperties(
+        PropertyFactory.fillColor(Expression.get("color")),
+        PropertyFactory.fillOpacity(0.3f),
+    )
+    style.addLayer(fillLayer)
+
+    val lineLayer = LineLayer(ALERTS_LINE_LAYER_ID, ALERTS_SOURCE_ID).withProperties(
+        PropertyFactory.lineColor(Expression.get("color")),
+        PropertyFactory.lineWidth(2f),
+        PropertyFactory.lineOpacity(0.8f),
+    )
+    style.addLayer(lineLayer)
 }

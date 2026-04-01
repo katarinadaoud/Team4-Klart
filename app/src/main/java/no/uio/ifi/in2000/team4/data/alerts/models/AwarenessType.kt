@@ -1,21 +1,27 @@
 package no.uio.ifi.in2000.team4.data.alerts.models
 
 
-enum class AwarenessType(val code: Int) {
-    WIND(1),
-    SNOW_ICE(2),
-    THUNDERSTORM(3),
-    FOG(4),
-    HIGH_TEMPERATURE(5),
-    LOW_TEMPERATURE(6),
-    COASTAL_EVENT(7),
-    FOREST_FIRE(8),
-    AVALANCHES(9),
-    RAIN(10),
-    FLOODING(12),
-    RAIN_FLOOD(13),
-    MARINE_HAZARD(14),
-    DROUGHT(15);
+/**
+ * CAP awareness types with colors inspired by varsom.no category styling.
+ *
+ * @param code  numeric code from the CAP awareness_type parameter
+ * @param color hex color for map polygon fill, unique per hazard type
+ */
+enum class AwarenessType(val code: Int, val color: String) {
+    WIND(1, "#CC5500"),
+    SNOW_ICE(2, "#66BBEE"),
+    THUNDERSTORM(3, "#DDAA00"),
+    FOG(4, "#BBBBBB"),
+    HIGH_TEMPERATURE(5, "#CC0000"),
+    LOW_TEMPERATURE(6, "#3366CC"),
+    COASTAL_EVENT(7, "#117788"),
+    FOREST_FIRE(8, "#DD4400"),
+    AVALANCHES(9, "#AA3377"),
+    RAIN(10, "#2277BB"),
+    FLOODING(12, "#0055AA"),
+    RAIN_FLOOD(13, "#4488CC"),
+    MARINE_HAZARD(14, "#006688"),
+    DROUGHT(15, "#AA7700");
 
     companion object {
         private val byCode = entries.associateBy { it.code }

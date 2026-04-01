@@ -17,6 +17,8 @@ class PhotonDatasource {
         val baseUrl = "https://photon.komoot.io/api/"
         val response = client.get(baseUrl) {
             parameter("q", address)
+            parameter("limit", 10)
+            parameter("osm_tag", "place")
             if (locationBias != null) {
                 parameter("lat", locationBias.latitude)
                 parameter("lon", locationBias.longitude)
