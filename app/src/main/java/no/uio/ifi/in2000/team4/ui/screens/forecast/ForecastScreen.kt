@@ -47,26 +47,26 @@ fun ForecastScreen(
     modifier: Modifier = Modifier,
     viewModel: ForecastScreenViewModel = viewModel()
 ) {
-    var expanded by remember { mutableStateOf(false) }
+    var placeSearchActive by remember { mutableStateOf(false) }
 
     val requestLocation = rememberRequestLocation {
         if (it != null) {
-            val c = it.limitedPrecision(2)
+            val coordinate = it.limitedPrecision(2)
             viewModel.updateLocation(
-                name = "${c.latitude}, ${c.longitude} (${c.altitude.roundToInt()} moh.)",
+                name = "${coordinate.latitude}, ${coordinate.longitude} (${coordinate.altitude.roundToInt()} moh.)",
                 coordinates = it
             )
         }
     }
 
-    val state = viewModel.state.collectAsStateWithLifecycle()
+    val locationState = viewModel.locationState.collectAsStateWithLifecycle()
     val currentWeatherState by viewModel.currentWeather.state.collectAsStateWithLifecycle()
     val forecastState by viewModel.forecast.state.collectAsStateWithLifecycle()
 
-    if (expanded) {
+    if (placeSearchActive) {
         PlaceSearchModal(
             onDismissRequest = {
-                expanded = false
+                placeSearchActive = false
             },
             onPlaceSelect = {
                 val address = it.toAddress()
@@ -91,7 +91,7 @@ fun ForecastScreen(
 
             Row {
                 IconButton(onClick = {
-                    expanded = true
+                    placeSearchActive = true
                 }) {
                     Icon(imageVector = Icons.Filled.Search, contentDescription = "Search Locations")
                 }
@@ -114,7 +114,7 @@ fun ForecastScreen(
                     if (result.data != null) {
                         CurrentWeatherCard(
                             modifier = Modifier.fillMaxWidth(),
-                            locationName = state.value.locationName,
+                            locationName = locationState.value.locationName,
                             weather = result.data
                         )
                     } else {

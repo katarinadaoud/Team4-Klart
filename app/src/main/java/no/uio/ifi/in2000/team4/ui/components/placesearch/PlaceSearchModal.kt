@@ -1,7 +1,5 @@
 package no.uio.ifi.in2000.team4.ui.components.placesearch
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -13,7 +11,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.CircularProgressIndicator
@@ -31,16 +28,14 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import kotlinx.coroutines.launch
 import no.uio.ifi.in2000.team4.data.geocoding.models.Place
-import no.uio.ifi.in2000.team4.data.geocoding.models.toAddress
 import no.uio.ifi.in2000.team4.data.query.QueryState
+import no.uio.ifi.in2000.team4.ui.components.placesearch.components.PlaceRow
 
 
 @Composable
@@ -148,26 +143,13 @@ fun PlaceSearchContent(
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     itemsIndexed(results.data) { index, place ->
-                        val address = place.toAddress()
 
-                        Column(
-                            modifier = Modifier
-                                .testTag("result_$index")
-                                .fillMaxWidth()
-                                .clip(RoundedCornerShape(10.dp))
-                                .background(MaterialTheme.colorScheme.surfaceVariant)
-                                .padding(8.dp)
-                                .clickable {
-                                    onPlaceSelect(place)
-                                }
-                        ) {
-                            Text(
-                                address.line1,
-                                fontWeight = FontWeight.Medium,
-                                style = MaterialTheme.typography.bodyLarge,
-                            )
-                            Text(address.line2, color = MaterialTheme.colorScheme.secondary)
-                        }
+                        PlaceRow(
+                            modifier = Modifier.testTag("result_$index"),
+                            place = place,
+                            onClick = {
+                                onPlaceSelect(place)
+                            })
                     }
                 }
             }
