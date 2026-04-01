@@ -21,6 +21,9 @@ import org.maplibre.android.geometry.LatLng
 import org.maplibre.geojson.FeatureCollection
 import org.maplibre.geojson.Point
 import org.maplibre.geojson.Polygon
+import org.maplibre.turf.TurfConstants
+import org.maplibre.turf.TurfJoins
+import org.maplibre.turf.TurfMeasurement
 import java.time.Instant
 import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
@@ -272,64 +275,29 @@ private const val NEARBY_RADIUS_KM = 50.0
 /**
  * Finds alerts relevant to [point]: first those whose polygon contains
  * the point, then nearby alerts within [NEARBY_RADIUS_KM] km.
+ * Uses MapLibre Turf for point-in-polygon and distance calculations.
  */
 private fun findAlertsAtPoint(alerts: List<WeatherAlert>, point: LatLng): List<WeatherAlert> {
+    val p = Point.fromLngLat(point.longitude, point.latitude)
     val inside = mutableListOf<WeatherAlert>()
     val nearby = mutableListOf<WeatherAlert>()
 
     for (alert in alerts) {
         val geometry = alert.area.geometry() ?: continue
         if (geometry !is Polygon) continue
-        val ring = geometry.coordinates().firstOrNull() ?: continue
 
-        if (pointInRing(point.longitude, point.latitude, ring)) {
+        if (TurfJoins.inside(p, geometry)) {
             inside.add(alert)
-        } else if (minDistanceToRingKm(point, ring) < NEARBY_RADIUS_KM) {
-            nearby.add(alert)
+        } else {
+            val ring = geometry.coordinates().firstOrNull() ?: continue
+            val minDist = ring.minOf { vertex ->
+                TurfMeasurement.distance(p, vertex, TurfConstants.UNIT_KILOMETERS)
+            }
+            if (minDist < NEARBY_RADIUS_KM) {
+                nearby.add(alert)
+            }
         }
     }
 
     return inside + nearby
-}
-
-private fun pointInRing(px: Double, py: Double, ring: List<Point>): Boolean {
-    var inside = false
-    var j = ring.size - 1
-    for (i in ring.indices) {
-        val xi = ring[i].longitude()
-        val yi = ring[i].latitude()
-        val xj = ring[j].longitude()
-        val yj = ring[j].latitude()
-
-        if ((yi > py) != (yj > py) &&
-            px < (xj - xi) * (py - yi) / (yj - yi) + xi
-        ) {
-            inside = !inside
-        }
-        j = i
-    }
-    return inside
-}
-
-/**
- * Approximate minimum distance in km from [point] to any vertex
- * in [ring] using the Haversine formula.
- */
-private fun minDistanceToRingKm(point: LatLng, ring: List<Point>): Double {
-    return ring.minOf { vertex ->
-        haversineKm(
-            point.latitude, point.longitude,
-            vertex.latitude(), vertex.longitude(),
-        )
-    }
-}
-
-private fun haversineKm(lat1: Double, lon1: Double, lat2: Double, lon2: Double): Double {
-    val r = 6371.0
-    val dLat = Math.toRadians(lat2 - lat1)
-    val dLon = Math.toRadians(lon2 - lon1)
-    val a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
-            Math.cos(Math.toRadians(lat1)) * Math.cos(Math.toRadians(lat2)) *
-            Math.sin(dLon / 2) * Math.sin(dLon / 2)
-    return r * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a))
 }

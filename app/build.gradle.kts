@@ -67,6 +67,7 @@ dependencies {
     implementation(libs.ktor.serialization.kotlinx.json)
     implementation(libs.ktor.client.logging)
     implementation(libs.maplibre.android.sdk)
+    implementation(libs.maplibre.android.sdk.turf)
     implementation(libs.play.services.location)
     implementation(libs.kotlinx.coroutines.play.services)
     implementation(libs.androidx.compose.foundation.layout)
