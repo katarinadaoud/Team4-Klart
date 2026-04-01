@@ -32,7 +32,7 @@ fun HomeScreen(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text("Team 4 App", style = Typography.headlineLarge)
+            Text("Klart", style = Typography.headlineLarge)
             Box(
                 modifier = Modifier
                     .clip(RoundedCornerShape(100.dp))
