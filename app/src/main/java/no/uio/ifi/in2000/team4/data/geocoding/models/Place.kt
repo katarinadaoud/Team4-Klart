@@ -19,3 +19,34 @@ data class Place(
     val coordinates: LatLng,
     val extent: List<Double>? = null // This can perhaps be omitted?
 )
+
+
+data class Address(
+    val line1: String,
+    val line2: String
+)
+
+fun Place.toAddress(): Address {
+    val line1 = this.name ?: listOfNotNull(
+        this.street,
+        this.houseNumber
+    ).joinToString(" ")
+
+    var line2 = listOfNotNull(
+        this.postCode,
+        this.city ?: this.locality,
+    ).joinToString(" ")
+
+    if (this.country != null) {
+        if (line2.isNotEmpty()) {
+            line2 += ", "
+        }
+
+        line2 += this.country
+    }
+
+    return Address(
+        line1,
+        line2
+    )
+}

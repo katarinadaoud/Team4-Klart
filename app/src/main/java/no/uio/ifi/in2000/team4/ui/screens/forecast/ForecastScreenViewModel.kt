@@ -11,7 +11,7 @@ import no.uio.ifi.in2000.team4.data.weather.repository.WeatherRepository
 import no.uio.ifi.in2000.team4.ui.utils.location.OSLO
 import org.maplibre.android.geometry.LatLng
 
-data class ForecastScreenSate(
+data class LocationState(
     val locationName: String = "Oslo",
     val location: LatLng = OSLO,
 )
@@ -20,16 +20,19 @@ data class ForecastScreenSate(
 class ForecastScreenViewModel : ViewModel() {
     private val repository = WeatherRepository()
 
-    private val _state = MutableStateFlow(ForecastScreenSate())
-    val state: StateFlow<ForecastScreenSate> = _state.asStateFlow()
+    private val _locationState = MutableStateFlow(LocationState())
+    val locationState: StateFlow<LocationState> = _locationState.asStateFlow()
 
     val currentWeather =
-        Query({ repository.getCurrentWeather(state.value.location) }, viewModelScope)
+        Query({ repository.getCurrentWeather(locationState.value.location) }, viewModelScope)
     val forecast =
-        Query({ repository.getLocationForecast(state.value.location).take(48) }, viewModelScope)
+        Query(
+            { repository.getLocationForecast(locationState.value.location).take(48) },
+            viewModelScope
+        )
 
     fun updateLocation(name: String, coordinates: LatLng) {
-        _state.update {
+        _locationState.update {
             it.copy(
                 location = coordinates,
                 locationName = name

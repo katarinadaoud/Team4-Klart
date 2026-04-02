@@ -1,6 +1,7 @@
 package no.uio.ifi.in2000.team4.data.query
 
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
@@ -32,7 +33,7 @@ suspend fun <T> withRetry(retry: Int = 3, function: suspend () -> T): QueryState
     return QueryState.Error(exception!!)
 }
 
-class Query<T> (
+class Query<T>(
     private val function: suspend () -> T,
     private val scope: CoroutineScope
 ) {
@@ -42,10 +43,12 @@ class Query<T> (
     private val _state: MutableStateFlow<QueryState<T>> = MutableStateFlow(QueryState.Loading)
     val state: StateFlow<QueryState<T>> = _state.asStateFlow()
 
-    private fun fetch() {
-        if(isFetching.value) return
+    private var currentJob: Job? = null
 
-        scope.launch {
+    private fun fetch() {
+        currentJob?.cancel()
+
+        currentJob = scope.launch {
             _isFetching.value = true
 
             _state.value = withRetry {
