@@ -1,6 +1,7 @@
 package no.uio.ifi.in2000.team4.data.network
 
 import io.ktor.client.HttpClient
+import io.ktor.client.engine.HttpClientEngine
 import io.ktor.client.engine.cio.CIO
 import io.ktor.client.plugins.UserAgent
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
@@ -18,19 +19,23 @@ val PermissiveJson = Json {
 }
 
 object KtorClient {
-    val client = HttpClient(CIO) {
-        install(UserAgent) {
-            agent = "IN2000 Team4"
-        }
-        install(ContentNegotiation) {
-            json(PermissiveJson)
-        }
-        install(Logging) {
-            logger = Logger.ANDROID
-            level = LogLevel.ALL  // viser URL, headers og body
+    val clientWithEngine: (engine: HttpClientEngine) -> HttpClient = { engine ->
+        HttpClient(engine) {
+            install(UserAgent) {
+                agent = "IN2000 Team4"
+            }
+            install(ContentNegotiation) {
+                json(PermissiveJson)
+            }
+            install(Logging) {
+                logger = Logger.ANDROID
+                level = LogLevel.ALL  // viser URL, headers og body
+            }
         }
         install(ContentEncoding) {
             gzip()
         }
     }
+
+    val client = clientWithEngine(CIO.create())
 }
