@@ -1,9 +1,20 @@
-import { Hono } from 'hono'
+import { Hono } from "hono";
+import alerts from "@/routes/alerts";
 
-const app = new Hono()
+export type Env = {
+  Bindings: {
+    KLART_BUCKET: R2Bucket;
+  };
+};
 
-app.get('/', (c) => {
-  return c.text('Hello Hono!')
-})
+const app = new Hono();
 
-export default app
+app.get("/", (c) => {
+  return c.text("Hello Hono!");
+});
+
+app.route("/v1", new Hono().route("/alerts", alerts));
+
+export default app;
+// have Hono handle errors at top level
+// AND "WARNING: Weather Alerts are unvailable at the moment. Please consult your national agency!

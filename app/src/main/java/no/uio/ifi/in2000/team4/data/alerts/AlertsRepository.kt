@@ -15,8 +15,13 @@ class AlertsRepository {
     private val capDatasource = CapDatasource()
     private val geojsonDatasource = GeojsonDatasource()
     private val meteoalertDatasource = MeteoAlertDatasource()
+    private val klartDatasource = KlartDatasource()
 
     suspend fun getAlerts(countryCode: CountryCode): List<WeatherAlert> {
+        return klartDatasource.getAlerts()
+    }
+
+    suspend fun getAlertsOld(countryCode: CountryCode): List<WeatherAlert> {
         val alertResponse = meteoalertDatasource.getMeteoAlerts(countryCode)
 
         // Do not fetch more than 10 alerts at a time to avoid

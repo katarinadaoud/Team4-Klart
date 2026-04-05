@@ -102,7 +102,7 @@ fun MapScreen(
     LaunchedEffect(selectedPlace) {
         val place = selectedPlace ?: return@LaunchedEffect
         mapLibreMap?.animateCamera(
-            CameraUpdateFactory.newLatLngZoom(place.coordinates, 12.0),
+            CameraUpdateFactory.newLatLngZoom(place.coordinates, 2.0),
             1000
         )
     }
@@ -123,7 +123,7 @@ fun MapScreen(
         // Re-center on selected place after layer switch
         if (selectedPlace != null) {
             mapLibreMap?.animateCamera(
-                CameraUpdateFactory.newLatLngZoom(selectedPlace.coordinates, 12.0),
+                CameraUpdateFactory.newLatLngZoom(selectedPlace.coordinates, 2.0),
                 500
             )
         }

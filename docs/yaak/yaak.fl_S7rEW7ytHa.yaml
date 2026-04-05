@@ -1,0 +1,13 @@
+type: folder
+model: folder
+id: fl_S7rEW7ytHa
+createdAt: 2026-04-04T18:42:15.240148
+updatedAt: 2026-04-04T18:42:18.104117
+workspaceId: wk_wX5gD3mcAa
+folderId: fl_iGUQkhtbaP
+authentication: {}
+authenticationType: null
+description: ''
+headers: []
+name: Prod
+sortPriority: 1000.0

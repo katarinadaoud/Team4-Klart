@@ -1,0 +1,18 @@
+type: http_request
+model: http_request
+id: rq_Ad62NHSe3F
+createdAt: 2026-04-04T18:42:21.046888
+updatedAt: 2026-04-04T18:57:07.531058
+workspaceId: wk_wX5gD3mcAa
+folderId: fl_S7rEW7ytHa
+authentication: {}
+authenticationType: null
+body: {}
+bodyType: null
+description: ''
+headers: []
+method: GET
+name: No Cache
+sortPriority: -1775328141045.0
+url: https://api.klrt.no/v1/alerts/aggregated/current
+urlParameters: []

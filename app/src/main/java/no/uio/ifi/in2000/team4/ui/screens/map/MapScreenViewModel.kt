@@ -185,7 +185,7 @@ class MapScreenViewModel : ViewModel() {
             searchQuery = place.name ?: "",
             searchResults = emptyList(),
             center = place.coordinates,
-            zoom = 12.0,
+            zoom = 2.0,
             placeAlerts = matchingAlerts,
         )
 
