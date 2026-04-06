@@ -18,3 +18,9 @@ app.route("/v1", new Hono().route("/alerts", alerts));
 export default app;
 // have Hono handle errors at top level
 // AND "WARNING: Weather Alerts are unvailable at the moment. Please consult your national agency!
+//
+// Plan:
+// 1) Use country feeds to get all unique CAP urls
+// 2) Convert CAP file to our format (also look into coordinate rounding)
+// 3) ???
+// 4) Profit

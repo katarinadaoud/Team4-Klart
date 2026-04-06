@@ -85,7 +85,7 @@ async function getAlertsPaginated(
   return (await response.json()) as MeteoalarmResponse;
 }
 
-async function getAlerts(options: GetAlertsOptions): Promise<Alert[]> {
+async function getAlertsOld(options: GetAlertsOptions): Promise<Alert[]> {
   const alerts: MeteoalarmResponse["features"] = [];
   const pages = {
     current: 1,
@@ -243,6 +243,29 @@ function toProperty<T extends Record<number, NamedProperty>>(
     throw new Error(`Cannot interpret as ${name}: ${values}`);
   }
   return entry;
+}
+
+import { XMLParser } from "fast-xml-parser";
+
+// When parsing the Atom feed we only really care about the links
+const ALWAYS_ARRAY = ["feed.entry", "feed.entry.link"];
+
+async function getAlerts(): Promise<Alert[]> {
+  const response = await fetch(
+    "https://feeds.meteoalarm.org/feeds/meteoalarm-legacy-atom-ukraine",
+  );
+  const xml = await response.text();
+
+  const parser = new XMLParser({
+    ignoreAttributes: false,
+    ignoreDeclaration: true,
+    isArray: (_, jpath) => {
+      return ALWAYS_ARRAY.includes(jpath.toString());
+    },
+  });
+  const feed = parser.parse(xml);
+
+  return [feed];
 }
 
 export default {

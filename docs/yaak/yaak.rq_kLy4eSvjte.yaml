@@ -2,7 +2,7 @@ type: http_request
 model: http_request
 id: rq_kLy4eSvjte
 createdAt: 2026-04-05T22:23:27.443940
-updatedAt: 2026-04-05T22:23:32.782894
+updatedAt: 2026-04-06T00:10:49.829748
 workspaceId: wk_wX5gD3mcAa
 folderId: fl_kdhGNUbvL2
 authentication: {}
@@ -14,17 +14,17 @@ headers: []
 method: GET
 name: UA1
 sortPriority: 3000.0
-url: https://meteo.fra1.digitaloceanspaces.com/api/archive/features/6d2c8b87-1404-4b3a-ae3d-df2b369021c6.geojson
+url: https://meteo.fra1.digitaloceanspaces.com/api/archive/warnings/55611bbe-c8dc-4795-bee9-d04de6a1b678.json
 urlParameters:
 - enabled: true
   name: AWSAccessKeyId
   value: DO00LYPLJBWUUWC6D6NU
-  id: AdYcHfuX3I
+  id: qHv6IJqN97
 - enabled: true
   name: Expires
-  value: '1775431398'
-  id: hucJMCH0wA
+  value: '1775437813'
+  id: AQfjQw5f5u
 - enabled: true
   name: Signature
-  value: guW2d1pFRiWd4XFDSMxmRxBBthc=
-  id: r4uhF9i9an
+  value: YwHB7QpvFO8xAmxhMc6TQ7ZmxWs=
+  id: DSSwXTePri
