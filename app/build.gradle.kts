@@ -72,6 +72,8 @@ dependencies {
     implementation(libs.kotlinx.coroutines.play.services)
     implementation(libs.androidx.compose.foundation.layout)
     implementation(libs.androidx.room.ktx)
+    implementation(libs.androidx.compose.runtime)
+    implementation("org.jetbrains.kotlinx:kotlinx-datetime:0.6.1")
     coreLibraryDesugaring(libs.desugar.jdk.libs)
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)

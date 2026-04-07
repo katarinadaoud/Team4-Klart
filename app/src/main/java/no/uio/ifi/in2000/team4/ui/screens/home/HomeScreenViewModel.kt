@@ -2,13 +2,16 @@ package no.uio.ifi.in2000.team4.ui.screens.home
 
 import androidx.lifecycle.ViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import no.uio.ifi.in2000.team4.ui.components.widgets.WidgetRegistry
 import no.uio.ifi.in2000.team4.ui.utils.location.OSLO
-import kotlin.time.Clock
+import kotlinx.datetime.Clock
+import org.maplibre.android.geometry.LatLng
 
 class HomeScreenViewModel : ViewModel() {
-    val location = OSLO
+    private val _location = MutableStateFlow(OSLO)
+    val location: StateFlow<LatLng> = _location.asStateFlow()
     private val _time = MutableStateFlow(Clock.System.now())
     val time = _time.asStateFlow()
 

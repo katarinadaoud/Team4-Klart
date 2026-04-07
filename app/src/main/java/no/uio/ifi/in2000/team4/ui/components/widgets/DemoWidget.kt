@@ -24,14 +24,28 @@ import kotlinx.coroutines.delay
 import no.uio.ifi.in2000.team4.data.query.Query
 import no.uio.ifi.in2000.team4.data.query.QueryState
 import org.maplibre.android.geometry.LatLng
-import java.time.LocalDateTime
-import kotlin.time.Instant
+import kotlin.time.Clock
+import kotlinx.datetime.Instant
+
+/**
+ * A demo widget that displays the current time, fetched with a simulated delay.
+ *
+ * This serves as a reference implementation of the [Widget] interface.
+ * Use it as a template when building new widgets:
+ * 1. Create a class implementing [Widget]
+ * 2. Set [key] (unique ID) and [size]
+ * 3. Implement [Content] — the card users see on screen
+ * 4. Optionally override [detailConfig] to add a detail view on tap
+ *
+ * This widget intentionally ignores [location] to demonstrate that
+ * not all widgets need every parameter from the screen.
+ */
 
 class DemoWidgetViewModel : ViewModel() {
     val currentTime = Query(
         function = {
             delay((1000L..5000L).random())
-            return@Query LocalDateTime.now().toString()
+            return@Query Clock.System.now().toString()
         },
         scope = viewModelScope
     )
@@ -41,10 +55,10 @@ class DemoWidgetViewModel : ViewModel() {
     }
 }
 
-class DemoWidget : Widget<DemoWidgetViewModel> {
-    override val name = "Demo"
+class DemoWidget : Widget {
+    override val key = "Demo"
     override val size = WidgetSize.TwoByOne
-
+    //
     @Composable
     override fun Content(
         modifier: Modifier,
@@ -62,7 +76,7 @@ class DemoWidget : Widget<DemoWidgetViewModel> {
         referenceTime: Instant,
         viewModel: DemoWidgetViewModel = viewModel()
     ) {
-        LaunchedEffect(referenceTime) {
+       LaunchedEffect(referenceTime) {
             viewModel.onReferenceTimeChange(referenceTime)
         }
 
@@ -80,17 +94,9 @@ class DemoWidget : Widget<DemoWidgetViewModel> {
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
                 when (val result = time) {
-                    is QueryState.Loading -> {
-                        Text("Loading")
-                    }
-
-                    is QueryState.Success -> {
-                        Text(result.data)
-                    }
-
-                    is QueryState.Error -> {
-                        Text("Error")
-                    }
+                    is QueryState.Loading -> Text("Loading")
+                    is QueryState.Success -> Text(result.data)
+                    is QueryState.Error -> Text("Error")
                 }
 
                 if (isFetching) {
