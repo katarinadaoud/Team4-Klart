@@ -19,8 +19,7 @@ export default app;
 // have Hono handle errors at top level
 // AND "WARNING: Weather Alerts are unvailable at the moment. Please consult your national agency!
 //
-// Plan:
-// 1) Use country feeds to get all unique CAP urls
-// 2) Convert CAP file to our format (also look into coordinate rounding)
-// 3) ???
-// 4) Profit
+// TODO: Alert title can be based off of
+//       - The one field MET sets
+//       - OET code (if present)
+//       - Awareness Type

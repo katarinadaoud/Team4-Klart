@@ -246,15 +246,24 @@ function toProperty<T extends Record<number, NamedProperty>>(
 }
 
 import { XMLParser } from "fast-xml-parser";
+import { ATOM_FEEDS } from "./utils";
 
 // When parsing the Atom feed we only really care about the links
 const ALWAYS_ARRAY = ["feed.entry", "feed.entry.link"];
 
-async function getAlerts(): Promise<Alert[]> {
-  const response = await fetch(
-    "https://feeds.meteoalarm.org/feeds/meteoalarm-legacy-atom-ukraine",
-  );
-  const xml = await response.text();
+type AlertsFeed = {
+  feed: {
+    entry?: {
+      link: {
+        "@_type"?: string;
+        "@_href": string;
+      }[];
+    }[];
+  };
+};
+
+async function getActiveAlerts() {
+  const activeAlerts = new Set<string>();
 
   const parser = new XMLParser({
     ignoreAttributes: false,
@@ -263,9 +272,46 @@ async function getAlerts(): Promise<Alert[]> {
       return ALWAYS_ARRAY.includes(jpath.toString());
     },
   });
-  const feed = parser.parse(xml);
 
-  return [feed];
+  await Promise.all(
+    ATOM_FEEDS.map(async (feed) => {
+      const response = await fetch(feed);
+      const xml = await response.text();
+
+      const atom = parser.parse(xml) as AlertsFeed;
+
+      for (const entry of atom.feed.entry ?? []) {
+        const capLink = entry.link.find(
+          (link) => link["@_type"] === "application/cap+xml",
+        );
+        invariant(capLink, "Each feed entry must contain a CAP link");
+
+        activeAlerts.add(capLink["@_href"]);
+      }
+    }),
+  );
+
+  return [...activeAlerts];
+}
+
+function parseCAP(xml: string) {
+  const parser = new XMLParser({
+    ignoreAttributes: false,
+    ignoreDeclaration: true,
+  });
+
+  return parser.parse(xml);
+}
+
+async function getAlerts(): Promise<Alert[]> {
+  // const activeAlerts = await getActiveAlerts();
+  const response = await fetch(
+    "https://feeds.meteoalarm.org/api/v1/warnings/feeds-germany/6d03bd63-e635-48d7-b146-2ebb33af86c2",
+  );
+  const xml = await response.text();
+
+  const cap = parseCAP(xml);
+  return [cap];
 }
 
 export default {
