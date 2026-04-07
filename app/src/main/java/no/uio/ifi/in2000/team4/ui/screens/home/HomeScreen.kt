@@ -6,8 +6,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
@@ -19,8 +17,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import no.uio.ifi.in2000.team4.ui.components.widgets.RenderWidgets
 import no.uio.ifi.in2000.team4.ui.theme.Typography
 
 @Composable
@@ -49,22 +47,17 @@ fun HomeScreen(
         Spacer(modifier = Modifier.padding(top = 16.dp))
 
         Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-            RenderWidgets(
-                modifier = Modifier.fillMaxWidth(),
-                widgets = viewModel.widgets,
-                viewModels = viewModel.viewModels
-            )
+            val time = viewModel.time.collectAsStateWithLifecycle()
+
+            viewModel.widgets.forEach {
+                it.Content(modifier = Modifier, viewModel.location, time.value)
+            }
         }
 
-        Box(modifier = Modifier.fillMaxSize()) {
-            Button(
-                onClick = { viewModel.refreshAll() },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .align(Alignment.BottomCenter)
-            ) {
-                Text("Refresh all widgets")
-            }
+        Spacer(modifier = Modifier.padding(top = 16.dp))
+
+        Button(onClick = { viewModel.refreshAll() }) {
+            Text("Refresh all")
         }
     }
 }

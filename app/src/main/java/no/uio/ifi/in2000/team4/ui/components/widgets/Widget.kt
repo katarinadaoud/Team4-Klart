@@ -12,25 +12,14 @@ enum class WidgetSize {
     TwoByTwo
 }
 
-abstract class BaseWidgetViewModel(
-    val location: LatLng,
-    val time: Instant,
-) : ViewModel(), AutoCloseable {
-    abstract fun refresh()
-
-    // Per default a widget has no resources that need to be closed
-    override fun close() {}
-}
-
-interface Widget<T> where T : BaseWidgetViewModel {
+interface Widget<T> where T : ViewModel {
     val name: String
     val size: WidgetSize
 
-    fun createViewModel(location: LatLng, time: Instant): T
-
     @Composable
     fun Content(
-        modifier: Modifier,
-        viewModel: T
+        modifier: Modifier = Modifier,
+        location: LatLng,
+        referenceTime: Instant
     )
 }
