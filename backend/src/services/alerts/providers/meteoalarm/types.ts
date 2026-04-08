@@ -1,45 +1,66 @@
-// Based on the Meteoalarm CAP Profile
-// https://gitlab.com/meteoalarm-pm-group/documents/-/raw/master/MeteoAlarm_CAP_Profile_v2.0.pdf
-
-export type CapResponse = {
-  identifier: string;
-  sender: string; // Globally unique identifier for sender
-  sent: string;
-  status: CapStatus;
-  msgType: CapMessageType;
-  scope: CapScope;
-  info: CapInfo[];
+type FeedResponse = {
+  warnings: {
+    uuid: string;
+    alert: Alert;
+  }[];
 };
 
-export type CapStatus = "Actual" | "Exercise" | "System" | "Test" | "Draft";
+export type Alert = {
+  identifier: string;
+  sender: string;
+  sent: string; // ISO Time with offset of local tz or zero (UTC)
+  status: Status;
+  msgType: MsgType;
+  source?: string;
+  scope: Scope;
+  code?: string[];
+  references?: string;
+  incidents?: string;
+  info: Info[];
+};
 
-export type CapMessageType = "Alert" | "Update" | "Cancel" | "Ack" | "Error";
-
-export type CapScope = "Public" | "Restricted" | "Private";
-
-export type CapInfo = {
-  language: string; // default "en-US"
-  category: CapCategory[];
+type Info = {
+  language?: string;
+  category: Category[];
   event: string;
-  urgency: CapUrgency;
-  severity: CapSeverity;
-  certainty: CapCertainty;
-  responseType: CapResponseType[];
-  eventCode: CapValue[];
-  parameter: CapValue[];
-  effective?: string;
-  onset: string;
-  expires: string;
-  senderName: string;
+  responseType?: ResponseType[];
+  urgency: Urgency;
+  severity: Severity;
+  certainty: Certainty;
+  audience?: string;
+  eventCode?: CapValue[];
+  effective?: string; // ISO Time with offset of local tz or zero (UTC)
+  onset?: string; // ISO Time with offset of local tz or zero (UTC)
+  expires?: string; // ISO Time with offset of local tz or zero (UTC)
+  senderName?: string;
   headline?: string;
   description?: string;
   instruction?: string;
   web?: string;
   contact?: string;
-  area: CapArea[];
+  parameter?: CapValue[];
+  area?: Area[];
 };
 
-export type CapCategory =
+type CapValue = {
+  valueName: string;
+  value: string;
+};
+
+type Area = {
+  areaDesc: string;
+  polygon?: string[];
+  circle?: string[];
+  geocode?: CapValue[];
+  altitude?: number;
+  ceiling?: number;
+};
+
+type Status = "Actual" | "Exercise" | "System" | "Test" | "Draft";
+type MsgType = "Alert" | "Update" | "Cancel" | "Ack" | "Error";
+type Scope = "Public" | "Restricted" | "Private";
+
+type Category =
   | "Geo"
   | "Met"
   | "Safety"
@@ -53,28 +74,7 @@ export type CapCategory =
   | "CBRNE"
   | "Other";
 
-export type CapUrgency =
-  | "Immediate"
-  | "Expected"
-  | "Future"
-  | "Past"
-  | "Unknown";
-
-export type CapSeverity =
-  | "Extreme"
-  | "Severe"
-  | "Moderate"
-  | "Minor"
-  | "Unknown";
-
-export type CapCertainty =
-  | "Observed"
-  | "Likely"
-  | "Possible"
-  | "Unlikely"
-  | "Unknown";
-
-export type CapResponseType =
+type ResponseType =
   | "Shelter"
   | "Evacuate"
   | "Prepare"
@@ -85,16 +85,6 @@ export type CapResponseType =
   | "AllClear"
   | "None";
 
-export interface CapValue {
-  valueName: string;
-  value: string;
-}
-
-export interface CapArea {
-  areaDesc: string;
-  altitude?: number;
-  ceiling?: number;
-  polygon: string[];
-  circle: string[];
-  geocode: CapValue[];
-}
+type Urgency = "Immediate" | "Expected" | "Future" | "Past" | "Unknown";
+type Severity = "Extreme" | "Severe" | "Moderate" | "Minor" | "Unknown";
+type Certainty = "Observed" | "Likely" | "Possible" | "Unlikely" | "Unknown";

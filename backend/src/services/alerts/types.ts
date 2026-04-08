@@ -1,7 +1,7 @@
 import { type Interval } from "date-fns";
 import { Feature, Polygon } from "geojson";
-import { CapCategory } from "./providers/meteoalarm/types";
 
+// TODO: Unify this file as much as possible with MeteoAlarm types.ts
 export type Alert = {
   id: string;
   countryCode: string;
@@ -11,7 +11,7 @@ export type Alert = {
 
   type: AwarenessType;
   level: AwarenessLevel;
-  categories: CapCategory[];
+  categories: Category[];
 
   title: string;
   description: string | null;
@@ -27,6 +27,20 @@ export type NamedProperty = {
   name: string;
   displayName: string;
 };
+
+type Category =
+  | "Geo"
+  | "Met"
+  | "Safety"
+  | "Security"
+  | "Rescue"
+  | "Fire"
+  | "Health"
+  | "Env"
+  | "Transport"
+  | "Infra"
+  | "CBRNE"
+  | "Other";
 
 export const AwarenessLevels = {
   1: { name: "minor", displayName: "Minor" },
