@@ -1,16 +1,23 @@
 package no.uio.ifi.in2000.team4.ui.screens.home
 
 import androidx.lifecycle.ViewModel
-import androidx.lifecycle.viewModelScope
-import no.uio.ifi.in2000.team4.data.geocoding.LocationRepository
-import no.uio.ifi.in2000.team4.data.query.Query
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import no.uio.ifi.in2000.team4.ui.components.widgets.WidgetRegistry
+import no.uio.ifi.in2000.team4.ui.utils.location.OSLO
+import kotlinx.datetime.Clock
+import org.maplibre.android.geometry.LatLng
 
-@Suppress("unused")
 class HomeScreenViewModel : ViewModel() {
-    // TODO: Add MVP overview with cards to navigate to aspects
-    val locationRepository = LocationRepository()
+    private val _location = MutableStateFlow(OSLO)
+    val location: StateFlow<LatLng> = _location.asStateFlow()
+    private val _time = MutableStateFlow(Clock.System.now())
+    val time = _time.asStateFlow()
 
-    val testLocation = "Institutt for informatikk"
+    val widgets = WidgetRegistry.getAll()
 
-    val data = Query(function = { locationRepository.searchLocations(testLocation) }, viewModelScope)
+    fun refreshAll() {
+        _time.value = Clock.System.now()
+    }
 }
