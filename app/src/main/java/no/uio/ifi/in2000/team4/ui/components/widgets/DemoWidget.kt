@@ -33,7 +33,7 @@ import kotlinx.datetime.Instant
  * This serves as a reference implementation of the [Widget] interface.
  * Use it as a template when building new widgets:
  * 1. Create a class implementing [Widget]
- * 2. Set [key] (unique ID) and [size]
+ * 2. Set [name] [id] (unique ID) and [size]
  * 3. Implement [Content] — the card users see on screen
  * 4. Optionally override [detailConfig] to add a detail view on tap
  *
@@ -56,7 +56,8 @@ class DemoWidgetViewModel : ViewModel() {
 }
 
 class DemoWidget : Widget {
-    override val key = "Demo"
+    override val name = "Demo"
+    override val id = "1"
     override val size = WidgetSize.TwoByOne
     //
     @Composable

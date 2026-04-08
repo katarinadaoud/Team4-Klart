@@ -26,7 +26,8 @@ import kotlinx.datetime.toLocalDateTime
  * Shows: Content (card) → tap → Detail (drawer) → dismiss → back to card.
  */
 class DemoWidget2 : Widget {
-    override val key = "Demo2"
+    override val name = "Demo2"
+    override val id = "2"
     override val size = WidgetSize.TwoByTwo
 
     @Composable
@@ -62,7 +63,7 @@ class DemoWidget2 : Widget {
         }
     }
 
-    override fun detailConfig(location: LatLng, referenceTime: Instant): DetailConfig {
+    override fun detail(location: LatLng, referenceTime: Instant): DetailConfig {
         val local = referenceTime.toLocalDateTime(TimeZone.currentSystemDefault())
 
         return DetailConfig.Drawer(

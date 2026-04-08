@@ -12,7 +12,8 @@ enum class WidgetSize {
 }
 
 interface Widget {
-    val key: String // Widgets unique ID
+    val name: String
+    val id: String // Widgets unique ID
     val size: WidgetSize // Size of the widget, defined by the number of columns and rows it takes up
 
     // The Widget's composable when seen on a screen
@@ -24,7 +25,7 @@ interface Widget {
     )
 
     // The widget's composable when clicked for a detailed view
-    fun detailConfig(location: LatLng, referenceTime: Instant): DetailConfig {
+    fun detail(location: LatLng, referenceTime: Instant): DetailConfig {
         return DetailConfig.None
     }
 }
