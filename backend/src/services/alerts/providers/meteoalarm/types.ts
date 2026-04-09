@@ -1,48 +1,61 @@
+import {
+  Category,
+  Certainty,
+  ResponseType,
+  Severity,
+  Urgency,
+} from "../../types";
+
 type FeedResponse = {
   warnings: {
     uuid: string;
-    alert: Alert;
+    alert: CapAlert;
   }[];
 };
 
-export type Alert = {
+export type CapAlert = {
+  code?: string[];
   identifier: string;
   sender: string;
   sent: string; // ISO Time with offset of local tz or zero (UTC)
+
   status: Status;
   msgType: MsgType;
-  source?: string;
   scope: Scope;
-  code?: string[];
   references?: string;
-  incidents?: string;
+
   info: Info[];
 };
 
-type Info = {
-  language?: string;
+export type Info = {
+  language: string;
   category: Category[];
   event: string;
-  responseType?: ResponseType[];
+
+  onset: string; // ISO Time with offset of local tz or zero (UTC)
+  expires?: string; // ISO Time with offset of local tz or zero (UTC)
+  effective?: string; // ISO Time with offset of local tz or zero (UTC)
+
   urgency: Urgency;
   severity: Severity;
   certainty: Certainty;
-  audience?: string;
+  responseType?: ResponseType[];
+
+  // https://docs.oasis-open.org/emergency/etl/v1.0/etl-v1.0.html
   eventCode?: CapValue[];
-  effective?: string; // ISO Time with offset of local tz or zero (UTC)
-  onset?: string; // ISO Time with offset of local tz or zero (UTC)
-  expires?: string; // ISO Time with offset of local tz or zero (UTC)
-  senderName?: string;
+  parameter: CapValue[];
+
+  senderName: string;
   headline?: string;
   description?: string;
   instruction?: string;
   web?: string;
   contact?: string;
-  parameter?: CapValue[];
+
   area?: Area[];
 };
 
-type CapValue = {
+export type CapValue = {
   valueName: string;
   value: string;
 };
@@ -59,32 +72,3 @@ type Area = {
 type Status = "Actual" | "Exercise" | "System" | "Test" | "Draft";
 type MsgType = "Alert" | "Update" | "Cancel" | "Ack" | "Error";
 type Scope = "Public" | "Restricted" | "Private";
-
-type Category =
-  | "Geo"
-  | "Met"
-  | "Safety"
-  | "Security"
-  | "Rescue"
-  | "Fire"
-  | "Health"
-  | "Env"
-  | "Transport"
-  | "Infra"
-  | "CBRNE"
-  | "Other";
-
-type ResponseType =
-  | "Shelter"
-  | "Evacuate"
-  | "Prepare"
-  | "Execute"
-  | "Avoid"
-  | "Monitor"
-  | "Assess"
-  | "AllClear"
-  | "None";
-
-type Urgency = "Immediate" | "Expected" | "Future" | "Past" | "Unknown";
-type Severity = "Extreme" | "Severe" | "Moderate" | "Minor" | "Unknown";
-type Certainty = "Observed" | "Likely" | "Possible" | "Unlikely" | "Unknown";

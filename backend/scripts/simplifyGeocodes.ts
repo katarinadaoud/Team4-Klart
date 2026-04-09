@@ -46,8 +46,6 @@ const roundedCollection = geocodeCollection.features.map((feature) => {
   return feature;
 });
 
-// TODO: Store as a lookup optimized data structure with an additional
-//       lookup object for alias -> EMMA
 const aliasesCsv = await Bun.file("data/geocodes-aliases.csv").text();
 const aliases = aliasesCsv
   .split("\n")
@@ -90,6 +88,9 @@ function roundToDigits(number: number, digits: number) {
   return Math.round(number * factor) / factor;
 }
 
+// I consider 6 digits of rounding to be safe.
+// The MeteoAlarm CAP Profile v2.0 limits polygon coordinates to 6 digits themselves.
+// "Each decimal coordinate MUST NOT exceed six decimal places."
 function roundPolygon(polygon: Position[][]) {
   return polygon.map((ring) =>
     ring.map((position) =>

@@ -24,18 +24,16 @@ async function getAlerts(options: GetAlertsOptions): Promise<Alert[]> {
         const { onset, expires } = alert.info[0];
 
         invariant(onset, "Every alert must have an onset");
-        invariant(expires, "Every alert must have an expiry");
 
         // TODO: respect requested timeframe
         const started = isPast(subHours(parseISO(onset), 3));
-        const notExpired = isFuture(parseISO(expires));
+        const notExpired = expires ? isFuture(parseISO(expires)) : true;
 
         return started && notExpired;
       });
     }),
   );
 
-  // An optimization would be to filter out the unnecessary info elements (non english, with exception of Norway)
   return allAlerts.flatMap((country) => country) as any as Alert[];
 }
 
