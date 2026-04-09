@@ -30,6 +30,7 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.viewmodel.compose.viewModel
 import no.uio.ifi.in2000.team4.BuildConfig
+import no.uio.ifi.in2000.team4.ui.screens.map.shader.addShaderLayer
 import no.uio.ifi.in2000.team4.ui.screens.alerts.components.WeatherAlertCard
 import no.uio.ifi.in2000.team4.ui.screens.alerts.components.WeatherAlertCardVariant
 import no.uio.ifi.in2000.team4.ui.screens.map.components.LayerSelector
@@ -145,6 +146,9 @@ fun MapScreen(
                                 "?key=${BuildConfig.PROTOMAPS_API_KEY}"
 
                         map.setStyle(Style.Builder().fromUri(styleUrl)) { style ->
+                            // Add custom shader layer (proof-of-concept)
+                            addShaderLayer(style)
+
                             if (wmsLayer != null) {
                                 addWeatherLayer(style, wmsLayer, currentTime)
                             } else if (alertsGeoJson != null) {
