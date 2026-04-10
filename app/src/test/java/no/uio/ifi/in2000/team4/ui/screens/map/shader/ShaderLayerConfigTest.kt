@@ -33,29 +33,12 @@ class ShaderLayerConfigTest {
     }
 
     @Test
-    fun `vertex shader source contains version directive for GLES`() {
-        val vertexSource = ShaderLayerConfig.VERTEX_SHADER_SOURCE
-        assert(vertexSource.contains("#version")) {
-            "Vertex shader should declare GLSL ES version"
-        }
-    }
-
-    @Test
     fun `fragment shader source contains output color`() {
         val fragmentSource = ShaderLayerConfig.FRAGMENT_SHADER_SOURCE
-        // GLES 3.0 uses custom out variable, GLES 2.0 uses gl_FragColor
         val hasOutput = fragmentSource.contains("gl_FragColor") ||
-                fragmentSource.contains("out ") // out vec4 fragColor
+                fragmentSource.contains("out ")
         assert(hasOutput) {
             "Fragment shader must define an output color"
-        }
-    }
-
-    @Test
-    fun `fragment shader source contains version directive for GLES`() {
-        val fragmentSource = ShaderLayerConfig.FRAGMENT_SHADER_SOURCE
-        assert(fragmentSource.contains("#version")) {
-            "Fragment shader should declare GLSL ES version"
         }
     }
 

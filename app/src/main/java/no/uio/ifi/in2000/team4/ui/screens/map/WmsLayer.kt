@@ -49,6 +49,6 @@ enum class WmsLayer(
             "https://public-victoria.met.no/wms?service=WMS&version=1.3.0&request=GetMap"
         private const val TILE_PARAMS =
             "format=image/png&transparent=true" +
-                    "&crs=EPSG:3857&width=256&height=256&bbox={bbox-epsg-3857}"
+                    "&crs=EPSG:3857&width=512&height=512&bbox={bbox-epsg-3857}"
     }
 }

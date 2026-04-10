@@ -56,7 +56,7 @@ fun HomeScreen(
 
         Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
             viewModel.widgets.forEach { widget ->
-                val config = widget.detailConfig(location, time)
+                val config = widget.detail(location, time)
                 val clickable = config !is DetailConfig.None
 
                 Box(

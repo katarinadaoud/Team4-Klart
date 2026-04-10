@@ -47,6 +47,7 @@ import org.maplibre.android.maps.Style
 import org.maplibre.android.style.expressions.Expression
 import org.maplibre.android.style.layers.FillLayer
 import org.maplibre.android.style.layers.LineLayer
+import org.maplibre.android.style.layers.Property
 import org.maplibre.android.style.layers.PropertyFactory
 import org.maplibre.android.style.layers.RasterLayer
 import org.maplibre.android.style.sources.GeoJsonSource
@@ -254,12 +255,13 @@ private fun addWeatherLayer(style: Style, layer: WmsLayer, time: String?) {
     val source = RasterSource(
         WEATHER_SOURCE_ID,
         TileSet("2.1.0", layer.buildUrlTemplate(time)),
-        256
+        512
     )
     style.addSource(source)
 
     val layer = RasterLayer(WEATHER_LAYER_ID, WEATHER_SOURCE_ID).withProperties(
         PropertyFactory.rasterOpacity(0.5f),
+        PropertyFactory.rasterResampling(Property.RASTER_RESAMPLING_LINEAR),
     )
     style.addLayer(layer)
 }
