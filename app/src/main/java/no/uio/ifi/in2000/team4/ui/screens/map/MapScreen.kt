@@ -31,6 +31,9 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.viewmodel.compose.viewModel
 import no.uio.ifi.in2000.team4.BuildConfig
 import no.uio.ifi.in2000.team4.ui.screens.map.shader.addShaderLayer
+import no.uio.ifi.in2000.team4.ui.screens.map.shader.removeShaderLayer
+import no.uio.ifi.in2000.team4.ui.screens.map.shader.updateShaderBounds
+import no.uio.ifi.in2000.team4.ui.screens.map.shader.updateShaderTexture
 import no.uio.ifi.in2000.team4.ui.screens.alerts.components.WeatherAlertCard
 import no.uio.ifi.in2000.team4.ui.screens.alerts.components.WeatherAlertCardVariant
 import no.uio.ifi.in2000.team4.ui.screens.map.components.LayerSelector
@@ -99,6 +102,7 @@ fun MapScreen(
     val showAlerts = uiState.showAlerts
     val wmsLayer = uiState.wmsLayer
     val selectedPlace = uiState.selectedPlace
+    val weatherTexture = uiState.weatherTexture
 
     // Animate camera to selected place
     LaunchedEffect(selectedPlace) {
@@ -109,14 +113,28 @@ fun MapScreen(
         )
     }
 
+    // Upload weather texture to GPU on the GL thread
+    LaunchedEffect(weatherTexture) {
+        val tex = weatherTexture ?: return@LaunchedEffect
+        mapView.queueEvent {
+            updateShaderBounds(
+                tex.topLeftLng, tex.topLeftLat,
+                tex.bottomRightLng, tex.bottomRightLat
+            )
+            updateShaderTexture(tex.width, tex.height, tex.pixels)
+        }
+    }
+
     // Update layers when selection or time changes
     LaunchedEffect(activeLayer, currentTime, alertsGeoJson) {
         mapLibreMap?.style?.let { style ->
             if (wmsLayer != null) {
+                removeShaderLayer(style)
                 replaceWeatherLayer(style, wmsLayer, currentTime)
                 removeAlertsLayer(style)
             } else {
                 removeWeatherLayer(style)
+                removeShaderLayer(style)
                 if (alertsGeoJson != null) {
                     updateAlertsLayer(style, alertsGeoJson)
                 }
@@ -147,8 +165,10 @@ fun MapScreen(
                                 "?key=${BuildConfig.PROTOMAPS_API_KEY}"
 
                         map.setStyle(Style.Builder().fromUri(styleUrl)) { style ->
-                            // Add custom shader layer (proof-of-concept)
-                            addShaderLayer(style)
+                            // Custom shader layer — only when no WMS raster
+                            if (wmsLayer == null) {
+                                addShaderLayer(style)
+                            }
 
                             if (wmsLayer != null) {
                                 addWeatherLayer(style, wmsLayer, currentTime)

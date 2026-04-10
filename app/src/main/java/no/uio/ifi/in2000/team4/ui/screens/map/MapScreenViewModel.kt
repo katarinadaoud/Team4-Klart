@@ -13,6 +13,8 @@ import no.uio.ifi.in2000.team4.data.alerts.AlertsRepository
 import no.uio.ifi.in2000.team4.data.alerts.models.CountryCode
 import no.uio.ifi.in2000.team4.data.alerts.models.WeatherAlert
 import no.uio.ifi.in2000.team4.data.geocoding.LocationRepository
+import no.uio.ifi.in2000.team4.data.weather.datasource.WeatherTexture
+import no.uio.ifi.in2000.team4.data.weather.datasource.WeatherTextureDatasource
 import no.uio.ifi.in2000.team4.data.geocoding.models.Place
 import no.uio.ifi.in2000.team4.data.weather.model.WeatherDataPoint
 import no.uio.ifi.in2000.team4.data.weather.repository.WeatherRepository
@@ -58,6 +60,7 @@ data class MapUiState(
     val placeWeather: WeatherDataPoint? = null,
     val placeAlerts: List<WeatherAlert> = emptyList(),
     val isSearching: Boolean = false,
+    val weatherTexture: WeatherTexture? = null,
 ) {
     val currentTime: String?
         get() = timeSteps.getOrNull(currentTimeIndex)
@@ -92,6 +95,7 @@ class MapScreenViewModel : ViewModel() {
     val uiState: StateFlow<MapUiState> = _uiState.asStateFlow()
 
     private var animationJob: Job? = null
+    private var textureJob: Job? = null
 
     private val defaultPlace = Place(
         type = "city",
@@ -106,6 +110,7 @@ class MapScreenViewModel : ViewModel() {
         generateTimeSteps()
         fetchAlerts()
         selectPlace(defaultPlace)
+        loadWeatherTexture()
     }
 
     private fun fetchAlerts() {
@@ -143,6 +148,22 @@ class MapScreenViewModel : ViewModel() {
 
     fun selectLayer(layer: MapLayer) {
         _uiState.value = _uiState.value.copy(activeLayer = layer)
+        loadWeatherTexture()
+    }
+
+    fun loadWeatherTexture() {
+        val state = _uiState.value
+        val wmsLayer = state.wmsLayer ?: return
+
+        textureJob?.cancel()
+        textureJob = viewModelScope.launch {
+            try {
+                val texture = WeatherTextureDatasource.fetch(wmsLayer, state.currentTime)
+                _uiState.value = _uiState.value.copy(weatherTexture = texture)
+            } catch (e: Exception) {
+                Log.e("MapScreenViewModel", "Failed to load weather texture", e)
+            }
+        }
     }
 
     private var searchJob: Job? = null
@@ -219,6 +240,7 @@ class MapScreenViewModel : ViewModel() {
         val state = _uiState.value
         val clamped = index.coerceIn(0, state.timeSteps.lastIndex.coerceAtLeast(0))
         _uiState.value = state.copy(currentTimeIndex = clamped)
+        loadWeatherTexture()
     }
 
     fun play() {
@@ -231,6 +253,7 @@ class MapScreenViewModel : ViewModel() {
                 if (!state.isPlaying || state.timeSteps.isEmpty()) break
                 val nextIndex = (state.currentTimeIndex + 1) % state.timeSteps.size
                 _uiState.value = state.copy(currentTimeIndex = nextIndex)
+                loadWeatherTexture()
             }
         }
     }
