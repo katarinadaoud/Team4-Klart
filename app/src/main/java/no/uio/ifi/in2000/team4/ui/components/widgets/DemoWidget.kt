@@ -15,6 +15,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -26,6 +27,7 @@ import no.uio.ifi.in2000.team4.data.query.QueryState
 import org.maplibre.android.geometry.LatLng
 import kotlin.time.Clock
 import kotlinx.datetime.Instant
+import no.uio.ifi.in2000.team4.R
 
 /**
  * A demo widget that displays the current time, fetched with a simulated delay.
@@ -95,9 +97,9 @@ class DemoWidget : Widget {
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
                 when (val result = time) {
-                    is QueryState.Loading -> Text("Loading")
+                    is QueryState.Loading -> Text(stringResource(R.string.state_loading))
                     is QueryState.Success -> Text(result.data)
-                    is QueryState.Error -> Text("Error")
+                    is QueryState.Error -> Text(stringResource(R.string.state_error))
                 }
 
                 if (isFetching) {

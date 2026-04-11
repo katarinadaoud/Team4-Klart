@@ -12,7 +12,7 @@ import no.uio.ifi.in2000.team4.ui.utils.location.OSLO
 import org.maplibre.android.geometry.LatLng
 
 data class LocationState(
-    val locationName: String = "Oslo",
+    val locationName: String? = null,
     val location: LatLng = OSLO,
 )
 

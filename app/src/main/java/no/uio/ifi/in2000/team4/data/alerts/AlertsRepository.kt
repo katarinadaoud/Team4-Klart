@@ -7,7 +7,6 @@ import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
-import no.uio.ifi.in2000.team4.data.alerts.models.AwarenessType.Companion.displayName
 import no.uio.ifi.in2000.team4.data.alerts.models.CountryCode
 import no.uio.ifi.in2000.team4.data.alerts.models.Timespan
 import no.uio.ifi.in2000.team4.data.alerts.models.WeatherAlert
@@ -57,12 +56,9 @@ class AlertsRepository {
             ?: alert.getInfoByLanguage("en")
             ?: throw Exception("Invariant: No English info provided")
 
-        var title = info.getAwarenessType().displayName()
-
-        // MET has a better description in the eventAwarenessName parameter
-        if (alert.sender == "meteorologi@met.no") {
-            title = info.getParameter("eventAwarenessName").firstOrNull() ?: title
-        }
+        val title = info.event
+            ?: info.getParameter("eventAwarenessName").firstOrNull()
+            ?: info.event
 
         return WeatherAlert(
             id = alert.identifier,

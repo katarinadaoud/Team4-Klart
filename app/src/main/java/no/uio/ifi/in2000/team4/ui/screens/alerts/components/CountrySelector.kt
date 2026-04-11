@@ -18,7 +18,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import no.uio.ifi.in2000.team4.R
 import no.uio.ifi.in2000.team4.data.alerts.models.CountryCode
 
 @Composable
@@ -41,18 +43,18 @@ fun CountrySelector(
                 bottom = 8.dp
             )
         ) {
-            Text(selectedCountry.displayName)
+            Text(stringResource(selectedCountry.labelRes))
             Spacer(Modifier.width(2.dp))
             Icon(
                 imageVector = Icons.Default.KeyboardArrowDown,
-                contentDescription = "ok",
+                contentDescription = stringResource(R.string.cd_select_country),
                 modifier = Modifier.size(14.dp)
             )
         }
         DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
             CountryCode.entries.forEach { countryCode ->
                 DropdownMenuItem(
-                    text = { Text(countryCode.displayName) },
+                    text = { Text(stringResource(selectedCountry.labelRes)) },
                     onClick = {
                         onCountrySelected(countryCode)
                         expanded = false

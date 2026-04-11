@@ -22,7 +22,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import no.uio.ifi.in2000.team4.R
 import no.uio.ifi.in2000.team4.data.alerts.models.WeatherAlert
 import no.uio.ifi.in2000.team4.data.geocoding.models.Place
 import no.uio.ifi.in2000.team4.data.weather.model.WeatherDataPoint
@@ -45,7 +47,7 @@ fun PlaceWeatherCard(
             ) {
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = place.name ?: place.street ?: "Ukjent sted",
+                        text = place.name ?: place.street ?: stringResource(R.string.place_unknown),
                         style = MaterialTheme.typography.titleMedium,
                     )
                     if (place.city != null) {
@@ -57,7 +59,7 @@ fun PlaceWeatherCard(
                     }
                 }
                 IconButton(onClick = onDismiss) {
-                    Icon(Icons.Default.Close, contentDescription = "Lukk")
+                    Icon(Icons.Default.Close, contentDescription = stringResource(R.string.cd_close))
                 }
             }
 
@@ -68,19 +70,28 @@ fun PlaceWeatherCard(
                         .padding(top = 8.dp),
                     horizontalArrangement = Arrangement.spacedBy(24.dp),
                 ) {
-                    WeatherDetail(label = "Temperatur", value = "%.1f°C".format(weather.temperature))
+                    WeatherDetail(
+                        label = stringResource(R.string.weather_label_temperature),
+                        stringResource(R.string.format_temperature_celsius, weather.temperature)
+                    )
 
                     if (weather.windSpeed != null) {
-                        WeatherDetail(label = "Vind", value = "%.1f m/s".format(weather.windSpeed))
+                        WeatherDetail(
+                            label = stringResource(R.string.weather_label_wind),
+                            value = stringResource(R.string.format_wind_speed, weather.windSpeed)
+                        )
                     }
 
                     if (weather.humidity != null) {
-                        WeatherDetail(label = "Fuktighet", value = "%.0f%%".format(weather.humidity))
+                        WeatherDetail(
+                            label = stringResource(R.string.weather_label_humidity),
+                            value = stringResource(R.string.format_humidity_percent, weather.humidity)
+                        )
                     }
                 }
             } else {
                 Text(
-                    text = "Henter vær...",
+                    text = stringResource(R.string.place_weather_loading),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(top = 8.dp),

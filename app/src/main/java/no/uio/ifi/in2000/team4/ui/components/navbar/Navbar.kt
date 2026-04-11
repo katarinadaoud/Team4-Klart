@@ -14,7 +14,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
+import no.uio.ifi.in2000.team4.R
 import no.uio.ifi.in2000.team4.ui.theme.Team4Theme
 
 @Composable
@@ -43,7 +45,9 @@ fun RowScope.NavbarItem(
         onClick = onClick,
         label = { Text(label) },
         icon = {
-            Icon(imageVector = icon, contentDescription = "$label Icon")
+            Icon(imageVector = icon,
+                contentDescription = stringResource(R.string.cd_navbar_icon, label)
+            )
         },
         colors = NavigationBarItemDefaults.colors(
             indicatorColor = MaterialTheme.colorScheme.secondaryContainer,

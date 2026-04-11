@@ -10,9 +10,11 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
+import no.uio.ifi.in2000.team4.R
 import no.uio.ifi.in2000.team4.data.weather.model.WeatherDataPoint
 
 @Composable
@@ -46,7 +48,7 @@ fun CurrentWeatherCard(
                 color = MaterialTheme.colorScheme.primary
             )
             Text(
-                weather.weatherSymbol?.displayName() ?: "Unknown",
+                weather.weatherSymbol?.let { stringResource(it.displayNameRes()) } ?: stringResource(R.string.weather_symbol_unknown),
                 style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onPrimaryContainer
             )
