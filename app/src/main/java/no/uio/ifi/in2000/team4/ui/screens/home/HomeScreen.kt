@@ -30,6 +30,8 @@ import no.uio.ifi.in2000.team4.ui.theme.Typography
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.res.stringResource
+import no.uio.ifi.in2000.team4.R
 
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -49,14 +51,14 @@ fun HomeScreen(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text("Klart", style = Typography.headlineLarge)
+            Text(stringResource(R.string.home_title), style = Typography.headlineLarge)
         }
 
         Spacer(modifier = Modifier.padding(top = 16.dp))
 
         Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
             viewModel.widgets.forEach { widget ->
-                val config = widget.detailConfig(location, time)
+                val config = widget.detail(location, time)
                 val clickable = config !is DetailConfig.None
 
                 Box(
@@ -76,7 +78,7 @@ fun HomeScreen(
         Spacer(modifier = Modifier.padding(top = 16.dp))
 
         Button(onClick = { viewModel.refreshAll() }) {
-            Text("Refresh all")
+            Text(stringResource(R.string.home_refresh_all))
         }
     }
 

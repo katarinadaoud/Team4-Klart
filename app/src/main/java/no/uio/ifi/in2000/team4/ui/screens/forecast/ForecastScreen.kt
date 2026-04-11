@@ -25,9 +25,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import no.uio.ifi.in2000.team4.R
 import no.uio.ifi.in2000.team4.data.geocoding.models.toAddress
 import no.uio.ifi.in2000.team4.data.query.QueryState
 import no.uio.ifi.in2000.team4.ui.components.placesearch.PlaceSearchModal
@@ -49,17 +51,20 @@ fun ForecastScreen(
 ) {
     var placeSearchActive by remember { mutableStateOf(false) }
 
+    val altitudeUnit = stringResource(R.string.unit_meters_above_sea)
     val requestLocation = rememberRequestLocation {
         if (it != null) {
             val coordinate = it.limitedPrecision(2)
             viewModel.updateLocation(
-                name = "${coordinate.latitude}, ${coordinate.longitude} (${coordinate.altitude.roundToInt()} moh.)",
+                name = "${coordinate.latitude}, ${coordinate.longitude} (${coordinate.altitude.roundToInt()} $altitudeUnit)",
                 coordinates = it
             )
         }
     }
 
     val locationState = viewModel.locationState.collectAsStateWithLifecycle()
+    val displayName = locationState.value.locationName
+        ?: stringResource(R.string.default_location_name)
     val currentWeatherState by viewModel.currentWeather.state.collectAsStateWithLifecycle()
     val forecastState by viewModel.forecast.state.collectAsStateWithLifecycle()
 
@@ -87,16 +92,16 @@ fun ForecastScreen(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
-            Text("Forecast", style = Typography.headlineLarge)
+            Text(stringResource(R.string.forecast_title), style = Typography.headlineLarge)
 
             Row {
                 IconButton(onClick = {
                     placeSearchActive = true
                 }) {
-                    Icon(imageVector = Icons.Filled.Search, contentDescription = "Search Locations")
+                    Icon(imageVector = Icons.Filled.Search, contentDescription = stringResource(R.string.cd_search_locations))
                 }
                 IconButton(onClick = requestLocation) {
-                    Icon(imageVector = Icons.Filled.MyLocation, contentDescription = "My Location")
+                    Icon(imageVector = Icons.Filled.MyLocation, contentDescription = stringResource(R.string.cd_my_location))
                 }
             }
         }
@@ -106,7 +111,7 @@ fun ForecastScreen(
             when (val result = currentWeatherState) {
                 is QueryState.Loading -> CircularProgressIndicator()
                 is QueryState.Error -> Text(
-                    "Error: ${result.exception.message}",
+                    stringResource(R.string.error_with_message, result.exception.message ?: ""),
                     color = MaterialTheme.colorScheme.error
                 )
 
@@ -114,11 +119,11 @@ fun ForecastScreen(
                     if (result.data != null) {
                         CurrentWeatherCard(
                             modifier = Modifier.fillMaxWidth(),
-                            locationName = locationState.value.locationName,
+                            locationName = displayName,
                             weather = result.data
                         )
                     } else {
-                        Text("Failed to load Nowcast for Oslo")
+                        Text(stringResource(R.string.forecast_nowcast_error, displayName))
                     }
                 }
             }
@@ -137,7 +142,7 @@ fun ForecastScreen(
 
                 is QueryState.Error -> item {
                     Text(
-                        "Error: ${result.exception.message}",
+                        stringResource(R.string.error_with_message, result.exception.message ?: ""),
                         color = MaterialTheme.colorScheme.error
                     )
                 }
@@ -166,6 +171,6 @@ fun ForecastScreen(
 }
 
 private fun formatDate(dateStr: String): String {
-    val formatter = DateTimeFormatter.ofPattern("EEEE, d MMM", Locale.ENGLISH)
+    val formatter = DateTimeFormatter.ofPattern("EEEE, d MMM")
     return LocalDate.parse(dateStr).format(formatter)
 }

@@ -1,6 +1,7 @@
 package no.uio.ifi.in2000.team4.ui.screens.map
 
 import android.util.Log
+import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.Job
@@ -9,6 +10,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import no.uio.ifi.in2000.team4.R
 import no.uio.ifi.in2000.team4.data.alerts.AlertsRepository
 import no.uio.ifi.in2000.team4.data.alerts.models.CountryCode
 import no.uio.ifi.in2000.team4.data.alerts.models.WeatherAlert
@@ -35,11 +37,11 @@ private const val ANIMATION_INTERVAL_MS = 1000L
 /**
  * All available map layers: WMS weather overlays and the farevarsler polygon layer.
  */
-enum class MapLayer(val displayName: String) {
-    PRECIPITATION("Nedbør"),
-    TEMPERATURE("Temperatur"),
-    WIND("Vind"),
-    FAREVARSLER("Farevarsler"),
+enum class MapLayer(@StringRes val labelRes: Int) {
+    PRECIPITATION(R.string.map_layer_precipitation),
+    TEMPERATURE(R.string.map_layer_temperature),
+    WIND(R.string.map_layer_wind),
+    FAREVARSLER(R.string.map_layer_alerts),
 }
 
 data class MapUiState(
@@ -95,9 +97,9 @@ class MapScreenViewModel : ViewModel() {
 
     private val defaultPlace = Place(
         type = "city",
-        name = "Oslo",
-        city = "Oslo",
-        country = "Norge",
+        name = null,
+        city = null,
+        country = null,
         countryCode = "NO",
         coordinates = OSLO,
     )

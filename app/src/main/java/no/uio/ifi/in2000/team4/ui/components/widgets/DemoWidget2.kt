@@ -9,11 +9,13 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import org.maplibre.android.geometry.LatLng
 import kotlinx.datetime.Instant
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
+import no.uio.ifi.in2000.team4.R
 
 
 /**
@@ -79,11 +81,11 @@ class DemoWidget2 : Widget {
                         style = MaterialTheme.typography.titleLarge
                     )
                     Text(
-                        text = "Latitude: ${"%.6f".format(location.latitude)}°",
+                        text = stringResource(R.string.label_latitude, location.latitude),
                         style = MaterialTheme.typography.bodyLarge
                     )
                     Text(
-                        text = "Longitude: ${"%.6f".format(location.longitude)}°",
+                        text = stringResource(R.string.label_longitude, location.longitude),
                         style = MaterialTheme.typography.bodyLarge
                     )
                 }

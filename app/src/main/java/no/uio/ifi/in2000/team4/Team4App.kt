@@ -1,5 +1,6 @@
 package no.uio.ifi.in2000.team4
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
@@ -12,6 +13,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -34,14 +36,14 @@ sealed interface Route {
 }
 
 enum class BottomNavbarItems(
-    val label: String,
+    @StringRes val labelRes: Int,
     val icon: ImageVector,
     val route: Route
 ) {
-    HOME(label = "Home", icon = Icons.Filled.Home, route = Route.Home),
-    FORECAST(label = "Forecast", icon = Icons.Filled.Thunderstorm, route = Route.Forecast),
-    MAPS(label = "Maps", icon = Icons.Filled.Map, route = Route.Maps),
-    ALERTS(label = "Alerts", icon = Icons.Filled.Warning, route = Route.Alerts)
+    HOME(R.string.nav_home, Icons.Filled.Home, Route.Home),
+    FORECAST(R.string.nav_forecast, Icons.Filled.Thunderstorm, Route.Forecast),
+    MAPS(R.string.nav_maps, Icons.Filled.Map, Route.Maps),
+    ALERTS(R.string.nav_alerts, Icons.Filled.Warning, Route.Alerts)
 }
 
 @Composable
@@ -94,7 +96,7 @@ fun BottomNavbar(
             NavbarItem(
                 selected = navbarItem == activeNavbarItem,
                 onClick = { onNavbarItemClick(navbarItem) },
-                label = navbarItem.label,
+                label = stringResource(navbarItem.labelRes),
                 icon = navbarItem.icon
             )
         }

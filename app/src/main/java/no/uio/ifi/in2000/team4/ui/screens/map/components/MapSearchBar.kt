@@ -18,7 +18,9 @@ import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import no.uio.ifi.in2000.team4.R
 import no.uio.ifi.in2000.team4.data.geocoding.models.Place
 
 @Composable
@@ -35,12 +37,15 @@ fun MapSearchBar(
             TextField(
                 value = query,
                 onValueChange = onQueryChange,
-                placeholder = { Text("Søk etter sted...") },
+                placeholder = { Text(stringResource(R.string.map_search_placeholder)) },
                 leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
                 trailingIcon = {
                     if (query.isNotEmpty()) {
                         IconButton(onClick = onClear) {
-                            Icon(Icons.Default.Close, contentDescription = "Tøm")
+                            Icon(
+                                Icons.Default.Close,
+                                contentDescription = stringResource(R.string.cd_clear_search)
+                            )
                         }
                     }
                 },
@@ -57,8 +62,11 @@ fun MapSearchBar(
             if (results.isNotEmpty()) {
                 HorizontalDivider()
                 results.forEach { place ->
+
+                    val unknownLabel = stringResource(R.string.place_unknown)
+
                     val label = buildString {
-                        append(place.name ?: place.street ?: "Ukjent")
+                        append(place.name ?: place.street ?: unknownLabel)
                         if (place.city != null) append(", ${place.city}")
                         if (place.country != null) append(", ${place.country}")
                     }

@@ -20,9 +20,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import no.uio.ifi.in2000.team4.R
 import no.uio.ifi.in2000.team4.data.query.QueryState
 import no.uio.ifi.in2000.team4.ui.screens.alerts.components.CountrySelector
 import no.uio.ifi.in2000.team4.ui.screens.alerts.components.WeatherAlertCard
@@ -49,7 +51,7 @@ fun AlertsScreen(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text("Alerts", style = Typography.headlineLarge)
+            Text(stringResource(R.string.alerts_title), style = Typography.headlineLarge)
             CountrySelector(
                 enabled = !isFetching,
                 selectedCountry = selectedCountry,
@@ -76,7 +78,7 @@ fun AlertsScreen(
             }
 
             is QueryState.Error -> Text(
-                "Error: ${result.exception.message}",
+                stringResource(R.string.error_with_message, result.exception.message ?: ""),
                 color = MaterialTheme.colorScheme.error
             )
 
@@ -90,7 +92,8 @@ fun AlertsScreen(
                             .height(100.dp),
                         contentAlignment = Alignment.Center
                     ) {
-                        Text("No active alerts found")
+                        Text(stringResource(R.string.alerts_empty_state))
+
                     }
                 }
 

@@ -19,7 +19,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import no.uio.ifi.in2000.team4.R
 
 @Composable
 fun TimelineScrubber(
@@ -52,7 +54,9 @@ fun TimelineScrubber(
                 ) {
                     Icon(
                         imageVector = if (isPlaying) Icons.Filled.Pause else Icons.Filled.PlayArrow,
-                        contentDescription = if (isPlaying) "Pause" else "Spill av"
+                        contentDescription =
+                            if (isPlaying) stringResource(R.string.cd_pause)
+                            else stringResource(R.string.cd_play)
                     )
                 }
 

@@ -11,6 +11,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import no.uio.ifi.in2000.team4.ui.screens.map.MapLayer
 
 @Composable
@@ -23,12 +24,12 @@ fun LayerSelector(
 
     Box(modifier = modifier) {
         FilledTonalButton(onClick = { expanded = true }) {
-            Text(activeLayer.displayName)
+            Text(stringResource(activeLayer.labelRes))
         }
         DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
             MapLayer.entries.forEach { layer ->
                 DropdownMenuItem(
-                    text = { Text(layer.displayName) },
+                    text = { Text(stringResource(layer.labelRes)) },
                     onClick = {
                         onLayerSelected(layer)
                         expanded = false
