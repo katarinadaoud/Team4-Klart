@@ -2,7 +2,7 @@ type: http_request
 model: http_request
 id: rq_TohNbWX4db
 createdAt: 2026-03-09T13:05:05.917637
-updatedAt: 2026-04-06T00:10:16.280822
+updatedAt: 2026-04-11T10:48:22.862818
 workspaceId: wk_wX5gD3mcAa
 folderId: fl_q8Jd5DKydj
 authentication: {}
@@ -22,7 +22,7 @@ headers:
 method: GET
 name: Get Warnings
 sortPriority: 2000.0
-url: https://api.meteogate.eu/warnings/collections/warnings/locations/NO
+url: https://feeds.meteoalarm.org/api/v1/warnings/feeds-norway
 urlParameters:
 - enabled: true
   name: datetime
