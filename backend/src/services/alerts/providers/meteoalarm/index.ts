@@ -1,40 +1,82 @@
-import { fetchAs } from "@/utils";
-import { Alert, GetAlertsOptions } from "@/services/alerts/types";
-import { ALERT_FEEDS } from "./utils";
+import { fetchAs, logError } from "@/utils";
+import { Alert } from "@/services/alerts/types";
+import { ALERT_FEEDS } from "./feeds";
 import {
-  addHours,
   endOfDay,
-  isFuture,
+  isAfter,
+  isBefore,
   isPast,
-  isToday,
   parseISO,
   subHours,
 } from "date-fns";
 import invariant from "tiny-invariant";
+import { FeedResponse, GeocodeLookup } from "./types";
+import { ProviderContext } from "../types";
+import { toAlert } from "./utils";
 
-async function getAlerts(options: GetAlertsOptions): Promise<Alert[]> {
+const stats = {
+  expired: 0,
+  notExpired: 0,
+};
+
+// TODO: Reduce file size of alerts either by
+//       - Only storing geocodes in S3 and enriching on request
+//       - Store alerts in a more efficient format like Arrow
+async function getAllAlerts(ctx: ProviderContext): Promise<Alert[]> {
+  const object = await ctx.env.KLART_BUCKET.get("geocodes.json");
+  invariant(object, "Failed to load geocode lookup");
+
+  const geocodeLookup = (await object.json()) as GeocodeLookup;
+
   const allAlerts = await Promise.all(
-    ALERT_FEEDS.map(async (feedUrl) => {
-      const feed = await fetchAs<FeedResponse>(feedUrl);
-      const alerts = feed.warnings.map((warning) => warning.alert);
+    ALERT_FEEDS.map(async (feed) => {
+      const feedResponse = await fetchAs<FeedResponse>(feed.url);
+      const capAlerts = feedResponse.warnings.map((warning) => warning.alert);
 
-      console.log(`Loaded: ${feedUrl}`);
+      const alerts: Alert[] = [];
 
-      return alerts.filter((alert) => {
-        const { onset, expires } = alert.info[0];
+      console.log(feed.url);
 
-        invariant(onset, "Every alert must have an onset");
+      // return capAlerts as any as Alert[];
 
-        // TODO: respect requested timeframe
-        const started = isPast(subHours(parseISO(onset), 3));
-        const notExpired = expires ? isFuture(parseISO(expires)) : true;
+      for (const capAlert of capAlerts) {
+        try {
+          const partialAlert = toAlert(capAlert, geocodeLookup);
+          const referenceTime = parseISO("2026-04-08T13:00:00+00:00");
 
-        return started && notExpired;
-      });
+          const hasStarted = isAfter(
+            referenceTime,
+            parseISO(partialAlert.valid.from),
+          );
+
+          const hasExpired = partialAlert.valid.to
+            ? isAfter(referenceTime, parseISO(partialAlert.valid.to))
+            : false;
+
+          if (hasStarted && !hasExpired) {
+            alerts.push({
+              countryCode: feed.countryCode,
+              ...partialAlert,
+            });
+            stats.notExpired++;
+          } else {
+            stats.expired++;
+          }
+        } catch (error) {
+          logError("Failed to process alert", error, {
+            alert: {
+              identifier: capAlert.identifier,
+            },
+          });
+        }
+      }
+
+      return alerts;
     }),
   );
 
-  return allAlerts.flatMap((country) => country) as any as Alert[];
+  console.log(stats);
+  return allAlerts.flatMap((country) => country);
 }
 
-export default { getAlerts };
+export default { getAllAlerts };

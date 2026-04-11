@@ -1,3 +1,4 @@
+import { Feature, MultiPolygon, Polygon } from "geojson";
 import {
   Category,
   Certainty,
@@ -6,7 +7,7 @@ import {
   Urgency,
 } from "../../types";
 
-type FeedResponse = {
+export type FeedResponse = {
   warnings: {
     uuid: string;
     alert: CapAlert;
@@ -72,3 +73,18 @@ type Area = {
 type Status = "Actual" | "Exercise" | "System" | "Test" | "Draft";
 type MsgType = "Alert" | "Update" | "Cancel" | "Ack" | "Error";
 type Scope = "Public" | "Restricted" | "Private";
+
+type GeocodeProperties = {
+  code: string;
+  country: string;
+  name: string;
+  type: string;
+};
+
+export type GeocodeLookup = {
+  aliases: Record<string, Record<string, string>>;
+  geocodes: Record<
+    string,
+    Record<string, Feature<Polygon | MultiPolygon, GeocodeProperties>>
+  >;
+};

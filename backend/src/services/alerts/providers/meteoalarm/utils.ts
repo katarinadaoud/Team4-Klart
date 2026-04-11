@@ -1,41 +1,200 @@
-export const ALERT_FEEDS = [
-  "https://feeds.meteoalarm.org/api/v1/warnings/feeds-andorra",
-  "https://feeds.meteoalarm.org/api/v1/warnings/feeds-austria",
-  "https://feeds.meteoalarm.org/api/v1/warnings/feeds-belgium",
-  "https://feeds.meteoalarm.org/api/v1/warnings/feeds-bosnia-herzegovina",
-  "https://feeds.meteoalarm.org/api/v1/warnings/feeds-bulgaria",
-  "https://feeds.meteoalarm.org/api/v1/warnings/feeds-croatia",
-  "https://feeds.meteoalarm.org/api/v1/warnings/feeds-cyprus",
-  "https://feeds.meteoalarm.org/api/v1/warnings/feeds-czechia",
-  "https://feeds.meteoalarm.org/api/v1/warnings/feeds-denmark",
-  "https://feeds.meteoalarm.org/api/v1/warnings/feeds-estonia",
-  "https://feeds.meteoalarm.org/api/v1/warnings/feeds-finland",
-  "https://feeds.meteoalarm.org/api/v1/warnings/feeds-france",
-  "https://feeds.meteoalarm.org/api/v1/warnings/feeds-germany",
-  "https://feeds.meteoalarm.org/api/v1/warnings/feeds-greece",
-  "https://feeds.meteoalarm.org/api/v1/warnings/feeds-hungary",
-  "https://feeds.meteoalarm.org/api/v1/warnings/feeds-iceland",
-  "https://feeds.meteoalarm.org/api/v1/warnings/feeds-ireland",
-  "https://feeds.meteoalarm.org/api/v1/warnings/feeds-israel",
-  "https://feeds.meteoalarm.org/api/v1/warnings/feeds-italy",
-  "https://feeds.meteoalarm.org/api/v1/warnings/feeds-latvia",
-  "https://feeds.meteoalarm.org/api/v1/warnings/feeds-lithuania",
-  "https://feeds.meteoalarm.org/api/v1/warnings/feeds-luxembourg",
-  "https://feeds.meteoalarm.org/api/v1/warnings/feeds-malta",
-  "https://feeds.meteoalarm.org/api/v1/warnings/feeds-moldova",
-  "https://feeds.meteoalarm.org/api/v1/warnings/feeds-montenegro",
-  "https://feeds.meteoalarm.org/api/v1/warnings/feeds-netherlands",
-  "https://feeds.meteoalarm.org/api/v1/warnings/feeds-norway",
-  "https://feeds.meteoalarm.org/api/v1/warnings/feeds-poland",
-  "https://feeds.meteoalarm.org/api/v1/warnings/feeds-portugal",
-  "https://feeds.meteoalarm.org/api/v1/warnings/feeds-republic-of-north-macedonia",
-  "https://feeds.meteoalarm.org/api/v1/warnings/feeds-romania",
-  "https://feeds.meteoalarm.org/api/v1/warnings/feeds-serbia",
-  "https://feeds.meteoalarm.org/api/v1/warnings/feeds-slovakia",
-  "https://feeds.meteoalarm.org/api/v1/warnings/feeds-slovenia",
-  "https://feeds.meteoalarm.org/api/v1/warnings/feeds-spain",
-  "https://feeds.meteoalarm.org/api/v1/warnings/feeds-sweden",
-  "https://feeds.meteoalarm.org/api/v1/warnings/feeds-switzerland",
-  "https://feeds.meteoalarm.org/api/v1/warnings/feeds-ukraine",
-  "https://feeds.meteoalarm.org/api/v1/warnings/feeds-united-kingdom",
-];
+import invariant from "tiny-invariant";
+import {
+  Alert,
+  AlertArea,
+  AwarenessLevels,
+  AwarenessType,
+  AwarenessTypes,
+  translatedAwarenessTypes,
+} from "../../types";
+import { CapAlert, CapValue, GeocodeLookup, Info } from "./types";
+import { Feature, MultiPolygon, Polygon, Position } from "geojson";
+
+// For now API callers cannot select the language. We deliver all alerts in english except Norwegian ones.
+// Such is life.
+export function toAlert(
+  alert: CapAlert,
+  geocodeLookup: GeocodeLookup,
+): Omit<Alert, "countryCode"> {
+  const info = getInfoByLanguage("no", alert) ?? getInfoByLanguage("en", alert);
+  invariant(info, "At minimum information must be provided in english");
+
+  const awarenessType = fromIndexed(
+    getFirstOfParamOrThrow("awareness_type", info),
+    AwarenessTypes,
+  );
+
+  return {
+    code: alert.code ?? [],
+    identifier: alert.identifier,
+    category: info.category,
+    sender: alert.sender,
+    senderName: info.senderName,
+    sent: alert.sender,
+    references: alert.references ?? null,
+
+    valid: {
+      from: info.onset,
+      to: info.expires ?? null,
+    },
+
+    title: {
+      short: getShortTitle({ type: awarenessType, info: info }),
+      long: info.headline ?? null,
+    },
+
+    urgency: info.urgency,
+    severity: info.severity,
+    certainty: info.certainty,
+    responseType: info.responseType ?? [],
+
+    type: awarenessType,
+    level: fromIndexed(
+      getFirstOfParamOrThrow("awareness_level", info),
+      AwarenessLevels,
+    ),
+    impacts: getParameter("impacts", info),
+
+    description: info.description ?? null,
+    instruction: info.instruction ?? null,
+    web: info.web ?? null,
+    contact: info.contact ?? null,
+
+    areas: getAreas(info, geocodeLookup),
+  };
+}
+
+function getParameter(name: string, info: Info): string[] {
+  return info.parameter
+    .filter((param) => param.valueName === name)
+    .map((param) => param.value);
+}
+
+function getFirstOfParamOrThrow(name: string, info: Info): string {
+  const param = getParameter(name, info)[0];
+  invariant(param, `Parameter ${name} not present`);
+
+  return param;
+}
+
+function fromIndexed<const T extends readonly string[]>(
+  input: string,
+  values: T,
+): T[number] {
+  const index = Number.parseInt(input.split(";")[0]);
+
+  if (Number.isNaN(index)) {
+    throw new Error(`Failed to extract index from input: ${input}`);
+  }
+
+  const value = values[index - 1];
+
+  if (!value) {
+    throw new Error(`Invalid index ${index} for values: ${values}`);
+  }
+
+  return value;
+}
+
+function getShortTitle({ type, info }: { type: AwarenessType; info: Info }) {
+  const eventAwarenessName = getParameter("eventAwarenessName", info);
+  if (eventAwarenessName.length > 0) {
+    return eventAwarenessName[0];
+  }
+
+  const langKey = info.language.startsWith("no-") ? "no" : "en";
+  return translatedAwarenessTypes[langKey][type];
+}
+
+function getInfoByLanguage(language: string, alert: CapAlert): Info | null {
+  const info = alert.info.find((info) => info.language.startsWith(language));
+  return info ?? null;
+}
+
+function getAreas(info: Info, geocodeLookup: GeocodeLookup): AlertArea[] {
+  invariant(info.area, "Alerts with no area are not considered valid");
+
+  return info.area.map((area) => {
+    invariant(
+      (area.circle ?? []).length === 0,
+      "We do not support circle based areas",
+    );
+
+    const polygons = area.polygon ? polygonsToFeatures(area.polygon) : [];
+    const geocodes = area.geocode
+      ? geocodesToFeatures(area.geocode, geocodeLookup)
+      : [];
+
+    return {
+      name: area.areaDesc,
+      featureCollection: {
+        type: "FeatureCollection",
+        features: [...polygons, ...geocodes],
+      },
+    };
+  });
+}
+
+function polygonsToFeatures(polygonStrings: string[]): Feature<Polygon>[] {
+  const polygonCoordinates: Position[][] = [];
+
+  invariant(
+    polygonStrings.length > 0,
+    "Has area of type polygon, but doesn't specify any polygons",
+  );
+  for (const polygon of polygonStrings) {
+    const coordinates = polygon.split(" ").map(
+      (pair) =>
+        pair.split(",").map((number) => {
+          const num = Number.parseFloat(number);
+
+          invariant(
+            !Number.isNaN(num),
+            "Expecting valid numbers as coordinates",
+          );
+
+          return num;
+        }) as Position,
+    );
+
+    polygonCoordinates.push(coordinates);
+  }
+
+  return polygonCoordinates.map(
+    (polygon) =>
+      ({
+        type: "Feature",
+        geometry: {
+          type: "Polygon",
+          coordinates: [polygon],
+        },
+      }) as Feature<Polygon>,
+  );
+}
+
+// TODO: Make sure that for alerts where geocodes are specified in multiple formats
+//       the geocodes actually refer to seperate areas, otherwise only parse one type.
+function geocodesToFeatures(
+  geocodes: CapValue[],
+  geocodeLookup: GeocodeLookup,
+): Feature<Polygon | MultiPolygon>[] {
+  return geocodes.map((geocode) => {
+    const codeType = geocode.valueName;
+    const code = geocode.value;
+
+    const feature =
+      geocodeLookup.geocodes["EMMA_ID"][
+        codeType === "EMMA_ID" ? code : geocodeLookup.aliases[codeType][code]
+      ];
+
+    invariant(feature, `Failed to look up geocode: ${geocode}`);
+
+    return {
+      type: "Feature",
+      geometry: {
+        type: feature.geometry.type,
+        coordinates: feature.geometry.coordinates,
+      },
+    };
+  }) as Feature<Polygon | MultiPolygon>[];
+}

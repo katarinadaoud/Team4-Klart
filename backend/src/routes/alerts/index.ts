@@ -36,7 +36,9 @@ async function cached(
 }
 
 app.get("/aggregated/current/tmp", async (c) => {
-  const alerts = await getCurrentAlerts();
+  const alerts = await getCurrentAlerts({
+    env: c.env,
+  });
   return c.json(alerts);
 });
 

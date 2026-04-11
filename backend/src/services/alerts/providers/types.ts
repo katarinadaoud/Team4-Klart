@@ -1,10 +1,12 @@
 import { Interval } from "date-fns";
 import { Alert } from "../types";
+import { Env } from "@/index";
+import { Context } from "hono";
 
-export type GetAlertsOptions = {
-  active: Interval;
+export type ProviderContext = {
+  env: Env["Bindings"];
 };
 
 export type AlertProvider = {
-  getAlerts(options: GetAlertsOptions): Promise<Alert[]>;
+  getAllAlerts(ctx: ProviderContext): Promise<Alert[]>;
 };
