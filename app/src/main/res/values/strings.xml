@@ -1,6 +1,8 @@
 <resources>
     <string name="app_name" translatable="false">klart</string>
 
+    <string name="now">Now</string>
+
     <!-- Navigation -->
     <string name="nav_home">Home</string>
     <string name="nav_forecast">Forecast</string>

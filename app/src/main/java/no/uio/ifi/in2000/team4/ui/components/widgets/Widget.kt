@@ -3,7 +3,7 @@ package no.uio.ifi.in2000.team4.ui.components.widgets
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import org.maplibre.android.geometry.LatLng
-import kotlinx.datetime.Instant
+import java.time.Instant
 
 enum class WidgetSize {
     OneByOne,
@@ -32,6 +32,9 @@ interface Widget {
 
 sealed interface DetailConfig {
     data object None : DetailConfig
-    data class Drawer(val onDismiss: () -> Unit, val content: @Composable (Modifier) -> Unit) : DetailConfig
-    data class FullScreen(val onDismiss: () -> Unit, val content: @Composable (Modifier) -> Unit) : DetailConfig
+    data class Drawer(val onDismiss: () -> Unit, val content: @Composable (Modifier) -> Unit) :
+        DetailConfig
+
+    data class FullScreen(val onDismiss: () -> Unit, val content: @Composable (Modifier) -> Unit) :
+        DetailConfig
 }
