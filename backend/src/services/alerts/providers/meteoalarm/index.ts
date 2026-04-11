@@ -5,6 +5,7 @@ import { isAfter, parseISO } from "date-fns";
 import { FeedResponse } from "./types";
 import { ProviderContext } from "../types";
 import { loadGeocodeLookup, toAlert } from "./utils";
+import { UTCDate } from "@date-fns/utc";
 
 async function getAllAlerts(ctx: ProviderContext): Promise<Alert[]> {
   const geocodeLookup = await loadGeocodeLookup(ctx.env.KLART_BUCKET);
@@ -20,7 +21,7 @@ async function getAllAlerts(ctx: ProviderContext): Promise<Alert[]> {
         try {
           const partialAlert = toAlert(capAlert, geocodeLookup);
           const hasExpired = partialAlert.valid.to
-            ? isAfter(new Date(), parseISO(partialAlert.valid.to))
+            ? isAfter(new UTCDate(), parseISO(partialAlert.valid.to))
             : false;
 
           if (!hasExpired) {

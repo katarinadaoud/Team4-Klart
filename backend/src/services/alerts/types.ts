@@ -1,4 +1,12 @@
+import { Env } from "@/index";
 import { FeatureCollection, MultiPolygon, Polygon } from "geojson";
+
+export type GetAlertsOptions = {
+  ctx: {
+    bindings: Env["Bindings"];
+    executionCtx: ExecutionContext;
+  };
+};
 
 export type Alert = {
   code: string[];

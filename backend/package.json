@@ -2,11 +2,12 @@
   "name": "klart",
   "type": "module",
   "scripts": {
-    "dev": "wrangler dev",
+    "dev": "wrangler dev --test-scheduled",
     "deploy": "wrangler deploy --minify",
     "cf-typegen": "wrangler types --env-interface CloudflareBindings"
   },
   "dependencies": {
+    "@date-fns/utc": "^2.1.1",
     "date-fns": "^4.1.0",
     "hono": "^4.12.10",
     "p-limit": "^7.3.0",
