@@ -10,8 +10,7 @@ import {
 import { CapAlert, CapValue, GeocodeLookup, Info } from "./types";
 import { Feature, MultiPolygon, Polygon, Position } from "geojson";
 
-// For now API callers cannot select the language. We deliver all alerts in english except Norwegian ones.
-// Such is life.
+// TODO: Move areas out to top level key and make areaDesc an object with all languages
 export function toAlert(
   alert: CapAlert,
   geocodeLookup: GeocodeLookup,
@@ -197,4 +196,11 @@ function geocodesToFeatures(
       },
     };
   }) as Feature<Polygon | MultiPolygon>[];
+}
+
+export async function loadGeocodeLookup(bucket: R2Bucket) {
+  const object = await bucket.get("geocodes.json");
+  invariant(object, "Failed to load geocode lookup");
+
+  return object.json() as Promise<GeocodeLookup>;
 }

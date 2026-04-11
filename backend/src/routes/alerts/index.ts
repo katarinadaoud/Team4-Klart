@@ -1,5 +1,4 @@
 import { Hono } from "hono";
-import { getCurrentAlerts } from "@/services/alerts";
 import { Env } from "@/index";
 
 const app = new Hono<Env>();
@@ -34,13 +33,6 @@ async function cached(
 
   return response;
 }
-
-app.get("/aggregated/current/tmp", async (c) => {
-  const alerts = await getCurrentAlerts({
-    env: c.env,
-  });
-  return c.json(alerts);
-});
 
 app.get("/aggregated/current", async (c) => {
   const object = await c.env.KLART_BUCKET.get("current.json");

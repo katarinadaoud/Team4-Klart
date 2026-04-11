@@ -1,0 +1,18 @@
+type: http_request
+model: http_request
+id: rq_ZTEQGUb5QX
+createdAt: 2026-04-11T12:03:39.615795
+updatedAt: 2026-04-11T12:03:53.231157
+workspaceId: wk_wX5gD3mcAa
+folderId: fl_7j9F8BcM5p
+authentication: {}
+authenticationType: null
+body: {}
+bodyType: null
+description: ''
+headers: []
+method: GET
+name: Run Job
+sortPriority: -1775909019614.0
+url: http://localhost:8787/__scheduled
+urlParameters: []

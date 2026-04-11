@@ -1,5 +1,6 @@
 import { Hono } from "hono";
 import alerts from "@/routes/alerts";
+import { updateAlerts } from "./jobs/updateAlerts";
 
 export type Env = {
   Bindings: {
@@ -15,7 +16,16 @@ app.get("/", (c) => {
 
 app.route("/v1", new Hono().route("/alerts", alerts));
 
-export default app;
+export default {
+  fetch: app.fetch,
+  async scheduled(
+    _controller: ScheduledController,
+    env: Env["Bindings"],
+    ctx: ExecutionContext,
+  ) {
+    ctx.waitUntil(updateAlerts(env));
+  },
+};
 // have Hono handle errors at top level
 // AND "WARNING: Weather Alerts are unvailable at the moment. Please consult your national agency!
 //
