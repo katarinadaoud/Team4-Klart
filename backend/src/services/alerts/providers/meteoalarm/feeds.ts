@@ -152,7 +152,7 @@ export const ALERT_FEEDS = [
     url: "https://feeds.meteoalarm.org/api/v1/warnings/feeds-ukraine",
   },
   {
-    countryCode: "gb",
+    countryCode: "uk",
     url: "https://feeds.meteoalarm.org/api/v1/warnings/feeds-united-kingdom",
   },
 ];
