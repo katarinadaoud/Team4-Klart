@@ -59,7 +59,7 @@ export function toAlert(
     web: info.web ?? null,
     contact: info.contact ?? null,
 
-    areas: getAreas(info, geocodeLookup),
+    areas: [],
   };
 }
 

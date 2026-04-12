@@ -12,8 +12,16 @@
       "jurisdiction": "eu",
     },
   ],
-  // "observability": {
-  //   "enabled": true,
-  //   "head_sampling_rate": 1
-  // }
+  // "triggers": {
+  //   "crons": ["*/5 * * * *"],
+  // },
+  "observability": {
+    "enabled": true,
+    "head_sampling_rate": 1,
+
+    "logs": {
+      "enabled": true,
+      "invocation_logs": true,
+    },
+  },
 }

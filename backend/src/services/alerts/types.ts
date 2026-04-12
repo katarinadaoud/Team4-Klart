@@ -1,7 +1,9 @@
 import { Env } from "@/index";
+import { UTCDate } from "@date-fns/utc";
 import { FeatureCollection, MultiPolygon, Polygon } from "geojson";
 
 export type GetAlertsOptions = {
+  date: UTCDate;
   ctx: {
     bindings: Env["Bindings"];
     executionCtx: ExecutionContext;
