@@ -120,10 +120,13 @@ static void checkProgramLink(GLuint prog) {
 
 class WeatherShaderLayerHost : public mbgl::style::CustomLayerHost {
 public:
-    // Geographic bounds in Mercator [0,1] coordinates, set from Kotlin via JNI
-    // Default: small area around Oslo (lng 10→12, lat 59→61) so the fallback quad is visible
-    float boundsMinX = 0.5104f, boundsMinY = 0.2648f;
-    float boundsMaxX = 0.5359f, boundsMaxY = 0.2985f;
+// Geographic bounds in Mercator [0,1] coordinates, set from Kotlin via JNI
+    // Norway region (lng 3.73→12.92, lat 57.68→62.05), squared for 1024x1024 texture
+    float boundsMinX = 0.5123f, boundsMinY = 0.2786f;
+    float boundsMaxX = 0.5359f, boundsMaxY = 0.3029;
+
+//    TL: x=0.5123, y=0.2786
+//    BR: x=0.5359, y=0.3029
 
     // Texture data, set from Kotlin via JNI before first render
     GLuint textureId = 0;

@@ -2,6 +2,7 @@ package no.uio.ifi.in2000.team4.data.weather.datasource
 
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import android.util.Log
 import io.ktor.client.request.get
 import io.ktor.client.statement.readRawBytes
 import no.uio.ifi.in2000.team4.data.network.KtorClient
@@ -63,11 +64,15 @@ object WeatherTextureDatasource {
         // Convert EPSG:3857 bbox corners to lat/lng
         // bbox = minX, minY, maxX, maxY
 
-        // 492032.1492377778,7898311.992331592,1438247.8208488887,8871008.369585993
+        val bbox = "492032.1492377778,7898311.992331592,1438247.8208488887,8871008.369585993"
+        val (minX, minY, maxX, maxY) = bbox.split(",").map { it.toDouble() }
 
-        val (topLeftLat, topLeftLng) = epsg3857ToLatLng(492032.0, 11220420.0)
-        val (bottomRightLat, bottomRightLng) = epsg3857ToLatLng(1438247.0, 8871008.0)
-        
+        val (topLeftLat, topLeftLng) = epsg3857ToLatLng(minX, maxY)
+        val (bottomRightLat, bottomRightLng) = epsg3857ToLatLng(maxX, minY)
+
+        Log.e("DEBUG", "TL: LatLng(${topLeftLat}, ${topLeftLng})")
+        Log.e("DEBUG", "BR: LatLng(${bottomRightLat}, ${bottomRightLng})")
+
         return WeatherTexture(
             width = w,
             height = h,
