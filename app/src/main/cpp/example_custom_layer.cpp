@@ -121,12 +121,9 @@ static void checkProgramLink(GLuint prog) {
 class WeatherShaderLayerHost : public mbgl::style::CustomLayerHost {
 public:
 // Geographic bounds in Mercator [0,1] coordinates, set from Kotlin via JNI
-    // Norway region (lng 3.73→12.92, lat 57.68→62.05), squared for 1024x1024 texture
-    float boundsMinX = 0.5123f, boundsMinY = 0.2786f;
-    float boundsMaxX = 0.5359f, boundsMaxY = 0.3029;
-
-//    TL: x=0.5123, y=0.2786
-//    BR: x=0.5359, y=0.3029
+    // These are the initial values that will be overwritten on nativeSetBounds
+    float boundsMinX = 0.5278f, boundsMinY = 0.2810f;
+    float boundsMaxX = 0.5333f, boundsMaxY = 0.2963f;
 
     // Texture data, set from Kotlin via JNI before first render
     GLuint textureId = 0;
@@ -341,6 +338,8 @@ Java_no_uio_ifi_in2000_team4_ui_screens_map_shader_ExampleCustomLayer_nativeSetB
         layerHost->boundsMinY = minY;
         layerHost->boundsMaxX = maxX;
         layerHost->boundsMaxY = maxY;
+
+        layerHost->updateQuadBuffer();
         LOGI("Bounds set: min(%.6f, %.6f) max(%.6f, %.6f)", minX, minY, maxX, maxY);
     }
 }
