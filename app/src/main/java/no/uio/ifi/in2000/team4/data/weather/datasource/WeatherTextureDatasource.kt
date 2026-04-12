@@ -33,8 +33,13 @@ data class WeatherTexture(
 
 object WeatherTextureDatasource {
 
+    // https://static.klrt.no/rain/image1.png
+    //    const BOTTOM_LEFT: Point = toWebMercator({ lat: 57.67, lon: 4.42 });
+    //    const TOP_RIGHT: Point = toWebMercator({ lat: 62.05, lon: 12.92 });
+
     // EPSG:3857 bbox covering southern Norway (approx 58°N–72°N, 3°E–32°E)
-    private const val BBOX = "333585,7395790,3565630,11220420"
+    private const val BBOX =
+        "492032.1492377778,7898311.992331592,1438247.8208488887,8871008.369585993"
     private const val IMG_SIZE = 512
 
     private const val BASE_URL =
@@ -45,17 +50,8 @@ object WeatherTextureDatasource {
      * and return the result with geographic bounds in lat/lng.
      */
     suspend fun fetch(layer: WmsLayer, time: String? = null): WeatherTexture {
-        val timeParam = if (time != null) "&time=$time" else ""
-        val url = "$BASE_URL" +
-                "&layers=${layer.layerName}" +
-                "&styles=" +
-                timeParam +
-                "&crs=EPSG:3857" +
-                "&width=$IMG_SIZE&height=$IMG_SIZE" +
-                "&format=image/png&transparent=true" +
-                "&bbox=$BBOX"
-
-        val pngBytes = KtorClient.client.get(url).readRawBytes()
+        val pngBytes =
+            KtorClient.client.get("https://static.klrt.no/rain/image1.png").readRawBytes()
         val bitmap = BitmapFactory.decodeByteArray(pngBytes, 0, pngBytes.size)
             ?: throw IllegalStateException("Failed to decode WMS PNG")
 
@@ -66,9 +62,12 @@ object WeatherTextureDatasource {
 
         // Convert EPSG:3857 bbox corners to lat/lng
         // bbox = minX, minY, maxX, maxY
-        val (topLeftLat, topLeftLng) = epsg3857ToLatLng(333585.0, 11220420.0)
-        val (bottomRightLat, bottomRightLng) = epsg3857ToLatLng(3565630.0, 7395790.0)
 
+        // 492032.1492377778,7898311.992331592,1438247.8208488887,8871008.369585993
+
+        val (topLeftLat, topLeftLng) = epsg3857ToLatLng(492032.0, 11220420.0)
+        val (bottomRightLat, bottomRightLng) = epsg3857ToLatLng(1438247.0, 8871008.0)
+        
         return WeatherTexture(
             width = w,
             height = h,

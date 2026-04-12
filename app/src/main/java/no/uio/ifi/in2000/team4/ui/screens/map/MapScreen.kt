@@ -30,16 +30,15 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.viewmodel.compose.viewModel
 import no.uio.ifi.in2000.team4.BuildConfig
-import no.uio.ifi.in2000.team4.ui.screens.map.shader.addShaderLayer
-import no.uio.ifi.in2000.team4.ui.screens.map.shader.removeShaderLayer
-import no.uio.ifi.in2000.team4.ui.screens.map.shader.updateShaderBounds
-import no.uio.ifi.in2000.team4.ui.screens.map.shader.updateShaderTexture
 import no.uio.ifi.in2000.team4.ui.screens.alerts.components.WeatherAlertCard
 import no.uio.ifi.in2000.team4.ui.screens.alerts.components.WeatherAlertCardVariant
 import no.uio.ifi.in2000.team4.ui.screens.map.components.LayerSelector
 import no.uio.ifi.in2000.team4.ui.screens.map.components.MapSearchBar
 import no.uio.ifi.in2000.team4.ui.screens.map.components.PlaceWeatherCard
 import no.uio.ifi.in2000.team4.ui.screens.map.components.TimelineScrubber
+import no.uio.ifi.in2000.team4.ui.screens.map.shader.addShaderLayer
+import no.uio.ifi.in2000.team4.ui.screens.map.shader.updateShaderBounds
+import no.uio.ifi.in2000.team4.ui.screens.map.shader.updateShaderTexture
 import no.uio.ifi.in2000.team4.ui.utils.location.OSLO
 import org.maplibre.android.camera.CameraPosition
 import org.maplibre.android.camera.CameraUpdateFactory
@@ -129,12 +128,12 @@ fun MapScreen(
     LaunchedEffect(activeLayer, currentTime, alertsGeoJson) {
         mapLibreMap?.style?.let { style ->
             if (wmsLayer != null) {
-                removeShaderLayer(style)
+//                removeShaderLayer(style)
                 replaceWeatherLayer(style, wmsLayer, currentTime)
                 removeAlertsLayer(style)
             } else {
                 removeWeatherLayer(style)
-                removeShaderLayer(style)
+//                removeShaderLayer(style)
                 if (alertsGeoJson != null) {
                     updateAlertsLayer(style, alertsGeoJson)
                 }
@@ -166,12 +165,11 @@ fun MapScreen(
 
                         map.setStyle(Style.Builder().fromUri(styleUrl)) { style ->
                             // Custom shader layer — only when no WMS raster
-                            if (wmsLayer == null) {
-                                addShaderLayer(style)
-                            }
+
+                            addShaderLayer(style)
 
                             if (wmsLayer != null) {
-                                addWeatherLayer(style, wmsLayer, currentTime)
+//                                addWeatherLayer(style, wmsLayer, currentTime)
                             } else if (alertsGeoJson != null) {
                                 updateAlertsLayer(style, alertsGeoJson)
                             }
@@ -272,6 +270,7 @@ fun MapScreen(
 }
 
 private fun addWeatherLayer(style: Style, layer: WmsLayer, time: String?) {
+    return
     val source = RasterSource(
         WEATHER_SOURCE_ID,
         TileSet("2.1.0", layer.buildUrlTemplate(time)),

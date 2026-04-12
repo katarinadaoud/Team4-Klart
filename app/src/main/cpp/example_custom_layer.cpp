@@ -13,7 +13,7 @@
 // using MapLibre's projectionMatrix to map tile-pixel coords → screen space.
 // MapLibre's projectionMatrix expects coordinates in tile-pixel space
 // where the world is 512 * 2^zoom pixels wide, NOT [0,1] Mercator.
-static const GLchar* vertexShaderSource = R"GLSL(
+static const GLchar *vertexShaderSource = R"GLSL(
 attribute vec2 a_pos;
 attribute vec2 a_texCoord;
 uniform mat4 u_projectionMatrix;
@@ -26,47 +26,61 @@ void main() {
 }
 )GLSL";
 
-static const GLchar* fragmentShaderSource = R"GLSL(
+static const GLchar *fragmentShaderSource = R"GLSL(
 precision mediump float;
 varying vec2 v_texCoord;
 uniform sampler2D u_weatherTexture;
 uniform vec2 u_boundsMin;
 uniform vec2 u_boundsMax;
+
+vec3 radarColor(float t) {
+    vec3 c0 = vec3(0.53, 0.52, 0.98);
+    vec3 c1 = vec3(0.20, 0.55, 0.95);
+    vec3 c2 = vec3(0.10, 0.25, 0.85);
+    vec3 c3 = vec3(0.55, 0.15, 0.85);
+    vec3 c4 = vec3(0.90, 0.25, 0.70);
+
+    if (t < 0.18) return mix(c1, c2, 0.45);
+    if (t < 0.35) return mix(c1, c2, (t - 0.25) / 0.25);
+    if (t < 0.63) return mix(c2, c3, (t - 0.50) / 0.25);
+                  return mix(c3, c4, (t - 0.75) / 0.25);
+}
+
+// Fake gaussian (single pass)
+float gaussian(sampler2D tex, vec2 uv) {
+    vec2 s = 1.0 / vec2(1024.0, 1024.0);
+    float sum = 0.0;
+    float weightSum = 0.0;
+    float sigma = 5.0;
+
+    for (int x = -12; x <= 12; x++) {
+        for (int y = -12; y <= 12; y++) {
+            float fx = float(x);
+            float fy = float(y);
+            float w = exp(-(fx*fx + fy*fy) / (2.0 * sigma * sigma));
+            sum += texture2D(tex, uv + s * vec2(fx, fy)).r * w;
+            weightSum += w;
+        }
+    }
+
+    return sum / weightSum;
+}
+
 void main() {
-    float value = texture2D(u_weatherTexture, v_texCoord).r;
+    float t = gaussian(u_weatherTexture, v_texCoord);
 
-    // Define our three colors
-    vec3 green  = vec3(0.0, 1.0, 0.0);
-    vec3 yellow = vec3(1.0, 1.0, 0.0);
-    vec3 blue   = vec3(0.0, 0.0, 1.0);
-
-    // Create the gradient: Green to Yellow (0.0-0.5), then Yellow to Blue (0.5-1.0)
-    vec3 color = mix(
-        mix(green, yellow, value * 2.0),           // First half of gradient
-        mix(yellow, blue, (value - 0.5) * 2.0),    // Second half of gradient
-        step(0.5, value)                           // Switch at 0.5
-    );
-
-    // Smooth alpha: fade in between 0.05-0.15, cap at 0.6
-    float alpha = smoothstep(0.05, 0.15, value) * 0.6;
-
-    // Edge feathering: fade out near quad borders
-    float edgeFade = smoothstep(0.0, 0.03, v_texCoord.x)
-                   * smoothstep(0.0, 0.03, v_texCoord.y)
-                   * smoothstep(0.0, 0.03, 1.0 - v_texCoord.x)
-                   * smoothstep(0.0, 0.03, 1.0 - v_texCoord.y);
-
-    gl_FragColor = vec4(color, alpha * edgeFade);
+    float alpha = min(smoothstep(0.08, 0.45, t), 0.725);
+    gl_FragColor = vec4(radarColor(t), alpha);
 }
 )GLSL";
 
-static void checkShaderCompile(GLuint shader, const char* name) {
+static void checkShaderCompile(GLuint shader, const char *name) {
     GLint success = 0;
     glGetShaderiv(shader, GL_COMPILE_STATUS, &success);
     GLint logLen = 0;
     glGetShaderiv(shader, GL_INFO_LOG_LENGTH, &logLen);
     if (logLen > 0) {
-        char* log = new char[logLen + 1];
+        char *log = new char[logLen + 1];
         memset(log, 0, logLen + 1);
         glGetShaderInfoLog(shader, logLen, nullptr, log);
         if (!success) {
@@ -88,7 +102,7 @@ static void checkProgramLink(GLuint prog) {
     GLint logLen = 0;
     glGetProgramiv(prog, GL_INFO_LOG_LENGTH, &logLen);
     if (logLen > 0) {
-        char* log = new char[logLen + 1];
+        char *log = new char[logLen + 1];
         memset(log, 0, logLen + 1);
         glGetProgramInfoLog(prog, logLen, nullptr, log);
         if (!success) {
@@ -108,8 +122,8 @@ class WeatherShaderLayerHost : public mbgl::style::CustomLayerHost {
 public:
     // Geographic bounds in Mercator [0,1] coordinates, set from Kotlin via JNI
     // Default: small area around Oslo (lng 10→12, lat 59→61) so the fallback quad is visible
-    float boundsMinX = 0.5278f, boundsMinY = 0.2810f;
-    float boundsMaxX = 0.5333f, boundsMaxY = 0.2963f;
+    float boundsMinX = 0.5104f, boundsMinY = 0.2648f;
+    float boundsMaxX = 0.5359f, boundsMaxY = 0.2985f;
 
     // Texture data, set from Kotlin via JNI before first render
     GLuint textureId = 0;
@@ -149,7 +163,8 @@ public:
         loc_uWorldSize = glGetUniformLocation(program, "u_worldSize");
 
         LOGI("Uniform locations: proj=%d tex=%d boundsMin=%d boundsMax=%d worldSize=%d",
-             loc_uProjectionMatrix, loc_uWeatherTexture, loc_uBoundsMin, loc_uBoundsMax, loc_uWorldSize);
+             loc_uProjectionMatrix, loc_uWeatherTexture, loc_uBoundsMin, loc_uBoundsMax,
+             loc_uWorldSize);
 
         glDeleteShader(vs);
         glDeleteShader(fs);
@@ -165,10 +180,10 @@ public:
         // Quad corners in Mercator [0,1] space, mapped to the PNG's geographic bounds
         // Each vertex: x(Mercator), y(Mercator), u(tex), v(tex)
         GLfloat quad[] = {
-            boundsMinX, boundsMaxY, 0.0f, 1.0f,  // bottom-left
-            boundsMaxX, boundsMaxY, 1.0f, 1.0f,  // bottom-right
-            boundsMinX, boundsMinY, 0.0f, 0.0f,  // top-left
-            boundsMaxX, boundsMinY, 1.0f, 0.0f,  // top-right
+                boundsMinX, boundsMaxY, 0.0f, 1.0f,  // bottom-left
+                boundsMaxX, boundsMaxY, 1.0f, 1.0f,  // bottom-right
+                boundsMinX, boundsMinY, 0.0f, 0.0f,  // top-left
+                boundsMaxX, boundsMinY, 1.0f, 0.0f,  // top-right
         };
 
         if (vbo == 0) {
@@ -183,7 +198,7 @@ public:
 
     void createFallbackTexture() {
         // 1x1 bright-red pixel so the quad is visible without real weather data
-        GLubyte pixel[] = { 255 };  // full white in LUMINANCE → maps to red via fragment shader
+        GLubyte pixel[] = {255};  // full white in LUMINANCE → maps to red via fragment shader
         if (textureId == 0) {
             glGenTextures(1, &textureId);
         }
@@ -198,7 +213,7 @@ public:
         LOGI("Fallback texture created (1x1 red placeholder)");
     }
 
-    void render(const mbgl::style::CustomLayerRenderParameters& params) override {
+    void render(const mbgl::style::CustomLayerRenderParameters &params) override {
         if (!initialized) {
             setupGL();
         }
@@ -238,11 +253,11 @@ public:
         glBindBuffer(GL_ARRAY_BUFFER, vbo);
 
         glEnableVertexAttribArray(loc_aPos);
-        glVertexAttribPointer(loc_aPos, 2, GL_FLOAT, GL_FALSE, 4 * sizeof(GLfloat), (void*)0);
+        glVertexAttribPointer(loc_aPos, 2, GL_FLOAT, GL_FALSE, 4 * sizeof(GLfloat), (void *) 0);
 
         glEnableVertexAttribArray(loc_aTexCoord);
         glVertexAttribPointer(loc_aTexCoord, 2, GL_FLOAT, GL_FALSE, 4 * sizeof(GLfloat),
-                              (void*)(2 * sizeof(GLfloat)));
+                              (void *) (2 * sizeof(GLfloat)));
 
         glEnable(GL_BLEND);
         glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
@@ -295,13 +310,13 @@ private:
     GLint loc_uWorldSize = -1;
 };
 
-static WeatherShaderLayerHost* layerHost = nullptr;
+static WeatherShaderLayerHost *layerHost = nullptr;
 
 extern "C" {
 
 JNIEXPORT jlong JNICALL
 Java_no_uio_ifi_in2000_team4_ui_screens_map_shader_ExampleCustomLayer_nativeCreateContext(
-        JNIEnv* /*env*/, jobject /*obj*/) {
+        JNIEnv * /*env*/, jobject /*obj*/) {
     LOGI("nativeCreateContext() called");
     layerHost = new WeatherShaderLayerHost();
     return reinterpret_cast<jlong>(layerHost);
@@ -309,14 +324,14 @@ Java_no_uio_ifi_in2000_team4_ui_screens_map_shader_ExampleCustomLayer_nativeCrea
 
 JNIEXPORT void JNICALL
 Java_no_uio_ifi_in2000_team4_ui_screens_map_shader_ExampleCustomLayer_nativeSetColor(
-        JNIEnv* /*env*/, jobject /*obj*/,
+        JNIEnv * /*env*/, jobject /*obj*/,
         jfloat /*red*/, jfloat /*green*/, jfloat /*blue*/, jfloat /*alpha*/) {
     // Unused for weather shader — kept for API compatibility
 }
 
 JNIEXPORT void JNICALL
 Java_no_uio_ifi_in2000_team4_ui_screens_map_shader_ExampleCustomLayer_nativeSetBounds(
-        JNIEnv* /*env*/, jobject /*obj*/,
+        JNIEnv * /*env*/, jobject /*obj*/,
         jfloat minX, jfloat minY, jfloat maxX, jfloat maxY) {
     if (layerHost) {
         layerHost->boundsMinX = minX;
@@ -329,11 +344,11 @@ Java_no_uio_ifi_in2000_team4_ui_screens_map_shader_ExampleCustomLayer_nativeSetB
 
 JNIEXPORT void JNICALL
 Java_no_uio_ifi_in2000_team4_ui_screens_map_shader_ExampleCustomLayer_nativeSetTexture(
-        JNIEnv* env, jobject /*obj*/,
+        JNIEnv *env, jobject /*obj*/,
         jint width, jint height, jbyteArray pixels) {
     if (!layerHost) return;
 
-    jbyte* data = env->GetByteArrayElements(pixels, nullptr);
+    jbyte *data = env->GetByteArrayElements(pixels, nullptr);
     jsize len = env->GetArrayLength(pixels);
 
     LOGI("nativeSetTexture: %dx%d, %d bytes", width, height, len);
