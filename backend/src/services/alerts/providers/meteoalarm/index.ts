@@ -1,4 +1,4 @@
-import { fetchAs, logError } from "@/utils";
+import { fetchAs, id, logError } from "@/utils";
 import { Alert } from "@/services/alerts/types";
 import { ALERT_FEEDS } from "./feeds";
 import { isAfter } from "date-fns";
@@ -6,6 +6,8 @@ import { FeedResponse } from "./types";
 import { ProviderContext } from "../types";
 import { loadGeocodeLookup, toAlert } from "./utils";
 import { UTCDate } from "@date-fns/utc";
+import { Feature, MultiPolygon, Polygon } from "geojson";
+import invariant from "tiny-invariant";
 
 // TODO:
 // The issue is that the files are massive. This is mainly due to the polygons:
@@ -19,7 +21,7 @@ import { UTCDate } from "@date-fns/utc";
 async function getAllAlerts(ctx: ProviderContext): Promise<Alert[]> {
   const geocodeLookup = await loadGeocodeLookup(ctx.env.KLART_BUCKET);
 
-  const allAlerts = await Promise.all(
+  const alertsByCountry = await Promise.all(
     ALERT_FEEDS.map(async (feed) => {
       const feedResponse = await fetchAs<FeedResponse>(feed.url);
       const capAlerts = feedResponse.warnings.map((warning) => warning.alert);
@@ -28,10 +30,7 @@ async function getAllAlerts(ctx: ProviderContext): Promise<Alert[]> {
 
       for (const capAlert of capAlerts) {
         try {
-          // alerts.push(capAlert as any as Alert);
-          // continue;
-
-          const partialAlert = toAlert(capAlert, geocodeLookup);
+          const partialAlert = toAlert(capAlert, ctx.areas, geocodeLookup);
           const hasExpired = partialAlert.valid.to
             ? isAfter(new UTCDate(), new UTCDate(partialAlert.valid.to))
             : false;
@@ -55,7 +54,7 @@ async function getAllAlerts(ctx: ProviderContext): Promise<Alert[]> {
     }),
   );
 
-  return allAlerts.flatMap((country) => country);
+  return alertsByCountry.flat();
 }
 
 export default { getAllAlerts };

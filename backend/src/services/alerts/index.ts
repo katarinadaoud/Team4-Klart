@@ -1,6 +1,6 @@
-import { Alert, GetAlertsOptions } from "./types";
+import { Alert, Alerts, GetAlertsOptions, UniqueAreasMap } from "./types";
 import { providers } from "./providers";
-import { ProviderContext } from "./providers/types";
+import { GetAlertsContext } from "./providers/types";
 import { UTCDate } from "@date-fns/utc";
 import { cacheResponse, getAlertsFileName } from "@/utils";
 import { CONFIG } from "@/config";
@@ -8,12 +8,24 @@ import invariant from "tiny-invariant";
 import { addDays, formatISO, isAfter, isBefore, startOfDay } from "date-fns";
 import { endOfDay } from "node_modules/date-fns/fp/endOfDay.cjs";
 
-export async function getAllAlerts(ctx: ProviderContext): Promise<Alert[]> {
+export async function getAllAlerts(ctx: GetAlertsContext): Promise<Alerts> {
+  const areas: UniqueAreasMap = new Map();
+
   const results = await Promise.all(
-    providers.map((provider) => provider.getAllAlerts(ctx)),
+    providers.map((provider) =>
+      provider.getAllAlerts({
+        ...ctx,
+        areas: areas,
+      }),
+    ),
   );
 
-  return results.flatMap((r) => r);
+  return {
+    alerts: results.flatMap((r) => r),
+    areas: Object.fromEntries(
+      areas.values().map((value) => [value.key, value.feature]),
+    ),
+  };
 }
 
 export async function getAlertsForDate(options: GetAlertsOptions) {

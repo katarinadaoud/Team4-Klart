@@ -1,6 +1,6 @@
 import { Env } from "@/index";
 import { UTCDate } from "@date-fns/utc";
-import { FeatureCollection, MultiPolygon, Polygon } from "geojson";
+import { Feature, FeatureCollection, MultiPolygon, Polygon } from "geojson";
 
 export type GetAlertsOptions = {
   date: UTCDate;
@@ -8,6 +8,18 @@ export type GetAlertsOptions = {
     bindings: Env["Bindings"];
     executionCtx: ExecutionContext;
   };
+};
+
+export type Alerts = {
+  alerts: Alert[];
+  areas: Record<string, Feature<Polygon | MultiPolygon>>;
+};
+
+export type UniqueAreasMap = Map<string, UniqueArea>;
+
+type UniqueArea = {
+  key: string;
+  feature: Feature<Polygon | MultiPolygon>;
 };
 
 export type Alert = {
@@ -49,7 +61,7 @@ export type Alert = {
 
 export type AlertArea = {
   name: string;
-  featureCollection: FeatureCollection<Polygon | MultiPolygon>;
+  ids: string[];
 };
 
 export type NamedProperty = {

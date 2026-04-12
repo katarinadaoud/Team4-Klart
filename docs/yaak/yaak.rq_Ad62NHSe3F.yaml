@@ -2,7 +2,7 @@ type: http_request
 model: http_request
 id: rq_Ad62NHSe3F
 createdAt: 2026-04-04T18:42:21.046888
-updatedAt: 2026-04-12T01:44:10.398620
+updatedAt: 2026-04-12T12:49:36.195207
 workspaceId: wk_wX5gD3mcAa
 folderId: fl_S7rEW7ytHa
 authentication: {}
@@ -14,5 +14,5 @@ headers: []
 method: GET
 name: No Cache
 sortPriority: -1775328141045.0
-url: https://api.klrt.no/v1/alerts/tmp
+url: https://api.klrt.no/v1/alerts/aggregated
 urlParameters: []

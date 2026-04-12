@@ -1,22 +1,23 @@
 import { CONFIG } from "@/config";
 import { Env } from "@/index";
 import { getAllAlerts } from "@/services/alerts";
+import { Alerts } from "@/services/alerts/types";
 import { getAlertsFileName } from "@/utils";
 import { UTCDate } from "@date-fns/utc";
 import { addDays, isAfter, isBefore, startOfDay } from "date-fns";
 
-// To avoid running out of memory, make getAllAlerts take in a
-// feed parameter. It then returns the raw CapAlerts which get
-// mapped here and streamed into R2.
 export async function updateAlerts(env: Env["Bindings"]) {
-  const alerts = await getAllAlerts({ env: env });
-  console.log(`Alerts: ${alerts.length}`);
+  console.log("Starting alerts update");
+
+  const allAlerts = await getAllAlerts({ env: env });
+  console.log(`Alerts: ${allAlerts.alerts.length}`);
 
   const today = startOfDay(new UTCDate());
   for (let i = 0; i < CONFIG.DAY_SPAN; i++) {
     const day = addDays(today, i);
 
-    const alertsOnDay = alerts.filter((alert) => {
+    const areaIds = new Set<string>();
+    const alertsOnDay = allAlerts.alerts.filter((alert) => {
       const hasStarted = !isAfter(new UTCDate(alert.valid.from), day);
       const hasEnded = alert.valid.to
         ? isBefore(new UTCDate(alert.valid.to), day)
@@ -25,8 +26,23 @@ export async function updateAlerts(env: Env["Bindings"]) {
       return hasStarted && !hasEnded;
     });
 
+    alertsOnDay.forEach((alert) =>
+      alert.areas.forEach((area) => area.ids.forEach((id) => areaIds.add(id))),
+    );
+
     const file = getAlertsFileName(day);
-    await env.KLART_BUCKET.put(file, JSON.stringify(alertsOnDay));
+    await env.KLART_BUCKET.put(
+      file,
+      JSON.stringify({
+        alerts: alertsOnDay,
+        areas: Object.fromEntries(
+          Array.from(areaIds).map((areaId) => [
+            areaId,
+            allAlerts.areas[areaId],
+          ]),
+        ),
+      } as Alerts),
+    );
     console.log(`Stored ${alertsOnDay.length} alerts in ${file}`);
   }
 }

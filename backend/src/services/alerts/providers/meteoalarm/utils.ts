@@ -6,13 +6,15 @@ import {
   AwarenessType,
   AwarenessTypes,
   translatedAwarenessTypes,
+  UniqueAreasMap,
 } from "../../types";
 import { CapAlert, CapValue, GeocodeLookup, Info } from "./types";
-import { Feature, MultiPolygon, Polygon, Position } from "geojson";
+import { Feature, Polygon, Position } from "geojson";
+import { id } from "@/utils";
 
-// TODO: Move areas out to top level key and make areaDesc an object with all languages
 export function toAlert(
   alert: CapAlert,
+  uniqueAreas: UniqueAreasMap,
   geocodeLookup: GeocodeLookup,
 ): Omit<Alert, "countryCode"> {
   const info = getInfoByLanguage("no", alert) ?? getInfoByLanguage("en", alert);
@@ -59,7 +61,7 @@ export function toAlert(
     web: info.web ?? null,
     contact: info.contact ?? null,
 
-    areas: [],
+    areas: getAreas(info, uniqueAreas, geocodeLookup),
   };
 }
 
@@ -110,7 +112,15 @@ function getInfoByLanguage(language: string, alert: CapAlert): Info | null {
   return info ?? null;
 }
 
-function getAreas(info: Info, geocodeLookup: GeocodeLookup): AlertArea[] {
+// To resolve areas in an efficient manner we identify the unique
+// areas used per alert by giving each geometry an ID. For geocodes
+// it's the EMMA ID and polygons its the poly-string. This way can
+// store areas seperately from alerts.
+function getAreas(
+  info: Info,
+  uniqueAreas: UniqueAreasMap,
+  geocodeLookup: GeocodeLookup,
+): AlertArea[] {
   invariant(info.area, "Alerts with no area are not considered valid");
 
   return info.area.map((area) => {
@@ -119,23 +129,25 @@ function getAreas(info: Info, geocodeLookup: GeocodeLookup): AlertArea[] {
       "We do not support circle based areas",
     );
 
-    const polygons = area.polygon ? polygonsToFeatures(area.polygon) : [];
-    const geocodes = area.geocode
-      ? geocodesToFeatures(area.geocode, geocodeLookup)
+    const polygonIds = area.polygon
+      ? polygonsToFeatures(area.polygon, uniqueAreas)
+      : [];
+    const emmaIds = area.geocode
+      ? geocodesToEmma(area.geocode, uniqueAreas, geocodeLookup)
       : [];
 
     return {
       name: area.areaDesc,
-      featureCollection: {
-        type: "FeatureCollection",
-        features: [...polygons, ...geocodes],
-      },
+      ids: [...emmaIds, ...polygonIds],
     };
   });
 }
 
-function polygonsToFeatures(polygonStrings: string[]): Feature<Polygon>[] {
-  const polygonCoordinates: Position[][] = [];
+function polygonsToFeatures(
+  polygonStrings: string[],
+  uniqueAreas: UniqueAreasMap,
+): string[] {
+  const ids = [];
 
   invariant(
     polygonStrings.length > 0,
@@ -156,28 +168,37 @@ function polygonsToFeatures(polygonStrings: string[]): Feature<Polygon>[] {
         }) as Position,
     );
 
-    polygonCoordinates.push(coordinates);
+    if (!uniqueAreas.has(polygon)) {
+      uniqueAreas.set(polygon, {
+        key: id("poly"),
+        feature: {
+          type: "Feature",
+          geometry: {
+            type: "Polygon",
+            coordinates: [coordinates],
+          },
+        } as Feature<Polygon>,
+      });
+    }
+
+    const polyId = uniqueAreas.get(polygon)?.key;
+    invariant(polyId, "Polygon ID is always set");
+
+    ids.push(polyId);
   }
 
-  return polygonCoordinates.map(
-    (polygon) =>
-      ({
-        type: "Feature",
-        geometry: {
-          type: "Polygon",
-          coordinates: [polygon],
-        },
-      }) as Feature<Polygon>,
-  );
+  return ids;
 }
 
-// TODO: Make sure that for alerts where geocodes are specified in multiple formats
-//       the geocodes actually refer to seperate areas, otherwise only parse one type.
-function geocodesToFeatures(
+// Get the EMMA ID of all geocodes used
+function geocodesToEmma(
   geocodes: CapValue[],
+  uniqueAreas: UniqueAreasMap,
   geocodeLookup: GeocodeLookup,
-): Feature<Polygon | MultiPolygon>[] {
-  return geocodes.map((geocode) => {
+): string[] {
+  const ids = new Set<string>();
+
+  for (const geocode of geocodes) {
     const codeType = geocode.valueName;
     const code = geocode.value;
 
@@ -188,14 +209,19 @@ function geocodesToFeatures(
 
     invariant(feature, `Failed to look up geocode: ${geocode}`);
 
-    return {
-      type: "Feature",
-      geometry: {
-        type: feature.geometry.type,
-        coordinates: feature.geometry.coordinates,
-      },
-    };
-  }) as Feature<Polygon | MultiPolygon>[];
+    const id = feature.properties.code;
+
+    if (!uniqueAreas.has(id)) {
+      uniqueAreas.set(id, {
+        key: id,
+        feature: feature,
+      });
+    }
+
+    ids.add(id);
+  }
+
+  return Array.from(ids);
 }
 
 export async function loadGeocodeLookup(bucket: R2Bucket) {

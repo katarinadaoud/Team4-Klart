@@ -8,7 +8,8 @@ import { updateAlerts } from "@/jobs/updateAlerts";
 const app = new Hono<Env>();
 
 // TODO: Error handling and zod based validation + OpenAPI
-//       Also enable logging in config
+//       Tweak logging (no function invocation logs) and review all invariant messages
+//       Midnight job that archives full alerts for the previous day and cleans up the rolling folder
 app.get("/aggregated", async (c) => {
   const offset = parseInt(c.req.query("offset") ?? "0");
   const date = addDays(new UTCDate(), offset);
@@ -20,12 +21,6 @@ app.get("/aggregated", async (c) => {
       executionCtx: c.executionCtx,
     },
   });
-});
-
-// Either preprocess in VPS
-
-app.get("/tmp", async (c) => {
-  return c.json(await getAllAlerts(c));
 });
 
 export default app;

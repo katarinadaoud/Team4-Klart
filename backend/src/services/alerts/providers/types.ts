@@ -1,10 +1,12 @@
-import { Interval } from "date-fns";
-import { Alert } from "../types";
+import { Feature, MultiPolygon, Polygon } from "geojson";
+import { Alert, UniqueAreasMap } from "../types";
 import { Env } from "@/index";
-import { Context } from "hono";
+
+export type GetAlertsContext = Pick<ProviderContext, "env">;
 
 export type ProviderContext = {
   env: Env["Bindings"];
+  areas: UniqueAreasMap;
 };
 
 export type AlertProvider = {

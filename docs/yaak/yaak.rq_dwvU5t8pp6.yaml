@@ -2,7 +2,7 @@ type: http_request
 model: http_request
 id: rq_dwvU5t8pp6
 createdAt: 2026-04-11T19:17:58.776003
-updatedAt: 2026-04-12T01:44:48.093517
+updatedAt: 2026-04-12T12:25:20.876658
 workspaceId: wk_wX5gD3mcAa
 folderId: fl_7j9F8BcM5p
 authentication: {}
@@ -14,5 +14,5 @@ headers: []
 method: GET
 name: Tmp
 sortPriority: -1775909019613.999
-url: http://localhost:8787/v1/alerts/tmp
+url: http://localhost:8787/v1/alerts/aggregated
 urlParameters: []
