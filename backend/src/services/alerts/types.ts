@@ -18,11 +18,6 @@ type UniqueArea = {
   feature: Feature<Polygon | MultiPolygon>;
 };
 
-export type NamedProperty = {
-  name: string;
-  displayName: string;
-};
-
 export const AwarenessLevelSchema = z.enum([
   "Minor",
   "Moderate",
@@ -103,28 +98,53 @@ const AlertAreaSchema = z
     name: z.string(),
     ids: z.array(z.string()),
   })
-  .describe("An alert area with a human friendly name and a list of IDs")
+  .describe(
+    "Active areas for the alert. The IDs inside `ids` can be looked up in `areas` to get the GeoJSON features.",
+  )
   .meta({
     ref: "AlertArea",
   });
 
 const AlertSchema = z
   .object({
-    code: z.array(z.string()),
+    code: z
+      .array(z.string())
+      .describe(
+        "MeteoAlarm CAP profile version. Empty means `v1.2`, if present it has the following format: `MCP:vN.N`",
+      ),
     identifier: z.string(),
     category: z.array(CategorySchema),
     sender: z.string(),
-    sent: z.string(),
-    references: z.string().nullable(),
+    sent: z.iso.datetime(),
+    references: z
+      .string()
+      .nullable()
+      .describe(
+        "The group listing identifying earlier message(s) referenced by the alert message.",
+      ),
 
     valid: z.object({
-      from: z.string(),
-      to: z.string().nullable(),
+      from: z.iso.datetime(),
+      to: z.iso
+        .datetime()
+        .nullable()
+        .describe(
+          "Until `v2.0` becomes the minimum CAP profile version for MeteoAlarm, an alert doesn't necessarily have to have a clearly defined end time.",
+        ),
     }),
 
     title: z.object({
-      short: z.string(),
-      long: z.string().nullable(),
+      short: z
+        .string()
+        .describe(
+          "A shorter version of the alert title, usually the weather phenomenon that caused the alert.",
+        ),
+      long: z
+        .string()
+        .nullable()
+        .describe(
+          "The alert title as set by the issuing authority. Usually quite long.",
+        ),
     }),
 
     urgency: UrgencySchema,
@@ -132,15 +152,24 @@ const AlertSchema = z
     certainty: CertaintySchema,
     responseType: z.array(ResponseTypeSchema),
 
-    countryCode: z.string(),
+    countryCode: z.string().describe("ISO 3166-1 alpha-2 code"),
     type: AwarenessTypeSchema,
     level: AwarenessLevelSchema,
-    impacts: z.array(z.string()),
+    impacts: z
+      .array(z.string())
+      .describe(
+        "A list of the expected impacts of the subject event of the alert message",
+      ),
 
     senderName: z.string(),
     description: z.string().nullable(),
     instruction: z.string().nullable(),
-    web: z.string().nullable(),
+    web: z
+      .string()
+      .nullable()
+      .describe(
+        "Absolute URI with additional information about this alert from the issuing authority.",
+      ),
     contact: z.string().nullable(),
 
     areas: z.array(AlertAreaSchema),
@@ -153,11 +182,9 @@ export const AlertsSchema = z
   .object({
     alerts: z.array(AlertSchema).describe("A list of weather alerts"),
     areas: z
-      .object({
-        "<id>": z.literal("Feature<Polygon | MultiPolygon>"),
-      })
+      .record(z.string(), z.any())
       .describe(
-        "An object containing the GeoJSON features for the IDs. The key is the `id` used in an `AlertArea` and the value is a GeoJSON feature that is either a `Polygon` or a `MultiPolygon`.",
+        "A Record<string, Feature<Polygon | MultiPolygon>> containing all areas",
       ),
   })
   .describe("A list of alerts and their geometries")
@@ -168,7 +195,7 @@ export const AlertsSchema = z
 export type Alert = z.infer<typeof AlertSchema>;
 export type AlertArea = z.infer<typeof AlertAreaSchema>;
 
-// Since we have a fake dummy object for `areas` we need to fix the type
+// Provide a stricter type for areas as the schema is only Record<string, any>
 export type Alerts = Omit<z.infer<typeof AlertsSchema>, "areas"> & {
   areas: Record<string, Feature<Polygon | MultiPolygon>>;
 };

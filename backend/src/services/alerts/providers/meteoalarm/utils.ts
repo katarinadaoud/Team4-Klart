@@ -31,7 +31,7 @@ export function toAlert(
     category: info.category,
     sender: alert.sender,
     senderName: info.senderName,
-    sent: alert.sender,
+    sent: alert.sent,
     references: alert.references ?? null,
 
     valid: {
@@ -114,8 +114,8 @@ function getInfoByLanguage(language: string, alert: CapAlert): Info | null {
 
 // To resolve areas in an efficient manner we identify the unique
 // areas used per alert by giving each geometry an ID. For geocodes
-// it's the EMMA ID and polygons its the poly-string. This way can
-// store areas seperately from alerts.
+// it's the EMMA ID and polygons it's the poly-string. This way can
+// store areas separately from alerts.
 function getAreas(
   info: Info,
   uniqueAreas: UniqueAreasMap,
@@ -181,10 +181,7 @@ function polygonsToFeatures(
       });
     }
 
-    const polyId = uniqueAreas.get(polygon)?.key;
-    invariant(polyId, "Polygon ID is always set");
-
-    ids.push(polyId);
+    ids.push(uniqueAreas.get(polygon)!.key);
   }
 
   return ids;
@@ -202,13 +199,14 @@ function geocodesToEmma(
     const codeType = geocode.valueName;
     const code = geocode.value;
 
+    const alias = geocodeLookup.aliases[codeType]?.[code];
     const feature =
-      geocodeLookup.geocodes["EMMA_ID"][
-        codeType === "EMMA_ID" ? code : geocodeLookup.aliases[codeType][code]
-      ];
+      geocodeLookup.geocodes["EMMA_ID"][codeType === "EMMA_ID" ? code : alias];
 
-    invariant(feature, `Failed to look up geocode: ${geocode}`);
-
+    invariant(
+      feature,
+      `Unknown geocode type or alias: ${JSON.stringify(geocode)}`,
+    );
     const id = feature.properties.code;
 
     if (!uniqueAreas.has(id)) {

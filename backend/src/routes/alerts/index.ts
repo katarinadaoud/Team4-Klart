@@ -8,6 +8,11 @@ import { CONFIG } from "@/config";
 import { describeRoute, resolver } from "hono-openapi";
 import { AlertsSchema } from "@/services/alerts/types";
 import { validator } from "@/utils/validation";
+import {
+  serverError,
+  successResponse,
+  validationError,
+} from "@/utils/response";
 
 const app = new Hono<Env>();
 
@@ -17,7 +22,7 @@ const AggregatedQueryParams = z.object({
     .min(0)
     .max(CONFIG.DAY_SPAN - 1)
     .optional()
-    .describe("Get alerts for `offset` days from now"),
+    .describe("Number of days from today"),
 });
 
 app.get(
@@ -26,14 +31,11 @@ app.get(
     tags: ["Alerts"],
     summary: "Aggregated Alerts",
     description:
-      "Get active weather alerts from multiple sources. If a day offset is set, returns alerts for that future date instead of today.\n\nProviders:\n- [MeteoAlarm](https://meteoalarm.org)\n- [Norges vassdrags- og energidirektorat (NVE)](https://nve.no)",
+      "Get active weather alerts from multiple sources. If a day offset is set, returns alerts for that future date instead of today.",
     responses: {
-      200: {
-        description: "Success",
-        content: {
-          "application/json": { schema: resolver(AlertsSchema) },
-        },
-      },
+      ...successResponse(AlertsSchema),
+      ...serverError,
+      ...validationError,
     },
   }),
   validator("query", AggregatedQueryParams),

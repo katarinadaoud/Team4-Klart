@@ -1,7 +1,6 @@
-import { Alert, Alerts, GetAlertsOptions, UniqueAreasMap } from "./types";
+import { Alerts, GetAlertsOptions, UniqueAreasMap } from "./types";
 import { providers } from "./providers";
 import { GetAlertsContext } from "./providers/types";
-import { UTCDate } from "@date-fns/utc";
 import { cacheResponse, getAlertsFileName } from "@/utils";
 import { CONFIG } from "@/config";
 import invariant from "tiny-invariant";

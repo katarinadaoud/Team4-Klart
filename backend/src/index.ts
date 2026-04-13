@@ -4,7 +4,7 @@ import { updateAlerts } from "./jobs/updateAlerts";
 import { HTTPException } from "hono/http-exception";
 import { logError } from "./utils";
 import { openAPIRouteHandler } from "hono-openapi";
-import { Scalar } from "@scalar/hono-api-reference";
+import { OPENAPI_SPEC_OPTIONS, ScalarDocs } from "./docs";
 
 export type Env = {
   Bindings: {
@@ -12,42 +12,9 @@ export type Env = {
   };
 };
 
-const app = new Hono();
+const app = new Hono<Env>();
 
 app.route("/v1", new Hono().route("/alerts", alerts));
-
-app.get(
-  "/openapi.json",
-  openAPIRouteHandler(app, {
-    documentation: {
-      info: {
-        title: "Klart API",
-        version: "0.0.1",
-        description: "Documentation for the Klart API.",
-      },
-      tags: [
-        {
-          name: "Alerts",
-          description: "Access information about weather alerts",
-        },
-      ],
-      servers: [{ url: "https://api.klrt.no", description: "Production" }],
-    },
-  }),
-);
-
-app.get(
-  "/docs",
-  Scalar({
-    url: "/openapi.json",
-    theme: "kepler",
-    agent: { disabled: true },
-    mcp: { disabled: true },
-    hideClientButton: true,
-    customCss:
-      ".scalar-app .markdown > p:has(+ ul) { --markdown-spacing-md: 0px; }",
-  }),
-);
 
 app.onError((err, c) => {
   if (err instanceof HTTPException) {
@@ -70,6 +37,9 @@ app.onError((err, c) => {
   );
 });
 
+app.get("/openapi.json", openAPIRouteHandler(app, OPENAPI_SPEC_OPTIONS));
+app.get("/docs", ScalarDocs);
+
 export default {
   fetch: app.fetch,
   async scheduled(
@@ -80,10 +50,3 @@ export default {
     ctx.waitUntil(updateAlerts(env));
   },
 };
-
-// TODO: Alert title can be based off of
-//       - The one field MET sets
-//       - OET code (if present)
-//       - Awareness Type
-
-// TODO: Add better descriptions for schemas in API

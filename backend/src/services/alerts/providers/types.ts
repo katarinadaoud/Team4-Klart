@@ -1,4 +1,3 @@
-import { Feature, MultiPolygon, Polygon } from "geojson";
 import { Alert, UniqueAreasMap } from "../types";
 import { Env } from "@/index";
 
