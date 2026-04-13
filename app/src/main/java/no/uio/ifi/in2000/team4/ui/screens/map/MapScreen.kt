@@ -1,6 +1,7 @@
 package no.uio.ifi.in2000.team4.ui.screens.map
 
 import android.graphics.PointF
+import android.util.Log
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -36,10 +37,8 @@ import no.uio.ifi.in2000.team4.ui.screens.map.components.LayerSelector
 import no.uio.ifi.in2000.team4.ui.screens.map.components.MapSearchBar
 import no.uio.ifi.in2000.team4.ui.screens.map.components.PlaceWeatherCard
 import no.uio.ifi.in2000.team4.ui.screens.map.components.TimelineScrubber
-import no.uio.ifi.in2000.team4.ui.utils.location.OSLO
 import org.maplibre.android.camera.CameraPosition
 import org.maplibre.android.camera.CameraUpdateFactory
-import org.maplibre.android.geometry.LatLng
 import org.maplibre.android.maps.MapLibreMap
 import org.maplibre.android.maps.MapView
 import org.maplibre.android.maps.Style
@@ -62,7 +61,6 @@ private const val ALERTS_LINE_LAYER_ID = "alerts-line"
 @Composable
 fun MapScreen(
     modifier: Modifier = Modifier,
-    initialCenter: LatLng = OSLO,
     viewModel: MapScreenViewModel = viewModel()
 ) {
     val uiState by viewModel.uiState.collectAsState()
@@ -102,7 +100,7 @@ fun MapScreen(
     LaunchedEffect(selectedPlace) {
         val place = selectedPlace ?: return@LaunchedEffect
         mapLibreMap?.animateCamera(
-            CameraUpdateFactory.newLatLngZoom(place.coordinates, 2.0),
+            CameraUpdateFactory.newLatLngZoom(place.coordinates, 8.0),
             1000
         )
     }
@@ -123,7 +121,7 @@ fun MapScreen(
         // Re-center on selected place after layer switch
         if (selectedPlace != null) {
             mapLibreMap?.animateCamera(
-                CameraUpdateFactory.newLatLngZoom(selectedPlace.coordinates, 2.0),
+                CameraUpdateFactory.newLatLngZoom(selectedPlace.coordinates, 8.0),
                 500
             )
         }
@@ -162,8 +160,10 @@ fun MapScreen(
                                 ?.getStringProperty("alertId")
 
                             if (alertId != null) {
+                                Log.e("DEBUG", "hello world $alertId")
                                 viewModel.selectAlert(alertId)
                             }
+
                             alertId != null
                         }
                     }
@@ -204,7 +204,7 @@ fun MapScreen(
                     weather = uiState.placeWeather,
                     alerts = uiState.placeAlerts,
                     onDismiss = { viewModel.dismissPlace() },
-                    onAlertClick = { viewModel.selectAlert(it.id) },
+                    onAlertClick = { viewModel.selectAlert(it.identifier) },
                     modifier = Modifier.fillMaxWidth(),
                 )
             }

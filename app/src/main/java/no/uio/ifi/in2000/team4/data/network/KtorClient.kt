@@ -29,7 +29,7 @@ object KtorClient {
             }
             install(Logging) {
                 logger = Logger.ANDROID
-                level = LogLevel.ALL  // viser URL, headers og body
+                level = LogLevel.HEADERS  // viser URL, headers og body
             }
         }
         install(ContentEncoding) {

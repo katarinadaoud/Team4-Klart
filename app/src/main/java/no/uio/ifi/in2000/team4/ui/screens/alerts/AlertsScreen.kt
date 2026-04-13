@@ -83,7 +83,7 @@ fun AlertsScreen(
             )
 
             is QueryState.Success -> {
-                if (result.data.isEmpty()) {
+                if (result.data.alerts.isEmpty()) {
                     return Box(
                         modifier = Modifier
                             .clip(RoundedCornerShape(8.dp))
@@ -101,7 +101,7 @@ fun AlertsScreen(
                     modifier = Modifier.fillMaxWidth(),
                     verticalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
-                    items(result.data, key = { it.id }) { alert ->
+                    items(result.data.alerts) { alert ->
                         WeatherAlertCard(
                             modifier = Modifier.fillMaxWidth(),
                             alert = alert,

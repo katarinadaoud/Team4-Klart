@@ -13,7 +13,8 @@ import kotlinx.coroutines.launch
 import no.uio.ifi.in2000.team4.R
 import no.uio.ifi.in2000.team4.data.alerts.AlertsRepository
 import no.uio.ifi.in2000.team4.data.alerts.models.CountryCode
-import no.uio.ifi.in2000.team4.data.alerts.models.WeatherAlert
+import no.uio.ifi.in2000.team4.data.alerts.models.dtos.Alerts
+import no.uio.ifi.in2000.team4.data.alerts.models.dtos.WeatherAlert
 import no.uio.ifi.in2000.team4.data.geocoding.LocationRepository
 import no.uio.ifi.in2000.team4.data.geocoding.models.Place
 import no.uio.ifi.in2000.team4.data.weather.model.WeatherDataPoint
@@ -46,13 +47,13 @@ enum class MapLayer(@StringRes val labelRes: Int) {
 
 data class MapUiState(
     val center: LatLng = OSLO,
-    val zoom: Double = 5.0,
+    val zoom: Double = 8.0,
     val activeLayer: MapLayer = MapLayer.PRECIPITATION,
     val timeSteps: List<String> = emptyList(),
     val currentTimeIndex: Int = 0,
     val isPlaying: Boolean = false,
     val alertsGeoJson: String? = null,
-    val alerts: Map<String, WeatherAlert> = emptyMap(),
+    val alerts: Alerts = Alerts(alerts = emptyList(), areas = emptyMap()),
     val selectedAlert: WeatherAlert? = null,
     val searchQuery: String = "",
     val searchResults: List<Place> = emptyList(),
@@ -115,10 +116,10 @@ class MapScreenViewModel : ViewModel() {
             try {
                 val alerts = alertsRepository.getAlerts(CountryCode.NORWAY)
                 val geoJson = buildAlertsGeoJson(alerts)
-                val alertsById = alerts.associateBy { it.id }
+
                 _uiState.value = _uiState.value.copy(
                     alertsGeoJson = geoJson,
-                    alerts = alertsById,
+                    alerts = alerts,
                 )
             } catch (e: Exception) {
                 Log.e("MapScreenViewModel", "Failed to fetch alerts", e)
@@ -127,7 +128,7 @@ class MapScreenViewModel : ViewModel() {
     }
 
     fun selectAlert(alertId: String) {
-        val alert = _uiState.value.alerts[alertId] ?: return
+        val alert = _uiState.value.alerts.alerts.find { it.identifier == alertId }
         _uiState.value = _uiState.value.copy(selectedAlert = alert)
     }
 
@@ -176,7 +177,7 @@ class MapScreenViewModel : ViewModel() {
 
     fun selectPlace(place: Place) {
         val matchingAlerts = findAlertsAtPoint(
-            _uiState.value.alerts.values.toList(),
+            _uiState.value.alerts,
             place.coordinates,
         )
 
@@ -185,7 +186,7 @@ class MapScreenViewModel : ViewModel() {
             searchQuery = place.name ?: "",
             searchResults = emptyList(),
             center = place.coordinates,
-            zoom = 2.0,
+            zoom = 8.0,
             placeAlerts = matchingAlerts,
         )
 
@@ -256,20 +257,24 @@ class MapScreenViewModel : ViewModel() {
  * can render. Each feature carries `color` and `title` properties so
  * the fill layer can be styled per awareness type.
  */
-private fun buildAlertsGeoJson(alerts: List<WeatherAlert>): String {
-    val features = alerts.map { alert ->
-        val feature = alert.area
+private fun buildAlertsGeoJson(alerts: Alerts): String {
+    val allFeatures = alerts.alerts.flatMap { alert ->
+        alert.areas.flatMap { area ->
+            area.ids.map {
+                val feature = alerts.areas[it] ?: throw Error("Invariant")
 
-        // Add styling properties to the existing Feature
-        feature.addStringProperty("alertId", alert.id)
-        feature.addStringProperty("color", alert.level.color)
-        feature.addStringProperty("title", alert.title)
-        feature.addNumberProperty("levelCode", alert.level.code)
+                // Add styling properties to the existing Feature
+                feature.addStringProperty("alertId", alert.identifier)
+                feature.addStringProperty("color", alert.level.color)
+                feature.addStringProperty("title", alert.title.short)
+                feature.addNumberProperty("levelCode", alert.level.code)
 
-        feature
+                feature
+            }
+        }
     }
 
-    return FeatureCollection.fromFeatures(features).toJson()
+    return FeatureCollection.fromFeatures(allFeatures).toJson()
 }
 
 private const val NEARBY_RADIUS_KM = 50.0
@@ -279,24 +284,29 @@ private const val NEARBY_RADIUS_KM = 50.0
  * the point, then nearby alerts within [NEARBY_RADIUS_KM] km.
  * Uses MapLibre Turf for point-in-polygon and distance calculations.
  */
-private fun findAlertsAtPoint(alerts: List<WeatherAlert>, point: LatLng): List<WeatherAlert> {
+
+private fun findAlertsAtPoint(alerts: Alerts, point: LatLng): List<WeatherAlert> {
     val p = Point.fromLngLat(point.longitude, point.latitude)
     val inside = mutableListOf<WeatherAlert>()
     val nearby = mutableListOf<WeatherAlert>()
 
-    for (alert in alerts) {
-        val geometry = alert.area.geometry() ?: continue
-        if (geometry !is Polygon) continue
+    for (alert in alerts.alerts) {
+        for (area in alert.areas) {
+            for (id in area.ids) {
+                val geometry = alerts.areas[id]?.geometry() ?: continue
+                if (geometry !is Polygon) continue
 
-        if (TurfJoins.inside(p, geometry)) {
-            inside.add(alert)
-        } else {
-            val ring = geometry.coordinates().firstOrNull() ?: continue
-            val minDist = ring.minOf { vertex ->
-                TurfMeasurement.distance(p, vertex, TurfConstants.UNIT_KILOMETERS)
-            }
-            if (minDist < NEARBY_RADIUS_KM) {
-                nearby.add(alert)
+                if (TurfJoins.inside(p, geometry)) {
+                    inside.add(alert)
+                } else {
+                    val ring = geometry.coordinates().firstOrNull() ?: continue
+                    val minDist = ring.minOf { vertex ->
+                        TurfMeasurement.distance(p, vertex, TurfConstants.UNIT_KILOMETERS)
+                    }
+                    if (minDist < NEARBY_RADIUS_KM) {
+                        nearby.add(alert)
+                    }
+                }
             }
         }
     }

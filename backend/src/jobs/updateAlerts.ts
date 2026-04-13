@@ -13,8 +13,8 @@ export async function updateAlerts(env: Env["Bindings"]) {
   console.log(`Alerts: ${allAlerts.alerts.length}`);
 
   const today = startOfDay(new UTCDate());
-  for (let i = 0; i < CONFIG.DAY_SPAN; i++) {
-    const day = addDays(today, i);
+  for (let offset = 0; offset < CONFIG.DAY_SPAN; offset++) {
+    const day = offset === 0 ? new UTCDate() : addDays(today, offset);
 
     const areaIds = new Set<string>();
     const alertsOnDay = allAlerts.alerts.filter((alert) => {

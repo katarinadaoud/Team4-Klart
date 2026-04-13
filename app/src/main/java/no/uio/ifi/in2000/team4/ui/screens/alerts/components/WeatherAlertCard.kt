@@ -18,7 +18,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import no.uio.ifi.in2000.team4.R
-import no.uio.ifi.in2000.team4.data.alerts.models.WeatherAlert
+import no.uio.ifi.in2000.team4.data.alerts.models.dtos.WeatherAlert
+import java.util.Locale.getDefault
 
 enum class WeatherAlertCardVariant {
     Minimal,
@@ -45,13 +46,19 @@ fun WeatherAlertCard(
 
             Column {
                 Text(
-                    alert.areaNames.joinToString(", "),
+                    alert.countryCode.uppercase(getDefault()) + " - " +
+                            alert.areas.joinToString(", ") { it.name },
                     style = MaterialTheme.typography.labelLarge,
                     color = MaterialTheme.colorScheme.secondary,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
-                Text(alert.title, style = MaterialTheme.typography.headlineSmall, lineHeight = 1.em)
+
+                Text(
+                    alert.title.short,
+                    style = MaterialTheme.typography.headlineSmall,
+                    lineHeight = 1.em
+                )
             }
         }
 
@@ -77,10 +84,10 @@ fun AlertDetails(modifier: Modifier = Modifier, alert: WeatherAlert) {
             }
         }
 
-        if (alert.instructions != null) {
+        if (alert.instruction != null) {
             Column {
                 Text(stringResource(R.string.alert_section_instructions), fontWeight = FontWeight.Medium)
-                Text(alert.instructions, lineHeight = 1.2.em)
+                Text(alert.instruction, lineHeight = 1.2.em)
             }
         }
 
@@ -91,10 +98,12 @@ fun AlertDetails(modifier: Modifier = Modifier, alert: WeatherAlert) {
             }
         }
 
-        if (alert.areaNames.size > 5) {
+
+        val areaNames = alert.areas.joinToString(", ") { it.name }
+        if (areaNames.length > 125) {
             Column {
                 Text(stringResource(R.string.alert_section_areas), fontWeight = FontWeight.Medium)
-                Text(alert.areaNames.joinToString(", "), lineHeight = 1.2.em)
+                Text(areaNames, lineHeight = 1.2.em)
             }
         }
     }
