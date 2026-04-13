@@ -5,8 +5,6 @@ import { UTCDate } from "@date-fns/utc";
 import { cacheResponse, getAlertsFileName } from "@/utils";
 import { CONFIG } from "@/config";
 import invariant from "tiny-invariant";
-import { addDays, formatISO, isAfter, isBefore, startOfDay } from "date-fns";
-import { endOfDay } from "node_modules/date-fns/fp/endOfDay.cjs";
 
 export async function getAllAlerts(ctx: GetAlertsContext): Promise<Alerts> {
   const areas: UniqueAreasMap = new Map();
@@ -29,13 +27,6 @@ export async function getAllAlerts(ctx: GetAlertsContext): Promise<Alerts> {
 }
 
 export async function getAlertsForDate(options: GetAlertsOptions) {
-  const minDate = startOfDay(new UTCDate());
-  const maxDate = endOfDay(addDays(new UTCDate(), CONFIG.DAY_SPAN - 1));
-
-  if (isBefore(options.date, minDate) || isAfter(options.date, maxDate)) {
-    throw new Error(`${options.date} is outside of the supported range`);
-  }
-
   const file = getAlertsFileName(options.date);
 
   return cacheResponse({

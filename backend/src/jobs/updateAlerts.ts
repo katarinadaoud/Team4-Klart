@@ -23,7 +23,7 @@ export async function updateAlerts(env: Env["Bindings"]) {
         ? isBefore(new UTCDate(alert.valid.to), day)
         : false;
 
-      return hasStarted && !hasEnded;
+      return hasStarted && !hasEnded && alert.level !== "Minor";
     });
 
     alertsOnDay.forEach((alert) =>

@@ -1,26 +1,54 @@
 import { Hono } from "hono";
 import { Env } from "@/index";
-import { getAlertsForDate, getAllAlerts } from "@/services/alerts";
+import { getAlertsForDate } from "@/services/alerts";
 import { UTCDate } from "@date-fns/utc";
 import { addDays } from "date-fns";
-import { updateAlerts } from "@/jobs/updateAlerts";
+import { z } from "zod";
+import { CONFIG } from "@/config";
+import { describeRoute, resolver } from "hono-openapi";
+import { AlertsSchema } from "@/services/alerts/types";
+import { validator } from "@/utils/validation";
 
 const app = new Hono<Env>();
 
-// TODO: Error handling and zod based validation + OpenAPI
-//       Tweak logging (no function invocation logs) and review all invariant messages
-//       Midnight job that archives full alerts for the previous day and cleans up the rolling folder
-app.get("/aggregated", async (c) => {
-  const offset = parseInt(c.req.query("offset") ?? "0");
-  const date = addDays(new UTCDate(), offset);
-
-  return await getAlertsForDate({
-    date: date,
-    ctx: {
-      bindings: c.env,
-      executionCtx: c.executionCtx,
-    },
-  });
+const AggregatedQueryParams = z.object({
+  offset: z.coerce
+    .number()
+    .min(0)
+    .max(CONFIG.DAY_SPAN - 1)
+    .optional()
+    .describe("Get alerts for `offset` days from now"),
 });
+
+app.get(
+  "/aggregated",
+  describeRoute({
+    tags: ["Alerts"],
+    summary: "Aggregated Alerts",
+    description:
+      "Get active weather alerts from multiple sources. If a day offset is set, returns alerts for that future date instead of today.\n\nProviders:\n- [MeteoAlarm](https://meteoalarm.org)\n- [Norges vassdrags- og energidirektorat (NVE)](https://nve.no)",
+    responses: {
+      200: {
+        description: "Success",
+        content: {
+          "application/json": { schema: resolver(AlertsSchema) },
+        },
+      },
+    },
+  }),
+  validator("query", AggregatedQueryParams),
+  async (c) => {
+    const offset = c.req.valid("query").offset ?? 0;
+    const date = addDays(new UTCDate(), offset);
+
+    return await getAlertsForDate({
+      date: date,
+      ctx: {
+        bindings: c.env,
+        executionCtx: c.executionCtx,
+      },
+    });
+  },
+);
 
 export default app;
