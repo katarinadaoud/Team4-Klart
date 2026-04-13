@@ -156,16 +156,19 @@ function polygonsToFeatures(
   for (const polygon of polygonStrings) {
     const coordinates = polygon.split(" ").map(
       (pair) =>
-        pair.split(",").map((number) => {
-          const num = Number.parseFloat(number);
+        pair
+          .split(",")
+          .map((number) => {
+            const num = Number.parseFloat(number);
 
-          invariant(
-            !Number.isNaN(num),
-            "Expecting valid numbers as coordinates",
-          );
+            invariant(
+              !Number.isNaN(num),
+              "Expecting valid numbers as coordinates",
+            );
 
-          return num;
-        }) as Position,
+            return num;
+          })
+          .toReversed() as Position,
     );
 
     if (!uniqueAreas.has(polygon)) {
