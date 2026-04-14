@@ -17,7 +17,7 @@ import no.uio.ifi.in2000.team4.data.network.PermissiveJson
 class KlartDatasource(val client: HttpClient = KtorClient.client) {
     @OptIn(ExperimentalSerializationApi::class)
     suspend fun getAlerts(): Alerts {
-        val response = client.get("https://api.klrt.no/v1/alerts/aggregated?offset=1")
+        val response = client.get("https://api.klrt.no/v1/alerts/aggregated")
 
         if (response.status == HttpStatusCode.InternalServerError) {
             throw ServerResponseException(response, response.status.description)

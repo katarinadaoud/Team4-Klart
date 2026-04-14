@@ -55,17 +55,4 @@ app.get(
   },
 );
 
-app.get("/nocache", validator("query", AggregatedQueryParams), async (c) => {
-  const offset = c.req.valid("query").offset ?? 0;
-  const date = addDays(new UTCDate(), offset);
-
-  const file = getAlertsFileName(date);
-  const alertFile = await c.env.KLART_BUCKET.get(file);
-  invariant(alertFile, "Should not request a file for an invalid date");
-
-  return new Response(alertFile.body, {
-    headers: { "Content-Type": "application/json" },
-  });
-});
-
 export default app;

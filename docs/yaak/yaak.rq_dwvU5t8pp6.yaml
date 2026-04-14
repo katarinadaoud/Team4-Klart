@@ -2,7 +2,7 @@ type: http_request
 model: http_request
 id: rq_dwvU5t8pp6
 createdAt: 2026-04-11T19:17:58.776003
-updatedAt: 2026-04-12T23:49:22.678155
+updatedAt: 2026-04-14T23:19:49.251344
 workspaceId: wk_wX5gD3mcAa
 folderId: fl_7j9F8BcM5p
 authentication: {}
@@ -12,7 +12,15 @@ bodyType: null
 description: ''
 headers: []
 method: GET
-name: Tmp
+name: Get Alerts
 sortPriority: -1775909019613.999
-url: http://localhost:8787/v1/alerts/aggregated?offset=5
-urlParameters: []
+url: http://localhost:8787/v1/alerts/aggregated
+urlParameters:
+- enabled: true
+  name: offset
+  value: '0'
+  id: ViD8MZ3nnu
+- enabled: true
+  name: ''
+  value: ''
+  id: 8AMvMzhi8g

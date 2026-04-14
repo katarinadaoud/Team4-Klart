@@ -293,6 +293,7 @@ private fun findAlertsAtPoint(alerts: Alerts, point: LatLng): List<WeatherAlert>
         for (area in alert.areas) {
             for (id in area.ids) {
                 val geometry = alerts.areas[id]?.geometry() ?: continue
+
                 if (geometry !is Polygon) continue
 
                 if (TurfJoins.inside(p, geometry)) {
