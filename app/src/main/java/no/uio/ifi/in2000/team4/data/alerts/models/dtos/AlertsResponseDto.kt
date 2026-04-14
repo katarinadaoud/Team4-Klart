@@ -152,7 +152,7 @@ enum class CapSeverity {
     MODERATE,
 
     @SerialName("Minor")
-    Minor,
+    MINOR,
 
     @SerialName("Unknown")
     UNKNOWN,

@@ -1,7 +1,6 @@
 package no.uio.ifi.in2000.team4.ui.screens.map
 
 import android.graphics.PointF
-import android.util.Log
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -165,7 +164,6 @@ fun MapScreen(
                                     ?.getStringProperty("alertId")
 
                                 if (alertId != null) {
-                                    Log.e("DEBUG", "hello world $alertId")
                                     viewModel.selectAlert(alertId)
                                 }
 

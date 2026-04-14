@@ -21,6 +21,7 @@ import no.uio.ifi.in2000.team4.data.weather.repository.WeatherRepository
 import no.uio.ifi.in2000.team4.ui.utils.location.OSLO
 import org.maplibre.android.geometry.LatLng
 import org.maplibre.geojson.FeatureCollection
+import org.maplibre.geojson.MultiPolygon
 import org.maplibre.geojson.Point
 import org.maplibre.geojson.Polygon
 import org.maplibre.turf.TurfConstants
@@ -294,14 +295,20 @@ private fun findAlertsAtPoint(alerts: Alerts, point: LatLng): List<WeatherAlert>
             for (id in area.ids) {
                 val geometry = alerts.areas[id]?.geometry() ?: continue
 
-                if (geometry !is Polygon) continue
-
-                if (TurfJoins.inside(p, geometry)) {
+                val polygons = when (geometry) {
+                    is Polygon -> listOf(geometry)
+                    is MultiPolygon -> geometry.polygons()
+                    else -> continue
+                }
+                if (polygons.any { TurfJoins.inside(p, it) }) {
                     inside.add(alert)
                 } else {
-                    val ring = geometry.coordinates().firstOrNull() ?: continue
-                    val minDist = ring.minOf { vertex ->
-                        TurfMeasurement.distance(p, vertex, TurfConstants.UNIT_KILOMETERS)
+                    val minDist = polygons.minOf { polygon ->
+                        val ring =
+                            polygon.coordinates().firstOrNull() ?: return@minOf Double.MAX_VALUE
+                        ring.minOf { vertex ->
+                            TurfMeasurement.distance(p, vertex, TurfConstants.UNIT_KILOMETERS)
+                        }
                     }
                     if (minDist < NEARBY_RADIUS_KM) {
                         nearby.add(alert)
