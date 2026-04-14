@@ -12,7 +12,6 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import no.uio.ifi.in2000.team4.R
 import no.uio.ifi.in2000.team4.data.alerts.AlertsRepository
-import no.uio.ifi.in2000.team4.data.alerts.models.CountryCode
 import no.uio.ifi.in2000.team4.data.alerts.models.dtos.Alerts
 import no.uio.ifi.in2000.team4.data.alerts.models.dtos.WeatherAlert
 import no.uio.ifi.in2000.team4.data.geocoding.LocationRepository
@@ -114,7 +113,7 @@ class MapScreenViewModel : ViewModel() {
     private fun fetchAlerts() {
         viewModelScope.launch {
             try {
-                val alerts = alertsRepository.getAlerts(CountryCode.NORWAY)
+                val alerts = alertsRepository.getAlerts()
                 val geoJson = buildAlertsGeoJson(alerts)
 
                 _uiState.value = _uiState.value.copy(

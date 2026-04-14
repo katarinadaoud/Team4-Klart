@@ -5,7 +5,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -37,13 +37,14 @@ fun AlertsScreen(
     viewModel: AlertsScreenViewModel = viewModel()
 ) {
     val selectedCountry by viewModel.selectedCountry.collectAsStateWithLifecycle()
-    val data by viewModel.data.state.collectAsStateWithLifecycle()
+    val data by viewModel.filteredAlerts.collectAsStateWithLifecycle()
     val isFetching by viewModel.data.isFetching.collectAsStateWithLifecycle()
 
     Column(
         modifier = modifier
-            .padding(16.dp)
-            .fillMaxWidth(),
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.background)
+            .padding(start = 16.dp, top = 16.dp, end = 16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         Row(
@@ -57,7 +58,6 @@ fun AlertsScreen(
                 selectedCountry = selectedCountry,
                 onCountrySelected = {
                     viewModel.selectCountry(it)
-                    viewModel.data.refetch()
                 }
             )
         }
@@ -70,10 +70,10 @@ fun AlertsScreen(
             is QueryState.Loading -> {
                 Box(
                     modifier = Modifier
+                        .padding(bottom = 16.dp)
                         .clip(RoundedCornerShape(8.dp))
                         .background(MaterialTheme.colorScheme.surfaceContainer)
-                        .fillMaxWidth()
-                        .fillMaxHeight()
+                        .fillMaxSize()
                 )
             }
 
@@ -83,7 +83,7 @@ fun AlertsScreen(
             )
 
             is QueryState.Success -> {
-                if (result.data.alerts.isEmpty()) {
+                if (result.data.isEmpty()) {
                     return Box(
                         modifier = Modifier
                             .clip(RoundedCornerShape(8.dp))
@@ -101,7 +101,7 @@ fun AlertsScreen(
                     modifier = Modifier.fillMaxWidth(),
                     verticalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
-                    items(result.data.alerts) { alert ->
+                    items(result.data) { alert ->
                         WeatherAlertCard(
                             modifier = Modifier.fillMaxWidth(),
                             alert = alert,

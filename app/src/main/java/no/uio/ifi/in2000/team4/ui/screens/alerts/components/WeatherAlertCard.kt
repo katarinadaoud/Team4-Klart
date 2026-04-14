@@ -19,7 +19,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import no.uio.ifi.in2000.team4.R
 import no.uio.ifi.in2000.team4.data.alerts.models.dtos.WeatherAlert
-import java.util.Locale.getDefault
 
 enum class WeatherAlertCardVariant {
     Minimal,
@@ -46,8 +45,7 @@ fun WeatherAlertCard(
 
             Column {
                 Text(
-                    alert.countryCode.uppercase(getDefault()) + " - " +
-                            alert.areas.joinToString(", ") { it.name },
+                    alert.areas.joinToString(", ") { it.name },
                     style = MaterialTheme.typography.labelLarge,
                     color = MaterialTheme.colorScheme.secondary,
                     maxLines = 1,

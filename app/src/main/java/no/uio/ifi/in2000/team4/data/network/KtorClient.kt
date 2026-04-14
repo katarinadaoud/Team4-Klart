@@ -2,8 +2,9 @@ package no.uio.ifi.in2000.team4.data.network
 
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.HttpClientEngine
-import io.ktor.client.engine.cio.CIO
+import io.ktor.client.engine.okhttp.OkHttp
 import io.ktor.client.plugins.UserAgent
+import io.ktor.client.plugins.compression.ContentEncoding
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.client.plugins.logging.ANDROID
 import io.ktor.client.plugins.logging.LogLevel
@@ -13,8 +14,6 @@ import io.ktor.serialization.kotlinx.json.json
 import kotlinx.serialization.json.Json
 import io.ktor.client.plugins.compression.ContentEncoding
 val PermissiveJson = Json {
-    prettyPrint = true
-    isLenient = true
     ignoreUnknownKeys = true
 }
 
@@ -31,11 +30,15 @@ object KtorClient {
                 logger = Logger.ANDROID
                 level = LogLevel.HEADERS  // viser URL, headers og body
             }
+
+            install(ContentEncoding) {
+                gzip()
+            }
         }
         install(ContentEncoding) {
             gzip()
         }
     }
 
-    val client = clientWithEngine(CIO.create())
+    val client = clientWithEngine(OkHttp.create())
 }

@@ -40,6 +40,7 @@ import no.uio.ifi.in2000.team4.ui.screens.map.components.TimelineScrubber
 import org.maplibre.android.camera.CameraPosition
 import org.maplibre.android.camera.CameraUpdateFactory
 import org.maplibre.android.maps.MapLibreMap
+import org.maplibre.android.maps.MapLibreMapOptions
 import org.maplibre.android.maps.MapView
 import org.maplibre.android.maps.Style
 import org.maplibre.android.style.expressions.Expression
@@ -129,42 +130,47 @@ fun MapScreen(
 
     Box(modifier = modifier.fillMaxSize()) {
         AndroidView(
-            factory = {
-                mapView.apply {
-                    getMapAsync { map ->
-                        mapLibreMap = map
+            factory = { context ->
+                MapView(
+                    context,
+                    MapLibreMapOptions.createFromAttributes(context).textureMode(true)
+                ).apply {
+                    post {
+                        getMapAsync { map ->
+                            mapLibreMap = map
 
-                        map.cameraPosition = CameraPosition.Builder()
-                            .target(uiState.center)
-                            .zoom(uiState.zoom)
-                            .build()
+                            map.cameraPosition = CameraPosition.Builder()
+                                .target(uiState.center)
+                                .zoom(uiState.zoom)
+                                .build()
 
-                        val styleUrl = "https://api.protomaps.com/styles/v5/light/en.json" +
-                                "?key=${BuildConfig.PROTOMAPS_API_KEY}"
+                            val styleUrl = "https://api.protomaps.com/styles/v5/light/en.json" +
+                                    "?key=${BuildConfig.PROTOMAPS_API_KEY}"
 
-                        map.setStyle(Style.Builder().fromUri(styleUrl)) { style ->
-                            if (wmsLayer != null) {
-                                addWeatherLayer(style, wmsLayer, currentTime)
-                            } else if (alertsGeoJson != null) {
-                                updateAlertsLayer(style, alertsGeoJson)
-                            }
-                        }
-
-                        map.addOnMapClickListener { latLng ->
-                            val screenPoint = map.projection.toScreenLocation(latLng)
-                            val features = map.queryRenderedFeatures(
-                                PointF(screenPoint.x, screenPoint.y),
-                                ALERTS_FILL_LAYER_ID,
-                            )
-                            val alertId = features.firstOrNull()
-                                ?.getStringProperty("alertId")
-
-                            if (alertId != null) {
-                                Log.e("DEBUG", "hello world $alertId")
-                                viewModel.selectAlert(alertId)
+                            map.setStyle(Style.Builder().fromUri(styleUrl)) { style ->
+                                if (wmsLayer != null) {
+                                    addWeatherLayer(style, wmsLayer, currentTime)
+                                } else if (alertsGeoJson != null) {
+                                    updateAlertsLayer(style, alertsGeoJson)
+                                }
                             }
 
-                            alertId != null
+                            map.addOnMapClickListener { latLng ->
+                                val screenPoint = map.projection.toScreenLocation(latLng)
+                                val features = map.queryRenderedFeatures(
+                                    PointF(screenPoint.x, screenPoint.y),
+                                    ALERTS_FILL_LAYER_ID,
+                                )
+                                val alertId = features.firstOrNull()
+                                    ?.getStringProperty("alertId")
+
+                                if (alertId != null) {
+                                    Log.e("DEBUG", "hello world $alertId")
+                                    viewModel.selectAlert(alertId)
+                                }
+
+                                alertId != null
+                            }
                         }
                     }
                 }
