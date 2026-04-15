@@ -13,6 +13,7 @@ import no.uio.ifi.in2000.team4.data.alerts.AlertsRepository
 import no.uio.ifi.in2000.team4.data.alerts.models.CountryCode
 import no.uio.ifi.in2000.team4.data.alerts.models.WeatherAlert
 import no.uio.ifi.in2000.team4.data.geocoding.LocationRepository
+import no.uio.ifi.in2000.team4.data.weather.datasource.WeatherPngSource
 import no.uio.ifi.in2000.team4.data.weather.datasource.WeatherTexture
 import no.uio.ifi.in2000.team4.data.weather.datasource.WeatherTextureDatasource
 import no.uio.ifi.in2000.team4.data.geocoding.models.Place
@@ -153,12 +154,12 @@ class MapScreenViewModel : ViewModel() {
 
     fun loadWeatherTexture() {
         val state = _uiState.value
-        val wmsLayer = state.wmsLayer ?: return
+        if (state.wmsLayer == null) return
 
         textureJob?.cancel()
         textureJob = viewModelScope.launch {
             try {
-                val texture = WeatherTextureDatasource.fetch(wmsLayer, state.currentTime)
+                val texture = WeatherTextureDatasource.fetch(WeatherPngSource.RAIN_KLRT)
                 _uiState.value = _uiState.value.copy(weatherTexture = texture)
             } catch (e: Exception) {
                 Log.e("MapScreenViewModel", "Failed to load weather texture", e)

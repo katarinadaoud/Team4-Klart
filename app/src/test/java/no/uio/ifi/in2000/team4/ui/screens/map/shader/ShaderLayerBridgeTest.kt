@@ -52,16 +52,16 @@ class ShaderLayerBridgeTest {
     }
 
     @Test
-    fun `ExampleCustomLayer has nativeSetBounds method`() {
+    fun `ExampleCustomLayer has nativeSetBounds method with 4 corners (8 floats)`() {
         val clazz = Class.forName(
             "no.uio.ifi.in2000.team4.ui.screens.map.shader.ExampleCustomLayer"
         )
         val method = clazz.getDeclaredMethod(
             "nativeSetBounds",
-            Float::class.javaPrimitiveType,
-            Float::class.javaPrimitiveType,
-            Float::class.javaPrimitiveType,
-            Float::class.javaPrimitiveType,
+            Float::class.javaPrimitiveType, Float::class.javaPrimitiveType,
+            Float::class.javaPrimitiveType, Float::class.javaPrimitiveType,
+            Float::class.javaPrimitiveType, Float::class.javaPrimitiveType,
+            Float::class.javaPrimitiveType, Float::class.javaPrimitiveType,
         )
         assert(Modifier.isNative(method.modifiers)) {
             "nativeSetBounds must be a native method"

@@ -30,8 +30,6 @@ static const GLchar *fragmentShaderSource = R"GLSL(
 precision mediump float;
 varying vec2 v_texCoord;
 uniform sampler2D u_weatherTexture;
-uniform vec2 u_boundsMin;
-uniform vec2 u_boundsMax;
 
 vec3 radarColor(float t) {
     vec3 c0 = vec3(0.53, 0.52, 0.98);
@@ -120,10 +118,15 @@ static void checkProgramLink(GLuint prog) {
 
 class WeatherShaderLayerHost : public mbgl::style::CustomLayerHost {
 public:
-// Geographic bounds in Mercator [0,1] coordinates, set from Kotlin via JNI
-    // These are the initial values that will be overwritten on nativeSetBounds
-    float boundsMinX = 0.5278f, boundsMinY = 0.2810f;
-    float boundsMaxX = 0.5333f, boundsMaxY = 0.2963f;
+    // Four quad corners in Mercator [0,1] coordinates, set from Kotlin via JNI.
+    // These do NOT have to form an axis-aligned rectangle — the PNG may come
+    // from a projection that is a trapezoid in lng/lat.
+    // Order: SW (uv 0,1), SE (uv 1,1), NE (uv 1,0), NW (uv 0,0).
+    // Sensible defaults around southern Norway until nativeSetBounds is called.
+    float swX = 0.5278f, swY = 0.2963f;
+    float seX = 0.5333f, seY = 0.2963f;
+    float neX = 0.5333f, neY = 0.2810f;
+    float nwX = 0.5278f, nwY = 0.2810f;
 
     // Texture data, set from Kotlin via JNI before first render
     GLuint textureId = 0;
@@ -158,13 +161,10 @@ public:
         loc_aTexCoord = glGetAttribLocation(program, "a_texCoord");
         loc_uProjectionMatrix = glGetUniformLocation(program, "u_projectionMatrix");
         loc_uWeatherTexture = glGetUniformLocation(program, "u_weatherTexture");
-        loc_uBoundsMin = glGetUniformLocation(program, "u_boundsMin");
-        loc_uBoundsMax = glGetUniformLocation(program, "u_boundsMax");
         loc_uWorldSize = glGetUniformLocation(program, "u_worldSize");
 
-        LOGI("Uniform locations: proj=%d tex=%d boundsMin=%d boundsMax=%d worldSize=%d",
-             loc_uProjectionMatrix, loc_uWeatherTexture, loc_uBoundsMin, loc_uBoundsMax,
-             loc_uWorldSize);
+        LOGI("Uniform locations: proj=%d tex=%d worldSize=%d",
+             loc_uProjectionMatrix, loc_uWeatherTexture, loc_uWorldSize);
 
         glDeleteShader(vs);
         glDeleteShader(fs);
@@ -177,13 +177,15 @@ public:
     }
 
     void updateQuadBuffer() {
-        // Quad corners in Mercator [0,1] space, mapped to the PNG's geographic bounds
-        // Each vertex: x(Mercator), y(Mercator), u(tex), v(tex)
+        // Triangle-strip order: SW, SE, NW, NE.
+        // Texture coord convention: (0,0) = top-left pixel (NW corner),
+        // (1,1) = bottom-right pixel (SE corner).
+        // Each vertex: x(Mercator), y(Mercator), u(tex), v(tex).
         GLfloat quad[] = {
-                boundsMinX, boundsMaxY, 0.0f, 1.0f,  // bottom-left
-                boundsMaxX, boundsMaxY, 1.0f, 1.0f,  // bottom-right
-                boundsMinX, boundsMinY, 0.0f, 0.0f,  // top-left
-                boundsMaxX, boundsMinY, 1.0f, 0.0f,  // top-right
+                swX, swY, 0.0f, 1.0f,  // SW
+                seX, seY, 1.0f, 1.0f,  // SE
+                nwX, nwY, 0.0f, 0.0f,  // NW
+                neX, neY, 1.0f, 0.0f,  // NE
         };
 
         if (vbo == 0) {
@@ -192,8 +194,8 @@ public:
         glBindBuffer(GL_ARRAY_BUFFER, vbo);
         glBufferData(GL_ARRAY_BUFFER, sizeof(quad), quad, GL_DYNAMIC_DRAW);
 
-        LOGI("Quad bounds: min(%.6f, %.6f) max(%.6f, %.6f)",
-             boundsMinX, boundsMinY, boundsMaxX, boundsMaxY);
+        LOGI("Quad corners mercator: SW(%.6f,%.6f) SE(%.6f,%.6f) NE(%.6f,%.6f) NW(%.6f,%.6f)",
+             swX, swY, seX, seY, neX, neY, nwX, nwY);
     }
 
     void createFallbackTexture() {
@@ -244,10 +246,6 @@ public:
         glActiveTexture(GL_TEXTURE0);
         glBindTexture(GL_TEXTURE_2D, textureId);
         glUniform1i(loc_uWeatherTexture, 0);
-
-        // Pass bounds
-        glUniform2f(loc_uBoundsMin, boundsMinX, boundsMinY);
-        glUniform2f(loc_uBoundsMax, boundsMaxX, boundsMaxY);
 
         // Draw quad
         glBindBuffer(GL_ARRAY_BUFFER, vbo);
@@ -305,8 +303,6 @@ private:
     GLint loc_aTexCoord = -1;
     GLint loc_uProjectionMatrix = -1;
     GLint loc_uWeatherTexture = -1;
-    GLint loc_uBoundsMin = -1;
-    GLint loc_uBoundsMax = -1;
     GLint loc_uWorldSize = -1;
 };
 
@@ -332,16 +328,22 @@ Java_no_uio_ifi_in2000_team4_ui_screens_map_shader_ExampleCustomLayer_nativeSetC
 JNIEXPORT void JNICALL
 Java_no_uio_ifi_in2000_team4_ui_screens_map_shader_ExampleCustomLayer_nativeSetBounds(
         JNIEnv * /*env*/, jobject /*obj*/,
-        jfloat minX, jfloat minY, jfloat maxX, jfloat maxY) {
-    if (layerHost) {
-        layerHost->boundsMinX = minX;
-        layerHost->boundsMinY = minY;
-        layerHost->boundsMaxX = maxX;
-        layerHost->boundsMaxY = maxY;
-
-        layerHost->updateQuadBuffer();
-        LOGI("Bounds set: min(%.6f, %.6f) max(%.6f, %.6f)", minX, minY, maxX, maxY);
+        jfloat swX, jfloat swY,
+        jfloat seX, jfloat seY,
+        jfloat neX, jfloat neY,
+        jfloat nwX, jfloat nwY) {
+    if (!layerHost) {
+        LOGE("nativeSetBounds called before layerHost was created");
+        return;
     }
+    layerHost->swX = swX; layerHost->swY = swY;
+    layerHost->seX = seX; layerHost->seY = seY;
+    layerHost->neX = neX; layerHost->neY = neY;
+    layerHost->nwX = nwX; layerHost->nwY = nwY;
+
+    LOGI("nativeSetBounds: SW(%.6f,%.6f) SE(%.6f,%.6f) NE(%.6f,%.6f) NW(%.6f,%.6f)",
+         swX, swY, seX, seY, neX, neY, nwX, nwY);
+    layerHost->updateQuadBuffer();
 }
 
 JNIEXPORT void JNICALL

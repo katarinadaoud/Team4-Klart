@@ -75,6 +75,7 @@ fun MapScreen(
 
     val mapView = remember { MapView(context) }
     var mapLibreMap by remember { mutableStateOf<MapLibreMap?>(null) }
+    var shaderLayerReady by remember { mutableStateOf(false) }
 
     // Lifecycle management for MapView
     DisposableEffect(lifecycleOwner) {
@@ -112,14 +113,14 @@ fun MapScreen(
         )
     }
 
-    // Upload weather texture to GPU on the GL thread
-    LaunchedEffect(weatherTexture) {
+    // Upload weather texture to GPU on the GL thread. Gated on shaderLayerReady
+    // to avoid the race where the texture arrives before the CustomLayer has
+    // been added to the style.
+    LaunchedEffect(weatherTexture, shaderLayerReady) {
+        if (!shaderLayerReady) return@LaunchedEffect
         val tex = weatherTexture ?: return@LaunchedEffect
         mapView.queueEvent {
-            updateShaderBounds(
-                tex.topLeftLng, tex.topLeftLat,
-                tex.bottomRightLng, tex.bottomRightLat
-            )
+            updateShaderBounds(tex.sw, tex.se, tex.ne, tex.nw)
             updateShaderTexture(tex.width, tex.height, tex.pixels)
         }
     }
@@ -167,6 +168,7 @@ fun MapScreen(
                             // Custom shader layer — only when no WMS raster
 
                             addShaderLayer(style)
+                            shaderLayerReady = true
 
                             if (wmsLayer != null) {
 //                                addWeatherLayer(style, wmsLayer, currentTime)
