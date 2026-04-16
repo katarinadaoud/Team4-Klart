@@ -82,17 +82,18 @@ fun AlertDetails(modifier: Modifier = Modifier, alert: WeatherAlert) {
             }
         }
 
-        if (alert.instruction != null) {
+        alert.instruction?.let {
             Column {
                 Text(stringResource(R.string.alert_section_instructions), fontWeight = FontWeight.Medium)
-                Text(alert.instruction, lineHeight = 1.2.em)
+                Text(it, lineHeight = 1.2.em)
             }
         }
 
-        if (alert.description != null) {
+
+        alert.description?.let {
             Column {
                 Text(stringResource(R.string.alert_section_description), fontWeight = FontWeight.Medium)
-                Text(alert.description, lineHeight = 1.2.em)
+                Text(it, lineHeight = 1.2.em)
             }
         }
 
