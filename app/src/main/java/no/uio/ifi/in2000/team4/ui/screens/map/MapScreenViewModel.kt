@@ -13,9 +13,8 @@ import no.uio.ifi.in2000.team4.data.alerts.AlertsRepository
 import no.uio.ifi.in2000.team4.data.alerts.models.CountryCode
 import no.uio.ifi.in2000.team4.data.alerts.models.WeatherAlert
 import no.uio.ifi.in2000.team4.data.geocoding.LocationRepository
-import no.uio.ifi.in2000.team4.data.weather.datasource.WeatherPngSource
-import no.uio.ifi.in2000.team4.data.weather.datasource.WeatherTexture
-import no.uio.ifi.in2000.team4.data.weather.datasource.WeatherTextureDatasource
+import no.uio.ifi.in2000.team4.data.weather.datasource.WeatherAnimation
+import no.uio.ifi.in2000.team4.data.weather.datasource.WeatherShaderDatasource
 import no.uio.ifi.in2000.team4.data.geocoding.models.Place
 import no.uio.ifi.in2000.team4.data.weather.model.WeatherDataPoint
 import no.uio.ifi.in2000.team4.data.weather.repository.WeatherRepository
@@ -61,7 +60,7 @@ data class MapUiState(
     val placeWeather: WeatherDataPoint? = null,
     val placeAlerts: List<WeatherAlert> = emptyList(),
     val isSearching: Boolean = false,
-    val weatherTexture: WeatherTexture? = null,
+    val weatherAnimation: WeatherAnimation? = null,
 ) {
     val currentTime: String?
         get() = timeSteps.getOrNull(currentTimeIndex)
@@ -159,10 +158,12 @@ class MapScreenViewModel : ViewModel() {
         textureJob?.cancel()
         textureJob = viewModelScope.launch {
             try {
-                val texture = WeatherTextureDatasource.fetch(WeatherPngSource.RAIN_KLRT)
-                _uiState.value = _uiState.value.copy(weatherTexture = texture)
+                // TODO: replace with WeatherShaderDatasource.fetch(layerId)
+                //  once the API endpoint is live
+                val animation = WeatherShaderDatasource.fetchHardcoded()
+                _uiState.value = _uiState.value.copy(weatherAnimation = animation)
             } catch (e: Exception) {
-                Log.e("MapScreenViewModel", "Failed to load weather texture", e)
+                Log.e("MapScreenViewModel", "Failed to load weather animation", e)
             }
         }
     }

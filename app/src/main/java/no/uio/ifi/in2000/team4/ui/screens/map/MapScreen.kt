@@ -78,7 +78,7 @@ fun MapScreen(
 
     // Two async paths need to converge before the shader upload can run:
     // the MapLibre style finishing loading (so we can addShaderLayer) and
-    // the ViewModel emitting a decoded WeatherTexture.  Whichever finishes
+    // the ViewModel emitting a decoded WeatherAnimation.  Whichever finishes
     // second wins the race.  This flag lets the texture LaunchedEffect
     // below key on both events so it re-fires when the layer is attached.
     var shaderLayerReady by remember { mutableStateOf(false) }
@@ -108,7 +108,7 @@ fun MapScreen(
     val showAlerts = uiState.showAlerts
     val wmsLayer = uiState.wmsLayer
     val selectedPlace = uiState.selectedPlace
-    val weatherTexture = uiState.weatherTexture
+    val weatherAnimation = uiState.weatherAnimation
 
     // Animate camera to selected place
     LaunchedEffect(selectedPlace) {
@@ -119,15 +119,17 @@ fun MapScreen(
         )
     }
 
-    // Upload weather texture to GPU on the GL thread. Gated on shaderLayerReady
-    // to avoid the race where the texture arrives before the CustomLayer has
-    // been added to the style.
-    LaunchedEffect(weatherTexture, shaderLayerReady) {
+    // Upload weather animation to GPU on the GL thread.  Sets the bounds
+    // once (shared by all frames) and uploads the first frame's pixels.
+    // Animation playback (frame cycling + fade) will be added when the C++
+    // side gets a second texture slot and u_t uniform.
+    LaunchedEffect(weatherAnimation, shaderLayerReady) {
         if (!shaderLayerReady) return@LaunchedEffect
-        val tex = weatherTexture ?: return@LaunchedEffect
+        val anim = weatherAnimation ?: return@LaunchedEffect
+        val firstFrame = anim.frames.firstOrNull() ?: return@LaunchedEffect
         mapView.queueEvent {
-            updateShaderBounds(tex.sw, tex.se, tex.ne, tex.nw)
-            updateShaderTexture(tex.width, tex.height, tex.pixels)
+            updateShaderBounds(anim.sw, anim.se, anim.ne, anim.nw)
+            updateShaderTexture(firstFrame.width, firstFrame.height, firstFrame.pixels)
         }
     }
 

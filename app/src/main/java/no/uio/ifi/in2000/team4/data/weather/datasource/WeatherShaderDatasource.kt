@@ -1,0 +1,49 @@
+package no.uio.ifi.in2000.team4.data.weather.datasource
+
+import android.util.Log
+import io.ktor.client.call.body
+import io.ktor.client.request.get
+import no.uio.ifi.in2000.team4.data.network.KtorClient
+
+private const val TAG = "WeatherShaderDS"
+
+/**
+ * Fetches the [WeatherAnimationSource] metadata from the API, then hands
+ * it to [WeatherTextureDatasource] to download and decode all PNG frames.
+ *
+ * The base URL points at the endpoint your teammate is building. Until it's
+ * live, use [fetchHardcoded] which returns the klrt.no test data so the
+ * rest of the pipeline keeps working.
+ */
+object WeatherShaderDatasource {
+
+    // TODO: replace with real API base URL once the endpoint is live
+    private const val BASE_URL = "https://api.example.com/weather-shader"
+
+    /** Fetch animation metadata from the API, then decode all frames. */
+    suspend fun fetch(layerId: String): WeatherAnimation {
+        Log.i(TAG, "Fetching animation metadata for layer=$layerId")
+        val source: WeatherAnimationSource =
+            KtorClient.client.get("$BASE_URL/$layerId").body()
+        Log.i(TAG, "Got ${source.frames.size} frames for ${source.id}")
+        return WeatherTextureDatasource.fetch(source)
+    }
+
+    /**
+     * Hardcoded fallback using the klrt.no test PNG while the real API is
+     * being built.  Returns a single-frame "animation" so the rest of the
+     * pipeline (ViewModel, shader, animation loop) exercises the same code
+     * path.  Delete this once the API is live.
+     */
+    suspend fun fetchHardcoded(): WeatherAnimation {
+        val source = WeatherAnimationSource(
+            id = "rain_klrt",
+            southWest = LngLat(lng = 4.42, lat = 57.67),
+            northEast = LngLat(lng = 12.92, lat = 62.05),
+            frames = listOf(
+                WeatherFrame(time = "2026-04-16T00:00Z", url = "https://static.klrt.no/rain/image1.png"),
+            ),
+        )
+        return WeatherTextureDatasource.fetch(source)
+    }
+}
