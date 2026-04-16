@@ -50,7 +50,7 @@ class PhotonDatasource : PhotonDatasourceInterface {
         coordinates: LatLng
     ): PhotonResponseDto {
 
-        val baseUrl = "https://photon.komoot.io/api/reverse"
+        val baseUrl = "https://photon.komoot.io/reverse"
         val response = client.get(baseUrl) {
             parameter("lat", coordinates.latitude)
             parameter("lon", coordinates.longitude)

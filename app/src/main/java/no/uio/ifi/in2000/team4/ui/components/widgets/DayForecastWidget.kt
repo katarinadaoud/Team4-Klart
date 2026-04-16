@@ -1,7 +1,6 @@
 package no.uio.ifi.in2000.team4.ui.components.widgets
 
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -21,7 +20,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
@@ -59,11 +57,10 @@ class DayForecastWidgetViewModel : ViewModel() {
     private val _uiState = MutableStateFlow(DayForecastUiState())
     val uiState = _uiState.asStateFlow()
 
-    val forecast =
-        Query(
-            function = { weatherRepository.getLocationForecast(_uiState.value.location) },
-            viewModelScope
-        )
+    val forecast = Query(
+        function = { weatherRepository.getLocationForecast(_uiState.value.location) },
+        viewModelScope
+    )
 
     init {
         viewModelScope.launch {
@@ -94,8 +91,7 @@ class DayForecastWidget : Widget {
         modifier: Modifier,
         location: LatLng,
         referenceTime: Instant,
-
-        ) {
+    ) {
         View(modifier, location, referenceTime)
     }
 
@@ -201,8 +197,8 @@ class DayForecastWidget : Widget {
                 textAlign = TextAlign.Center
             )
             if (weatherSymbol != null) {
-                WeatherIcon(
-                    weatherSymbol = weatherSymbol,
+                Image(
+                    painter = painterResource(weatherSymbol.iconRes()),
                     contentDescription = symbolLabel,
                     modifier = Modifier.size(24.dp)
                 )
@@ -225,23 +221,4 @@ class DayForecastWidget : Widget {
     override fun detail(location: LatLng, referenceTime: Instant): DetailConfig {
         return DetailConfig.None
     }
-}
-
-@Composable
-private fun WeatherIcon(
-    weatherSymbol: WeatherSymbolCode,
-    contentDescription: String,
-    modifier: Modifier = Modifier
-) {
-    val context = LocalContext.current
-    val serialName = WeatherSymbolCode.serializer().descriptor
-        .getElementName(weatherSymbol.ordinal)
-    val drawableId = context.resources
-        .getIdentifier(serialName, "drawable", context.packageName)
-
-    Image(
-        painter = painterResource(drawableId),
-        contentDescription = contentDescription,
-        modifier = modifier
-    )
 }
