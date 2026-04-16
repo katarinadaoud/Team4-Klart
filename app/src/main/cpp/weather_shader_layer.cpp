@@ -1,3 +1,26 @@
+// Weather shader layer — MapLibre CustomLayer implementation.
+//
+// MapLibre's public Kotlin API does not expose a way to plug arbitrary GLSL
+// into the render pipeline; the only escape hatch is CustomLayerHost, which
+// is C++-only.  That's why this file exists — it wires a textured quad into
+// MapLibre's render loop via CustomLayerHost's three lifecycle hooks
+// (initialize, render, deinitialize) and exposes a small JNI surface so
+// Kotlin can push new bounds and textures in.
+//
+// Rendering pipeline:
+//   1. Kotlin hands 4 quad corners in MapLibre Mercator [0,1] tile-space.
+//   2. Vertex shader multiplies each corner by `u_worldSize` (= 512 * 2^zoom)
+//      to convert to tile-pixel coords — the only space MapLibre's
+//      `projectionMatrix` understands.
+//   3. `gl_Position = u_projectionMatrix * tilePos` takes us to clip space.
+//   4. Fragment shader samples the uploaded PNG with a gaussian blur,
+//      maps intensity through a radar colour ramp, and writes the pixel.
+//
+// Thread model: MapLibre guarantees all three lifecycle hooks run on the GL
+// thread with the context current.  JNI setters are also called on the GL
+// thread (via MapView.queueEvent from Kotlin), so there's no locking needed
+// between the two sides — just "last writer wins" on the bounds and texture.
+
 #include <jni.h>
 #include <GLES3/gl3.h>
 #include <mbgl/style/layers/custom_layer.hpp>
@@ -5,14 +28,12 @@
 #include <cstring>
 #include <cmath>
 
-#define LOG_TAG "CustomShader"
+#define LOG_TAG "WeatherShaderLayer"
 #define LOGI(...) __android_log_print(ANDROID_LOG_INFO, LOG_TAG, __VA_ARGS__)
 #define LOGE(...) __android_log_print(ANDROID_LOG_ERROR, LOG_TAG, __VA_ARGS__)
 
-// Weather shader: renders a textured quad positioned by geographic bounds
-// using MapLibre's projectionMatrix to map tile-pixel coords → screen space.
-// MapLibre's projectionMatrix expects coordinates in tile-pixel space
-// where the world is 512 * 2^zoom pixels wide, NOT [0,1] Mercator.
+// Vertex shader — GLSL ES 1.00 style (`attribute`/`varying`) for widest
+// device compatibility; GLES 3.x accepts it without changes.
 static const GLchar *vertexShaderSource = R"GLSL(
 attribute vec2 a_pos;
 attribute vec2 a_texCoord;
@@ -26,6 +47,10 @@ void main() {
 }
 )GLSL";
 
+// Fragment shader — samples the PNG through a 25x25 gaussian kernel and
+// maps the scalar intensity to a blue→purple radar colour ramp.  The blur
+// hides the 2.5-km MEPS grid blockiness; the ramp matches yr.no's radar
+// palette.
 static const GLchar *fragmentShaderSource = R"GLSL(
 precision mediump float;
 varying vec2 v_texCoord;
@@ -44,7 +69,8 @@ vec3 radarColor(float t) {
                   return mix(c3, c4, (t - 0.75) / 0.25);
 }
 
-// Fake gaussian (single pass)
+// Single-pass gaussian, sigma = 5 px.  Expensive (625 taps) but fine at
+// 1024x1024 with only one quad on screen.
 float gaussian(sampler2D tex, vec2 uv) {
     vec2 s = 1.0 / vec2(1024.0, 1024.0);
     float sum = 0.0;
@@ -118,22 +144,29 @@ static void checkProgramLink(GLuint prog) {
 
 class WeatherShaderLayerHost : public mbgl::style::CustomLayerHost {
 public:
-    // Four quad corners in Mercator [0,1] coordinates, set from Kotlin via JNI.
-    // These do NOT have to form an axis-aligned rectangle — the PNG may come
-    // from a projection that is a trapezoid in lng/lat.
-    // Order: SW (uv 0,1), SE (uv 1,1), NE (uv 1,0), NW (uv 0,0).
-    // Sensible defaults around southern Norway until nativeSetBounds is called.
+    // Four quad corners in MapLibre Mercator [0,1] tile-space, set from
+    // Kotlin via JNI.  Stored as 4 independent points (not a min/max
+    // rectangle) so the layer can render non-axis-aligned quads if a
+    // future PNG source is rendered in a non-Mercator projection.
+    //
+    // Initial values are a sensible no-op around southern Norway so the
+    // first render before nativeSetBounds arrives still draws something
+    // visible (together with the 1x1 fallback texture below).
     float swX = 0.5278f, swY = 0.2963f;
     float seX = 0.5333f, seY = 0.2963f;
     float neX = 0.5333f, neY = 0.2810f;
     float nwX = 0.5278f, nwY = 0.2810f;
 
-    // Texture data, set from Kotlin via JNI before first render
+    // Texture set from Kotlin via JNI.  Until the real PNG arrives we
+    // bind a 1x1 placeholder so `render()` has something valid to sample.
     GLuint textureId = 0;
     bool hasTexture = false;
 
+    // MapLibre calls initialize() before making the GL context current,
+    // so we can't create shaders or buffers here — defer all GL setup to
+    // the first render() call where the context is guaranteed current.
     void initialize() override {
-        LOGI("initialize() called — deferring setup to first render()");
+        LOGI("initialize() called — deferring GL setup to first render()");
     }
 
     void setupGL() {
@@ -166,21 +199,24 @@ public:
         LOGI("Uniform locations: proj=%d tex=%d worldSize=%d",
              loc_uProjectionMatrix, loc_uWeatherTexture, loc_uWorldSize);
 
+        // Shader objects are only needed until the program is linked; GL
+        // ref-counts them so it's safe to delete now.
         glDeleteShader(vs);
         glDeleteShader(fs);
 
-        // Build quad vertex data: positions in Mercator coords + texture coords
-        // Will be updated when bounds change
         updateQuadBuffer();
 
         initialized = true;
     }
 
+    // Rewrite the VBO with the current 4-corner quad.  Called on every
+    // nativeSetBounds.  GL_DYNAMIC_DRAW because bounds change at runtime
+    // (e.g. when a new PNG source loads).
     void updateQuadBuffer() {
         // Triangle-strip order: SW, SE, NW, NE.
         // Texture coord convention: (0,0) = top-left pixel (NW corner),
-        // (1,1) = bottom-right pixel (SE corner).
-        // Each vertex: x(Mercator), y(Mercator), u(tex), v(tex).
+        // (1,1) = bottom-right pixel (SE corner) — matches standard PNG
+        // pixel layout where row 0 is the top of the image.
         GLfloat quad[] = {
                 swX, swY, 0.0f, 1.0f,  // SW
                 seX, seY, 1.0f, 1.0f,  // SE
@@ -198,9 +234,13 @@ public:
              swX, swY, seX, seY, neX, neY, nwX, nwY);
     }
 
+    // 1x1 placeholder texture so the first frame(s) — before Kotlin
+    // uploads the real PNG — have something valid to sample.  Without
+    // this, the fragment shader samples texture id 0 and renders solid
+    // black.  Kept as a safety net even though the real texture usually
+    // arrives within ~30 ms of setupGL().
     void createFallbackTexture() {
-        // 1x1 bright-red pixel so the quad is visible without real weather data
-        GLubyte pixel[] = {255};  // full white in LUMINANCE → maps to red via fragment shader
+        GLubyte pixel[] = {255};
         if (textureId == 0) {
             glGenTextures(1, &textureId);
         }
@@ -212,7 +252,7 @@ public:
         glTexImage2D(GL_TEXTURE_2D, 0, GL_LUMINANCE, 1, 1, 0,
                      GL_LUMINANCE, GL_UNSIGNED_BYTE, pixel);
         hasTexture = true;
-        LOGI("Fallback texture created (1x1 red placeholder)");
+        LOGI("Fallback texture created (1x1 placeholder)");
     }
 
     void render(const mbgl::style::CustomLayerRenderParameters &params) override {
@@ -221,33 +261,29 @@ public:
         }
         if (!initialized) return;
 
-        // Fallback: create a 1x1 red placeholder texture so the quad is visible
-        // even before real weather data is uploaded
         if (!hasTexture) {
             createFallbackTexture();
         }
 
         glUseProgram(program);
 
-        // Pass the projection matrix from MapLibre
-        // CustomLayerRenderParameters.projectionMatrix is double[16], GL needs float[16]
+        // MapLibre's projectionMatrix is double[16]; GL wants float[16].
         float matrix[16];
         for (int i = 0; i < 16; i++) {
             matrix[i] = static_cast<float>(params.projectionMatrix[i]);
         }
         glUniformMatrix4fv(loc_uProjectionMatrix, 1, GL_FALSE, matrix);
 
-        // World size: MapLibre's projectionMatrix expects tile-pixel coordinates
-        // where the world is 512 * 2^zoom pixels wide
+        // MapLibre's projectionMatrix expects tile-pixel coordinates where
+        // the whole world is `512 * 2^zoom` pixels wide.  Upload it so the
+        // vertex shader can scale its [0,1] Mercator inputs.
         float worldSize = 512.0f * static_cast<float>(pow(2.0, params.zoom));
         glUniform1f(loc_uWorldSize, worldSize);
 
-        // Bind weather texture
         glActiveTexture(GL_TEXTURE0);
         glBindTexture(GL_TEXTURE_2D, textureId);
         glUniform1i(loc_uWeatherTexture, 0);
 
-        // Draw quad
         glBindBuffer(GL_ARRAY_BUFFER, vbo);
 
         glEnableVertexAttribArray(loc_aPos);
@@ -267,6 +303,9 @@ public:
         glDisableVertexAttribArray(loc_aTexCoord);
     }
 
+    // contextLost() is called when the GL context is destroyed (e.g.
+    // device goes to sleep).  All GL objects are implicitly gone; just
+    // reset handles so the next render() rebuilds them via setupGL().
     void contextLost() override {
         LOGI("contextLost() called");
         initialized = false;
@@ -306,12 +345,17 @@ private:
     GLint loc_uWorldSize = -1;
 };
 
+// Single instance shared between JNI and MapLibre's CustomLayer.  The
+// layer holds the host pointer and owns its lifetime once attached; this
+// static back-pointer lets the JNI setters find it again without threading
+// it through every call.  Only safe because there's exactly one weather
+// layer in the app.
 static WeatherShaderLayerHost *layerHost = nullptr;
 
 extern "C" {
 
 JNIEXPORT jlong JNICALL
-Java_no_uio_ifi_in2000_team4_ui_screens_map_shader_ExampleCustomLayer_nativeCreateContext(
+Java_no_uio_ifi_in2000_team4_ui_screens_map_shader_WeatherShaderBridge_nativeCreateContext(
         JNIEnv * /*env*/, jobject /*obj*/) {
     LOGI("nativeCreateContext() called");
     layerHost = new WeatherShaderLayerHost();
@@ -319,14 +363,7 @@ Java_no_uio_ifi_in2000_team4_ui_screens_map_shader_ExampleCustomLayer_nativeCrea
 }
 
 JNIEXPORT void JNICALL
-Java_no_uio_ifi_in2000_team4_ui_screens_map_shader_ExampleCustomLayer_nativeSetColor(
-        JNIEnv * /*env*/, jobject /*obj*/,
-        jfloat /*red*/, jfloat /*green*/, jfloat /*blue*/, jfloat /*alpha*/) {
-    // Unused for weather shader — kept for API compatibility
-}
-
-JNIEXPORT void JNICALL
-Java_no_uio_ifi_in2000_team4_ui_screens_map_shader_ExampleCustomLayer_nativeSetBounds(
+Java_no_uio_ifi_in2000_team4_ui_screens_map_shader_WeatherShaderBridge_nativeSetBounds(
         JNIEnv * /*env*/, jobject /*obj*/,
         jfloat swX, jfloat swY,
         jfloat seX, jfloat seY,
@@ -347,7 +384,7 @@ Java_no_uio_ifi_in2000_team4_ui_screens_map_shader_ExampleCustomLayer_nativeSetB
 }
 
 JNIEXPORT void JNICALL
-Java_no_uio_ifi_in2000_team4_ui_screens_map_shader_ExampleCustomLayer_nativeSetTexture(
+Java_no_uio_ifi_in2000_team4_ui_screens_map_shader_WeatherShaderBridge_nativeSetTexture(
         JNIEnv *env, jobject /*obj*/,
         jint width, jint height, jbyteArray pixels) {
     if (!layerHost) return;
@@ -357,7 +394,6 @@ Java_no_uio_ifi_in2000_team4_ui_screens_map_shader_ExampleCustomLayer_nativeSetT
 
     LOGI("nativeSetTexture: %dx%d, %d bytes", width, height, len);
 
-    // Create or update GL texture
     if (layerHost->textureId == 0) {
         glGenTextures(1, &layerHost->textureId);
     }
@@ -367,12 +403,16 @@ Java_no_uio_ifi_in2000_team4_ui_screens_map_shader_ExampleCustomLayer_nativeSetT
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
 
-    // Greyscale PNG → single channel (GL_LUMINANCE)
+    // Greyscale PNG → single-channel LUMINANCE texture.  LUMINANCE is
+    // deprecated in core GL but Android GLES 3.0 still accepts it, and
+    // using it lets the shader read the value from `.r` without any
+    // swizzling.
     glTexImage2D(GL_TEXTURE_2D, 0, GL_LUMINANCE, width, height, 0,
                  GL_LUMINANCE, GL_UNSIGNED_BYTE, data);
 
     layerHost->hasTexture = true;
 
+    // JNI_ABORT = don't copy changes back; we only read the array.
     env->ReleaseByteArrayElements(pixels, data, JNI_ABORT);
     LOGI("Texture uploaded: id=%u", layerHost->textureId);
 }

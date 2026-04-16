@@ -75,6 +75,12 @@ fun MapScreen(
 
     val mapView = remember { MapView(context) }
     var mapLibreMap by remember { mutableStateOf<MapLibreMap?>(null) }
+
+    // Two async paths need to converge before the shader upload can run:
+    // the MapLibre style finishing loading (so we can addShaderLayer) and
+    // the ViewModel emitting a decoded WeatherTexture.  Whichever finishes
+    // second wins the race.  This flag lets the texture LaunchedEffect
+    // below key on both events so it re-fires when the layer is attached.
     var shaderLayerReady by remember { mutableStateOf(false) }
 
     // Lifecycle management for MapView

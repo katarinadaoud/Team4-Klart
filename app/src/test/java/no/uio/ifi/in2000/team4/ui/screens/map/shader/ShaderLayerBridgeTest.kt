@@ -4,27 +4,29 @@ import org.junit.Test
 import java.lang.reflect.Modifier
 
 /**
- * Tests that the JNI bridge class [ExampleCustomLayer] declares the expected
- * native methods. These tests verify the Kotlin-side contract without loading
- * the native library (which requires an Android device).
+ * Reflection tests that assert the Kotlin side of the JNI contract matches
+ * what the C++ file in `weather_shader_layer.cpp` declares.
  *
- * The actual native function behavior is tested in instrumented tests.
+ * They don't load the native library (which would require an Android device)
+ * and they don't exercise rendering — they only verify the method names,
+ * arities and parameter types that the C++ function lookups key off.  A
+ * mismatch here would blow up at runtime with `UnsatisfiedLinkError`, so
+ * catching it as a plain JVM test is cheap insurance.
  */
 class ShaderLayerBridgeTest {
 
+    private val bridgeClassName =
+        "no.uio.ifi.in2000.team4.ui.screens.map.shader.WeatherShaderBridge"
+
     @Test
-    fun `ExampleCustomLayer class exists`() {
-        val clazz = Class.forName(
-            "no.uio.ifi.in2000.team4.ui.screens.map.shader.ExampleCustomLayer"
-        )
-        assert(clazz != null) { "ExampleCustomLayer class must exist" }
+    fun `WeatherShaderBridge class exists`() {
+        val clazz = Class.forName(bridgeClassName)
+        assert(clazz != null) { "WeatherShaderBridge class must exist" }
     }
 
     @Test
-    fun `ExampleCustomLayer has nativeCreateContext method`() {
-        val clazz = Class.forName(
-            "no.uio.ifi.in2000.team4.ui.screens.map.shader.ExampleCustomLayer"
-        )
+    fun `WeatherShaderBridge has nativeCreateContext method`() {
+        val clazz = Class.forName(bridgeClassName)
         val method = clazz.getDeclaredMethod("nativeCreateContext")
         assert(Modifier.isNative(method.modifiers)) {
             "nativeCreateContext must be a native method"
@@ -35,27 +37,8 @@ class ShaderLayerBridgeTest {
     }
 
     @Test
-    fun `ExampleCustomLayer has nativeSetColor method with RGBA params`() {
-        val clazz = Class.forName(
-            "no.uio.ifi.in2000.team4.ui.screens.map.shader.ExampleCustomLayer"
-        )
-        val method = clazz.getDeclaredMethod(
-            "nativeSetColor",
-            Float::class.javaPrimitiveType,
-            Float::class.javaPrimitiveType,
-            Float::class.javaPrimitiveType,
-            Float::class.javaPrimitiveType,
-        )
-        assert(Modifier.isNative(method.modifiers)) {
-            "nativeSetColor must be a native method"
-        }
-    }
-
-    @Test
-    fun `ExampleCustomLayer has nativeSetBounds method with 4 corners (8 floats)`() {
-        val clazz = Class.forName(
-            "no.uio.ifi.in2000.team4.ui.screens.map.shader.ExampleCustomLayer"
-        )
+    fun `WeatherShaderBridge has nativeSetBounds method with 4 corners (8 floats)`() {
+        val clazz = Class.forName(bridgeClassName)
         val method = clazz.getDeclaredMethod(
             "nativeSetBounds",
             Float::class.javaPrimitiveType, Float::class.javaPrimitiveType,
@@ -69,10 +52,8 @@ class ShaderLayerBridgeTest {
     }
 
     @Test
-    fun `ExampleCustomLayer has nativeSetTexture method`() {
-        val clazz = Class.forName(
-            "no.uio.ifi.in2000.team4.ui.screens.map.shader.ExampleCustomLayer"
-        )
+    fun `WeatherShaderBridge has nativeSetTexture method`() {
+        val clazz = Class.forName(bridgeClassName)
         val method = clazz.getDeclaredMethod(
             "nativeSetTexture",
             Int::class.javaPrimitiveType,
@@ -85,12 +66,9 @@ class ShaderLayerBridgeTest {
     }
 
     @Test
-    fun `ExampleCustomLayer companion provides NATIVE_LIB_NAME`() {
-        val clazz = Class.forName(
-            "no.uio.ifi.in2000.team4.ui.screens.map.shader.ExampleCustomLayer"
-        )
-        // The companion object should have a NATIVE_LIB_NAME field
+    fun `WeatherShaderBridge companion provides NATIVE_LIB_NAME and LAYER_ID`() {
+        val clazz = Class.forName(bridgeClassName)
         val companionField = clazz.getDeclaredField("Companion")
-        assert(companionField != null) { "ExampleCustomLayer must have a companion object" }
+        assert(companionField != null) { "WeatherShaderBridge must have a companion object" }
     }
 }

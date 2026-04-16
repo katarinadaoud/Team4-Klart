@@ -5,28 +5,50 @@ import no.uio.ifi.in2000.team4.data.weather.datasource.LngLat
 import org.maplibre.android.maps.Style
 import org.maplibre.android.style.layers.CustomLayer
 
+/**
+ * High-level entry point for the weather shader layer.
+ *
+ * Everything above this file — datasources, ViewModel, Compose state — speaks
+ * WGS84 lng/lat.  MapLibre's projection matrix, however, expects vertex
+ * positions in Mercator [0,1] tile-space (see vertex shader in
+ * `weather_shader_layer.cpp`).  So this file is the one and only place where
+ * the WGS84 → Mercator projection happens; everything downstream (JNI, the
+ * C++ host, the GL shaders) is already in Mercator.
+ *
+ * Not a class because there is exactly one weather layer in the app and the
+ * functions are called from a few specific sites only — a top-level API is
+ * simpler than an instance with no collaborators.
+ */
 private const val TAG = "ShaderLayer"
 
-private var bridge: ExampleCustomLayer? = null
+private var bridge: WeatherShaderBridge? = null
 
 fun addShaderLayer(style: Style) {
-    val b = ExampleCustomLayer()
+    val b = WeatherShaderBridge()
     bridge = b
     val host = b.nativeCreateContext()
-    val layer = CustomLayer(ShaderLayerConfig.LAYER_ID, host)
+    val layer = CustomLayer(WeatherShaderBridge.LAYER_ID, host)
     style.addLayer(layer)
 }
 
 fun removeShaderLayer(style: Style) {
-    style.removeLayer(ShaderLayerConfig.LAYER_ID)
+    style.removeLayer(WeatherShaderBridge.LAYER_ID)
     bridge = null
 }
 
 /**
  * Update the shader quad using 4 independent geographic corners.
  *
- * Each corner is projected to Mercator [0,1] and forwarded to native as a free
- * quad — the 4 corners do NOT have to form an axis-aligned rectangle.
+ * Each corner is projected to Mercator [0,1] independently, so the 4 points
+ * do not have to form an axis-aligned rectangle — useful in case we ever
+ * add a PNG source rendered in a non-Mercator projection.  For the current
+ * EPSG:3857 klrt.no source the 4 corners collapse to a rectangle and the
+ * free-form signature is unused capability.
+ *
+ * Skips silently if [addShaderLayer] hasn't run yet — that race can happen
+ * on cold start when the texture arrives before MapLibre finishes loading
+ * the style.  [MapScreen] gates the upload on a `shaderLayerReady` flag to
+ * retry once the layer is attached, so losing a single call is fine.
  */
 fun updateShaderBounds(sw: LngLat, se: LngLat, ne: LngLat, nw: LngLat) {
     val b = bridge ?: run {
@@ -39,11 +61,7 @@ fun updateShaderBounds(sw: LngLat, se: LngLat, ne: LngLat, nw: LngLat) {
     val mNe = MercatorCoordinate.fromLngLat(ne.lng, ne.lat)
     val mNw = MercatorCoordinate.fromLngLat(nw.lng, nw.lat)
 
-    Log.i(
-        TAG,
-        "updateShaderBounds lngLat: " +
-            "SW=$sw SE=$se NE=$ne NW=$nw"
-    )
+    Log.i(TAG, "updateShaderBounds lngLat: SW=$sw SE=$se NE=$ne NW=$nw")
     Log.i(
         TAG,
         "updateShaderBounds mercator: " +

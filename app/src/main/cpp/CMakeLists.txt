@@ -1,21 +1,23 @@
 cmake_minimum_required(VERSION 3.22.1)
-project("example-custom-layer")
+project("weather-shader-layer")
 
+# Shared library loaded at runtime via WeatherShaderBridge.loadLibrary().
+# The library name here must match WeatherShaderBridge.NATIVE_LIB_NAME.
 add_library(
-    example-custom-layer
+    weather-shader-layer
     SHARED
-    example_custom_layer.cpp
+    weather_shader_layer.cpp
 )
 
 # Vendored MapLibre headers (CustomLayerHost interface only).
 # The full MapLibre SDK is linked at runtime via the AAR.
 target_include_directories(
-    example-custom-layer
+    weather-shader-layer
     PRIVATE ${CMAKE_SOURCE_DIR}/maplibre-headers
 )
 
 target_link_libraries(
-    example-custom-layer
+    weather-shader-layer
     GLESv3
     log
 )
