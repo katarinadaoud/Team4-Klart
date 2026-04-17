@@ -1,0 +1,27 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "klart",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-04-03",
+  "upload_source_maps": true,
+  "routes": [{ "pattern": "api.klrt.no", "custom_domain": true }],
+  "r2_buckets": [
+    {
+      "binding": "KLART_BUCKET",
+      "bucket_name": "klart",
+      "jurisdiction": "eu",
+    },
+  ],
+  "triggers": {
+    "crons": ["*/15 * * * *"],
+  },
+  "observability": {
+    "enabled": true,
+    "head_sampling_rate": 1,
+
+    "logs": {
+      "enabled": true,
+      "invocation_logs": false,
+    },
+  },
+}

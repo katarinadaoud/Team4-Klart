@@ -2,7 +2,7 @@ type: folder
 model: folder
 id: fl_MdgWmTgtbA
 createdAt: 2026-03-14T23:29:48.234010
-updatedAt: 2026-03-14T23:29:48.234012
+updatedAt: 2026-04-04T13:58:52.090283
 workspaceId: wk_wX5gD3mcAa
 folderId: null
 authentication: {}
@@ -10,4 +10,4 @@ authenticationType: null
 description: ''
 headers: []
 name: Weather Forecasts
-sortPriority: -1773530988232.0
+sortPriority: 1000.0

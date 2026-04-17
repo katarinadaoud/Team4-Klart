@@ -2,7 +2,7 @@ type: http_request
 model: http_request
 id: rq_dEXJvA4PsP
 createdAt: 2026-03-13T14:05:44.426082
-updatedAt: 2026-03-14T23:30:02.943585
+updatedAt: 2026-04-11T12:51:34.554131
 workspaceId: wk_wX5gD3mcAa
 folderId: fl_MdgWmTgtbA
 authentication: {}
@@ -10,7 +10,11 @@ authenticationType: null
 body: {}
 bodyType: null
 description: ''
-headers: []
+headers:
+- enabled: true
+  name: ''
+  value: ''
+  id: Y5RTXndqIi
 method: GET
 name: Nowcast
 sortPriority: 0.0

@@ -36,11 +36,10 @@ import no.uio.ifi.in2000.team4.ui.screens.map.components.LayerSelector
 import no.uio.ifi.in2000.team4.ui.screens.map.components.MapSearchBar
 import no.uio.ifi.in2000.team4.ui.screens.map.components.PlaceWeatherCard
 import no.uio.ifi.in2000.team4.ui.screens.map.components.TimelineScrubber
-import no.uio.ifi.in2000.team4.ui.utils.location.OSLO
 import org.maplibre.android.camera.CameraPosition
 import org.maplibre.android.camera.CameraUpdateFactory
-import org.maplibre.android.geometry.LatLng
 import org.maplibre.android.maps.MapLibreMap
+import org.maplibre.android.maps.MapLibreMapOptions
 import org.maplibre.android.maps.MapView
 import org.maplibre.android.maps.Style
 import org.maplibre.android.style.expressions.Expression
@@ -62,7 +61,6 @@ private const val ALERTS_LINE_LAYER_ID = "alerts-line"
 @Composable
 fun MapScreen(
     modifier: Modifier = Modifier,
-    initialCenter: LatLng = OSLO,
     viewModel: MapScreenViewModel = viewModel()
 ) {
     val uiState by viewModel.uiState.collectAsState()
@@ -102,7 +100,7 @@ fun MapScreen(
     LaunchedEffect(selectedPlace) {
         val place = selectedPlace ?: return@LaunchedEffect
         mapLibreMap?.animateCamera(
-            CameraUpdateFactory.newLatLngZoom(place.coordinates, 12.0),
+            CameraUpdateFactory.newLatLngZoom(place.coordinates, 8.0),
             1000
         )
     }
@@ -123,7 +121,7 @@ fun MapScreen(
         // Re-center on selected place after layer switch
         if (selectedPlace != null) {
             mapLibreMap?.animateCamera(
-                CameraUpdateFactory.newLatLngZoom(selectedPlace.coordinates, 12.0),
+                CameraUpdateFactory.newLatLngZoom(selectedPlace.coordinates, 8.0),
                 500
             )
         }
@@ -131,40 +129,46 @@ fun MapScreen(
 
     Box(modifier = modifier.fillMaxSize()) {
         AndroidView(
-            factory = {
-                mapView.apply {
-                    getMapAsync { map ->
-                        mapLibreMap = map
+            factory = { context ->
+                MapView(
+                    context,
+                    MapLibreMapOptions.createFromAttributes(context).textureMode(true)
+                ).apply {
+                    post {
+                        getMapAsync { map ->
+                            mapLibreMap = map
 
-                        map.cameraPosition = CameraPosition.Builder()
-                            .target(uiState.center)
-                            .zoom(uiState.zoom)
-                            .build()
+                            map.cameraPosition = CameraPosition.Builder()
+                                .target(uiState.center)
+                                .zoom(uiState.zoom)
+                                .build()
 
-                        val styleUrl = "https://api.protomaps.com/styles/v5/light/en.json" +
-                                "?key=${BuildConfig.PROTOMAPS_API_KEY}"
+                            val styleUrl = "https://api.protomaps.com/styles/v5/light/en.json" +
+                                    "?key=${BuildConfig.PROTOMAPS_API_KEY}"
 
-                        map.setStyle(Style.Builder().fromUri(styleUrl)) { style ->
-                            if (wmsLayer != null) {
-                                addWeatherLayer(style, wmsLayer, currentTime)
-                            } else if (alertsGeoJson != null) {
-                                updateAlertsLayer(style, alertsGeoJson)
+                            map.setStyle(Style.Builder().fromUri(styleUrl)) { style ->
+                                if (wmsLayer != null) {
+                                    addWeatherLayer(style, wmsLayer, currentTime)
+                                } else if (alertsGeoJson != null) {
+                                    updateAlertsLayer(style, alertsGeoJson)
+                                }
                             }
-                        }
 
-                        map.addOnMapClickListener { latLng ->
-                            val screenPoint = map.projection.toScreenLocation(latLng)
-                            val features = map.queryRenderedFeatures(
-                                PointF(screenPoint.x, screenPoint.y),
-                                ALERTS_FILL_LAYER_ID,
-                            )
-                            val alertId = features.firstOrNull()
-                                ?.getStringProperty("alertId")
+                            map.addOnMapClickListener { latLng ->
+                                val screenPoint = map.projection.toScreenLocation(latLng)
+                                val features = map.queryRenderedFeatures(
+                                    PointF(screenPoint.x, screenPoint.y),
+                                    ALERTS_FILL_LAYER_ID,
+                                )
+                                val alertId = features.firstOrNull()
+                                    ?.getStringProperty("alertId")
 
-                            if (alertId != null) {
-                                viewModel.selectAlert(alertId)
+                                if (alertId != null) {
+                                    viewModel.selectAlert(alertId)
+                                }
+
+                                alertId != null
                             }
-                            alertId != null
                         }
                     }
                 }
@@ -204,7 +208,7 @@ fun MapScreen(
                     weather = uiState.placeWeather,
                     alerts = uiState.placeAlerts,
                     onDismiss = { viewModel.dismissPlace() },
-                    onAlertClick = { viewModel.selectAlert(it.id) },
+                    onAlertClick = { viewModel.selectAlert(it.identifier) },
                     modifier = Modifier.fillMaxWidth(),
                 )
             }

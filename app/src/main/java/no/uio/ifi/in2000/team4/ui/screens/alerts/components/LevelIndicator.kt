@@ -35,8 +35,7 @@ fun LevelIndicator(level: AwarenessLevel) {
         Text(
             level.code.toString(),
             style = MaterialTheme.typography.displaySmall,
-            fontWeight = FontWeight.Medium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
+            fontWeight = FontWeight.Medium
         )
     }
 }

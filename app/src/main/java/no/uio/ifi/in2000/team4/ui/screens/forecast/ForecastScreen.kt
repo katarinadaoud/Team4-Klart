@@ -1,9 +1,11 @@
 package no.uio.ifi.in2000.team4.ui.screens.forecast
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -36,7 +38,6 @@ import no.uio.ifi.in2000.team4.ui.components.placesearch.PlaceSearchModal
 import no.uio.ifi.in2000.team4.ui.screens.forecast.components.CurrentWeatherCard
 import no.uio.ifi.in2000.team4.ui.screens.forecast.components.ForecastCard
 import no.uio.ifi.in2000.team4.ui.theme.Typography
-import no.uio.ifi.in2000.team4.ui.utils.location.rememberRequestLocation
 import no.uio.ifi.in2000.team4.ui.utils.location.limitedPrecision
 import no.uio.ifi.in2000.team4.ui.utils.location.rememberRequestLocation
 import java.time.LocalDate
@@ -86,7 +87,12 @@ fun ForecastScreen(
         )
     }
 
-    Column(modifier = modifier.padding(16.dp)) {
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.background)
+            .padding(16.dp),
+    ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
