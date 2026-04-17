@@ -12,10 +12,15 @@ import java.time.Instant
 class HomeScreenViewModel : ViewModel() {
     private val _location = MutableStateFlow(OSLO)
     val location: StateFlow<LatLng> = _location.asStateFlow()
+
     private val _time = MutableStateFlow(Instant.now())
     val time = _time.asStateFlow()
 
     val widgets = WidgetRegistry.getAll()
+
+    fun setLocation(location: LatLng) {
+        _location.value = location
+    }
 
     fun refreshAll() {
         _time.value = Instant.now()

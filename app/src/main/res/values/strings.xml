@@ -38,8 +38,8 @@
     <string name="weather_label_temperature">Temperature</string>
     <string name="weather_label_wind">Wind</string>
     <string name="weather_label_humidity">Humidity</string>
-    <string name="format_temperature_celsius">%.1f°C</string>
-    <string name="format_wind_speed">%.1f m/s</string>
+    <string name="format_temperature_celsius">%.0f°C</string>
+    <string name="format_wind_speed">%.0f m/s</string>
     <string name="format_humidity_percent">%.0f%%</string>
 
     <!-- Search -->
