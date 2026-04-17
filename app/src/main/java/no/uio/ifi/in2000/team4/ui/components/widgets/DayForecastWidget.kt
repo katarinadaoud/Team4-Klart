@@ -33,6 +33,7 @@ import kotlinx.coroutines.launch
 import no.uio.ifi.in2000.team4.R
 import no.uio.ifi.in2000.team4.data.query.Query
 import no.uio.ifi.in2000.team4.data.query.QueryState
+import no.uio.ifi.in2000.team4.data.weather.model.TextForecast
 import no.uio.ifi.in2000.team4.data.weather.model.WeatherDataPoint
 import no.uio.ifi.in2000.team4.data.weather.model.WeatherSymbolCode
 import no.uio.ifi.in2000.team4.data.weather.repository.WeatherRepository
@@ -47,7 +48,8 @@ import java.time.ZoneId
 data class DayForecastUiState(
     val referenceTime: Instant = Instant.now(),
     val location: LatLng = LatLng(0.0, 0.0),
-    val forecast: QueryState<List<WeatherDataPoint>> = QueryState.Loading
+    val forecast: QueryState<List<WeatherDataPoint>> = QueryState.Loading,
+    val textForecast: QueryState<List<TextForecast>> = QueryState.Loading
 )
 
 class DayForecastWidgetViewModel : ViewModel() {
@@ -61,10 +63,21 @@ class DayForecastWidgetViewModel : ViewModel() {
         viewModelScope
     )
 
+    val textForecast = Query(
+        function = { weatherRepository.getTextForecast(_uiState.value.location) },
+        viewModelScope
+    )
+
     init {
         viewModelScope.launch {
             forecast.state.collect { queryState ->
                 _uiState.update { it.copy(forecast = queryState) }
+            }
+        }
+
+        viewModelScope.launch {
+            textForecast.state.collect { queryState ->
+                _uiState.update { it.copy(textForecast = queryState) }
             }
         }
     }
@@ -72,11 +85,13 @@ class DayForecastWidgetViewModel : ViewModel() {
     fun updateLocation(location: LatLng) {
         _uiState.update { it.copy(location = location) }
         forecast.refetch()
+        textForecast.refetch()
     }
 
     fun updateReferenceTime(time: Instant) {
         _uiState.update { it.copy(referenceTime = time) }
         forecast.refetch()
+        textForecast.refetch()
     }
 }
 
@@ -146,28 +161,60 @@ class DayForecastWidget : Widget {
                             .isBefore(uiState.referenceTime.plus(Duration.ofHours(24)))
                     }
 
-                    LazyRow(
-                        contentPadding = PaddingValues(MaterialTheme.spacing.cardPadding),
-                        horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.cardGap)
-                    ) {
-                        itemsIndexed(next24Hours) { index, dataPoint ->
-                            val time = Instant.parse(dataPoint.time)
-                                .atZone(ZoneId.systemDefault())
+                    Column {
+                        LazyRow(
+                            contentPadding = PaddingValues(MaterialTheme.spacing.cardPadding),
+                            horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.cardGap)
+                        ) {
+                            itemsIndexed(next24Hours) { index, dataPoint ->
+                                val time = Instant.parse(dataPoint.time)
+                                    .atZone(ZoneId.systemDefault())
 
-                            val hour = if (index == 0) {
-                                stringResource(R.string.now)
-                            } else {
-                                time.hour.toString()
+                                val hour = if (index == 0) {
+                                    stringResource(R.string.now)
+                                } else {
+                                    time.hour.toString()
+                                }
+
+                                HourCell(
+                                    hour = hour,
+                                    temperature = stringResource(
+                                        R.string.format_temperature_celsius,
+                                        dataPoint.temperature
+                                    ),
+                                    weatherSymbol = dataPoint.weatherSymbol
+                                )
                             }
 
-                            HourCell(
-                                hour = hour,
-                                temperature = stringResource(
-                                    R.string.format_temperature_celsius,
-                                    dataPoint.temperature
-                                ),
-                                weatherSymbol = dataPoint.weatherSymbol
-                            )
+                        }
+                        when (val result = uiState.textForecast) {
+                            is QueryState.Loading -> {
+                                Text("Loading")
+                            }
+
+                            is QueryState.Error -> {
+                                Text(
+                                    text = stringResource(
+                                        R.string.error_with_message,
+                                        result.exception.message ?: ""
+                                    ),
+                                    modifier = Modifier.padding(MaterialTheme.spacing.cardPadding),
+                                    color = MaterialTheme.colorScheme.error,
+                                    style = MaterialTheme.typography.bodyMedium
+                                )
+                            }
+
+                            is QueryState.Success -> {
+                                result.data.forEach {
+                                    Text(
+                                        it.title,
+                                        style = MaterialTheme.typography.titleMedium
+                                    )
+                                    Text(
+                                        it.text
+                                    )
+                                }
+                            }
                         }
                     }
                 }
