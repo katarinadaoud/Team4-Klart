@@ -26,7 +26,6 @@ import kotlinx.coroutines.launch
 import no.uio.ifi.in2000.team4.R
 import no.uio.ifi.in2000.team4.data.geocoding.LocationRepository
 import no.uio.ifi.in2000.team4.data.geocoding.models.Place
-import no.uio.ifi.in2000.team4.data.geocoding.models.toAddress
 import no.uio.ifi.in2000.team4.data.query.Query
 import no.uio.ifi.in2000.team4.data.query.QueryState
 import org.maplibre.android.geometry.LatLng
@@ -110,7 +109,7 @@ class FixedWidget : Widget {
             ) {
                 PlaceLine(
                     placeState = uiState.place,
-                    fallbackLocation = location
+                    fallbackLocation = location,
                 )
                 Text(
                     text = "%02d:%02d".format(local.hour, local.minute),
@@ -134,7 +133,12 @@ class FixedWidget : Widget {
         fallbackLocation: LatLng
     ) {
         val placeName = when (placeState) {
-            is QueryState.Success -> placeState.data?.toAddress()?.line1
+            is QueryState.Success -> placeState.data?.let { place ->
+                place.city
+                    ?: place.district
+                    ?: place.locality
+                    ?: place.name
+            }
             else -> null
         }
 

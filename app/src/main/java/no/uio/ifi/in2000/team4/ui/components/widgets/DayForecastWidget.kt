@@ -1,6 +1,5 @@
 package no.uio.ifi.in2000.team4.ui.components.widgets
 
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -20,7 +19,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -38,6 +36,7 @@ import no.uio.ifi.in2000.team4.data.query.QueryState
 import no.uio.ifi.in2000.team4.data.weather.model.WeatherDataPoint
 import no.uio.ifi.in2000.team4.data.weather.model.WeatherSymbolCode
 import no.uio.ifi.in2000.team4.data.weather.repository.WeatherRepository
+import no.uio.ifi.in2000.team4.ui.components.WeatherSymbol
 import no.uio.ifi.in2000.team4.ui.theme.spacing
 import org.maplibre.android.geometry.LatLng
 import java.time.Duration
@@ -131,7 +130,10 @@ class DayForecastWidget : Widget {
 
                 is QueryState.Error -> {
                     Text(
-                        text = stringResource(R.string.error_with_message, result.exception.message ?: ""),
+                        text = stringResource(
+                            R.string.error_with_message,
+                            result.exception.message ?: ""
+                        ),
                         modifier = Modifier.padding(MaterialTheme.spacing.cardPadding),
                         color = MaterialTheme.colorScheme.error,
                         style = MaterialTheme.typography.bodyMedium
@@ -160,10 +162,6 @@ class DayForecastWidget : Widget {
 
                             HourCell(
                                 hour = hour,
-                                symbolLabel = stringResource(
-                                    dataPoint.weatherSymbol?.displayNameRes()
-                                        ?: R.string.weather_symbol_unknown
-                                ),
                                 temperature = stringResource(
                                     R.string.format_temperature_celsius,
                                     dataPoint.temperature
@@ -180,13 +178,12 @@ class DayForecastWidget : Widget {
     @Composable
     private fun HourCell(
         hour: String,
-        symbolLabel: String,
         temperature: String,
         weatherSymbol: WeatherSymbolCode?,
-        modifier: Modifier = Modifier.width(56.dp)
+        modifier: Modifier = Modifier
     ) {
         Column(
-            modifier = modifier,
+            modifier = modifier.width(56.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(4.dp)
         ) {
@@ -196,19 +193,11 @@ class DayForecastWidget : Widget {
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center
             )
+
             if (weatherSymbol != null) {
-                Image(
-                    painter = painterResource(weatherSymbol.iconRes()),
-                    contentDescription = symbolLabel,
-                    modifier = Modifier.size(24.dp)
-                )
-            } else {
-                Text(
-                    text = symbolLabel,
-                    style = MaterialTheme.typography.bodySmall,
-                    textAlign = TextAlign.Center
-                )
+                WeatherSymbol(modifier = Modifier.size(24.dp), symbol = weatherSymbol)
             }
+
             Text(
                 text = temperature,
                 style = MaterialTheme.typography.labelMedium,
