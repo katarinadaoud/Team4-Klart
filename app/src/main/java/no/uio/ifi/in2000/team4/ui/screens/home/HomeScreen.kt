@@ -10,10 +10,12 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -70,6 +72,26 @@ fun HomeScreen(
                     location = location,
                     referenceTime = time
                 )
+            }
+        }
+
+        item {
+            when (val detail = activeDetail) {
+                is DetailConfig.Drawer -> {
+                    key(detail) {
+                        ModalBottomSheet(onDismissRequest = {
+                            detail.onDismiss()
+                            activeDetail = null
+                        }) {
+                            detail.content(Modifier.fillMaxWidth())
+                        }
+                    }
+                }
+
+                is DetailConfig.FullScreen -> { /* TODO */
+                }
+
+                is DetailConfig.None, null -> {}
             }
         }
 
