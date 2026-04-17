@@ -4,6 +4,7 @@ import android.util.Log
 import io.ktor.client.call.body
 import io.ktor.client.request.get
 import no.uio.ifi.in2000.team4.data.network.KtorClient
+import no.uio.ifi.in2000.team4.data.weather.datasource.WeatherShaderDatasource.fetchHardcoded
 
 private const val TAG = "WeatherShaderDS"
 
@@ -41,7 +42,42 @@ object WeatherShaderDatasource {
             southWest = LngLat(lng = 4.42, lat = 57.67),
             northEast = LngLat(lng = 12.92, lat = 62.05),
             frames = listOf(
-                WeatherFrame(time = "2026-04-16T00:00Z", url = "https://static.klrt.no/rain/image1.png"),
+                WeatherFrame(
+                    time = "2026-04-16T00:00Z",
+                    url = "https://static.klrt.no/rain/image1.png"
+                ),
+                WeatherFrame(
+                    time = "2026-04-16T01:00Z",
+                    url = "https://static.klrt.no/rain/image2.png"
+                ),
+                WeatherFrame(
+                    time = "2026-04-16T02:00Z",
+                    url = "https://static.klrt.no/rain/image3.png"
+                ),
+                WeatherFrame(
+                    time = "2026-04-16T03:00Z",
+                    url = "https://static.klrt.no/rain/image4.png"
+                ),
+                WeatherFrame(
+                    time = "2026-04-16T04:00Z",
+                    url = "https://static.klrt.no/rain/image5.png"
+                ),
+                WeatherFrame(
+                    time = "2026-04-16T05:00Z",
+                    url = "https://static.klrt.no/rain/image6.png"
+                ),
+                WeatherFrame(
+                    time = "2026-04-16T06:00Z",
+                    url = "https://static.klrt.no/rain/image8.png"
+                ),
+                WeatherFrame(
+                    time = "2026-04-16T07:00Z",
+                    url = "https://static.klrt.no/rain/image9.png"
+                ),
+                WeatherFrame(
+                    time = "2026-04-16T08:00Z",
+                    url = "https://static.klrt.no/rain/image10.png"
+                ),
             ),
         )
         return WeatherTextureDatasource.fetch(source)
