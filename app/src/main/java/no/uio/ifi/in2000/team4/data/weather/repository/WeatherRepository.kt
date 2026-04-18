@@ -4,7 +4,6 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import no.uio.ifi.in2000.team4.data.weather.datasource.ForecastDataSource
 import no.uio.ifi.in2000.team4.data.weather.datasource.NowcastDataSource
-import no.uio.ifi.in2000.team4.data.weather.datasource.TextForecastDataSource
 import no.uio.ifi.in2000.team4.data.weather.dto.ForecastEntry
 import no.uio.ifi.in2000.team4.data.weather.model.WeatherDataPoint
 import no.uio.ifi.in2000.team4.data.weather.model.WeatherSymbolCode
@@ -13,8 +12,7 @@ import org.maplibre.android.geometry.LatLng
 
 class WeatherRepository(
     private val nowcastDataSource: NowcastDataSource = NowcastDataSource(),
-    private val forecastDataSource: ForecastDataSource = ForecastDataSource(),
-    private val textforecastDataSource: TextForecastDataSource = TextForecastDataSource()
+    private val forecastDataSource: ForecastDataSource = ForecastDataSource()
 ) {
 
     suspend fun getCurrentWeather(

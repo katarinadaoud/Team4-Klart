@@ -292,40 +292,6 @@ class DayForecastWidget : Widget {
                                 }
                             }
                         }
-                        when (val textResult = uiState.textForecast) {
-                            is QueryState.Loading -> {
-                                Text(
-                                    "Loading",
-                                    modifier = Modifier.padding(horizontal = MaterialTheme.spacing.cardPadding)
-                                )
-                            }
-
-                            is QueryState.Error -> {
-                                Text(
-                                    text = stringResource(
-                                        R.string.error_with_message,
-                                        textResult.exception.message ?: ""
-                                    ),
-                                    modifier = Modifier.padding(MaterialTheme.spacing.cardPadding),
-                                    color = MaterialTheme.colorScheme.error,
-                                    style = MaterialTheme.typography.bodyMedium
-                                )
-                            }
-
-                            is QueryState.Success -> {
-                                Column(modifier = Modifier.padding(horizontal = MaterialTheme.spacing.cardPadding)) {
-                                    textResult.data.forEach {
-                                        Text(
-                                            it.title,
-                                            style = MaterialTheme.typography.titleMedium
-                                        )
-                                        Text(
-                                            it.text
-                                        )
-                                    }
-                                }
-                            }
-                        }
                     }
                 }
             }

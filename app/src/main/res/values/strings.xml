@@ -95,6 +95,7 @@
     <!-- Astronomy events -->
     <string name="astronomy_sunrise">Sunrise</string>
     <string name="astronomy_sunset">Sunset</string>
+    <string name="text_forecast_title">Forecast for next 24 hours</string>
 
     <!-- Country names -->
     <string name="country_all">Alle</string>

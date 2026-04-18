@@ -18,6 +18,7 @@
     <string name="forecast_nowcast_error">Kunne ikke laste vær for %s</string>
     <string name="error_with_message">Feil: %s</string>
     <string name="unit_meters_above_sea">moh.</string>
+    <string name="text_forecast_title">Værvarsel for neste døgn</string>
 
     <!-- Current weather -->
     <string name="weather_symbol_unknown">Ukjent</string>
