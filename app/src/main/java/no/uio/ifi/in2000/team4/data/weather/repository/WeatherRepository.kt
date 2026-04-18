@@ -2,26 +2,19 @@ package no.uio.ifi.in2000.team4.data.weather.repository
 
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
-import no.uio.ifi.in2000.team4.data.network.PermissiveJson
 import no.uio.ifi.in2000.team4.data.weather.datasource.ForecastDataSource
 import no.uio.ifi.in2000.team4.data.weather.datasource.NowcastDataSource
-import no.uio.ifi.in2000.team4.data.weather.datasource.TextforecastDataSource
+import no.uio.ifi.in2000.team4.data.weather.datasource.TextForecastDataSource
 import no.uio.ifi.in2000.team4.data.weather.dto.ForecastEntry
-import no.uio.ifi.in2000.team4.data.weather.dto.TextForecastPropertiesDto
-import no.uio.ifi.in2000.team4.data.weather.model.TextForecast
-import no.uio.ifi.in2000.team4.data.weather.model.Timespan
 import no.uio.ifi.in2000.team4.data.weather.model.WeatherDataPoint
 import no.uio.ifi.in2000.team4.data.weather.model.WeatherSymbolCode
 import no.uio.ifi.in2000.team4.data.weather.model.WindDirection
 import org.maplibre.android.geometry.LatLng
-import org.maplibre.geojson.Point
-import org.maplibre.geojson.Polygon
-import org.maplibre.turf.TurfJoins
 
 class WeatherRepository(
     private val nowcastDataSource: NowcastDataSource = NowcastDataSource(),
     private val forecastDataSource: ForecastDataSource = ForecastDataSource(),
-    private val textforecastDataSource: TextforecastDataSource = TextforecastDataSource()
+    private val textforecastDataSource: TextForecastDataSource = TextForecastDataSource()
 ) {
 
     suspend fun getCurrentWeather(
@@ -55,39 +48,6 @@ class WeatherRepository(
         val interval: List<String>
     )
 
-    suspend fun getTextForecast(
-        coordinates: LatLng
-    ): List<TextForecast> {
-        val response = textforecastDataSource.getTextForecast()
-        val point = Point.fromLngLat(coordinates.longitude, coordinates.latitude)
-
-        val relevantFeatures = response.features()?.filter {
-            val polygon = it.geometry()
-
-            if (polygon !is Polygon) {
-                throw Error("Must be Polygon")
-            }
-
-            TurfJoins.inside(point, polygon)
-        } ?: emptyList()
-
-        return relevantFeatures.map {
-            val properties = it.properties() ?: throw Error("Invariant")
-
-            val textForecast =
-                PermissiveJson.decodeFromString<TextForecastPropertiesDto>(properties.toString())
-
-            TextForecast(
-                title = textForecast.title,
-                text = textForecast.text,
-                valid = Timespan(
-                    from = textForecast.forecastWhen.interval[0],
-                    to = textForecast.forecastWhen.interval[1]
-                )
-            )
-        }
-    }
-
     private fun mapEntryToWeatherDataPoint(entry: ForecastEntry): WeatherDataPoint? {
         val details = entry.data.instant.details
         val temperature = details.airTemperature ?: return null
@@ -108,3 +68,4 @@ class WeatherRepository(
             ?: entry.data.next12Hours?.summary?.symbolCode
     }
 }
+

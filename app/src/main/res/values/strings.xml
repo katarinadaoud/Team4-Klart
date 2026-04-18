@@ -92,6 +92,10 @@
     <string name="awareness_level_severe">Severe</string>
     <string name="awareness_level_extreme">Extreme</string>
 
+    <!-- Astronomy events -->
+    <string name="astronomy_sunrise">Sunrise</string>
+    <string name="astronomy_sunset">Sunset</string>
+
     <!-- Country names -->
     <string name="country_all">Alle</string>
     <string name="country_norway">Norge</string>

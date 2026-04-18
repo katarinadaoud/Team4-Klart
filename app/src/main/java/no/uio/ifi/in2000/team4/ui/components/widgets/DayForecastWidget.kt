@@ -10,6 +10,9 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.WbSunny
+import androidx.compose.material.icons.filled.WbTwilight
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -33,15 +36,19 @@ import kotlinx.coroutines.launch
 import no.uio.ifi.in2000.team4.R
 import no.uio.ifi.in2000.team4.data.query.Query
 import no.uio.ifi.in2000.team4.data.query.QueryState
+import no.uio.ifi.in2000.team4.data.weather.model.SunMovement
 import no.uio.ifi.in2000.team4.data.weather.model.TextForecast
 import no.uio.ifi.in2000.team4.data.weather.model.WeatherDataPoint
 import no.uio.ifi.in2000.team4.data.weather.model.WeatherSymbolCode
+import no.uio.ifi.in2000.team4.data.weather.repository.DayTextForecastRepository
+import no.uio.ifi.in2000.team4.data.weather.repository.SunpositionRepository
 import no.uio.ifi.in2000.team4.data.weather.repository.WeatherRepository
 import no.uio.ifi.in2000.team4.ui.components.WeatherSymbol
 import no.uio.ifi.in2000.team4.ui.theme.spacing
 import org.maplibre.android.geometry.LatLng
 import java.time.Duration
 import java.time.Instant
+import java.time.OffsetDateTime
 import java.time.ZoneId
 
 
@@ -49,35 +56,54 @@ data class DayForecastUiState(
     val referenceTime: Instant = Instant.now(),
     val location: LatLng = LatLng(0.0, 0.0),
     val forecast: QueryState<List<WeatherDataPoint>> = QueryState.Loading,
-    val textForecast: QueryState<List<TextForecast>> = QueryState.Loading
+    val textForecast: QueryState<List<TextForecast>> = QueryState.Loading,
+    val sunMovement: QueryState<SunMovement> = QueryState.Loading
 )
 
 class DayForecastWidgetViewModel : ViewModel() {
     private val weatherRepository = WeatherRepository()
+    private val sunpositionRepository = SunpositionRepository()
+    private val dayTextRepo = DayTextForecastRepository()
 
     private val _uiState = MutableStateFlow(DayForecastUiState())
     val uiState = _uiState.asStateFlow()
 
-    val forecast = Query(
-        function = { weatherRepository.getLocationForecast(_uiState.value.location) },
-        viewModelScope
-    )
+    val forecast =
+        Query({ weatherRepository.getLocationForecast(_uiState.value.location) }, viewModelScope)
 
     val textForecast = Query(
-        function = { weatherRepository.getTextForecast(_uiState.value.location) },
-        viewModelScope
+        function = {
+            dayTextRepo.getForecastForNext24Hours(
+                location = _uiState.value.location,
+                referenceTime = _uiState.value.referenceTime
+            )
+        },
+        scope = viewModelScope
     )
 
+    // <-- ADD SUN MOVEMENT QUERY
+    val sunMovement =
+        Query({ sunpositionRepository.getSunMovement(_uiState.value.location) }, viewModelScope)
+
     init {
+        viewModelScope.launch { forecast.state.collect { q -> _uiState.update { it.copy(forecast = q) } } }
         viewModelScope.launch {
-            forecast.state.collect { queryState ->
-                _uiState.update { it.copy(forecast = queryState) }
+            textForecast.state.collect { q ->
+                _uiState.update {
+                    it.copy(
+                        textForecast = q
+                    )
+                }
             }
         }
-
+        // <-- COLLECT SUN MOVEMENT STATE
         viewModelScope.launch {
-            textForecast.state.collect { queryState ->
-                _uiState.update { it.copy(textForecast = queryState) }
+            sunMovement.state.collect { q ->
+                _uiState.update {
+                    it.copy(
+                        sunMovement = q
+                    )
+                }
             }
         }
     }
@@ -86,13 +112,28 @@ class DayForecastWidgetViewModel : ViewModel() {
         _uiState.update { it.copy(location = location) }
         forecast.refetch()
         textForecast.refetch()
+        sunMovement.refetch() // Don't forget to refetch sun movement!
     }
 
     fun updateReferenceTime(time: Instant) {
         _uiState.update { it.copy(referenceTime = time) }
         forecast.refetch()
         textForecast.refetch()
+        sunMovement.refetch() // Don't forget to refetch sun movement!
     }
+}
+
+sealed interface TimelineItem {
+    val time: Instant
+
+    data class Weather(
+        override val time: Instant,
+        val data: WeatherDataPoint,
+        val isNow: Boolean = false
+    ) : TimelineItem
+
+    data class Sunrise(override val time: Instant) : TimelineItem
+    data class Sunset(override val time: Instant) : TimelineItem
 }
 
 class DayForecastWidget : Widget {
@@ -156,47 +197,114 @@ class DayForecastWidget : Widget {
                 }
 
                 is QueryState.Success -> {
-                    val next24Hours = result.data.filter {
-                        Instant.parse(it.time)
-                            .isBefore(uiState.referenceTime.plus(Duration.ofHours(24)))
+                    val endOfWindow = uiState.referenceTime.plus(Duration.ofHours(24))
+
+                    val timelineItems: MutableList<TimelineItem> =
+                        result.data.mapNotNull { dataPoint ->
+                            val instant = Instant.parse(dataPoint.time)
+                            if (instant.isBefore(endOfWindow)) {
+                                TimelineItem.Weather(
+                                    time = instant,
+                                    data = dataPoint,
+                                    isNow = dataPoint == result.data.first()
+                                )
+                            } else null
+                        }.toMutableList()
+
+                    // 2. Inject Sunrise/Sunset Data safely
+                    val currentSunMovement = uiState.sunMovement
+
+                    if (currentSunMovement is QueryState.Success) {
+                        val sunData = currentSunMovement.data
+
+                        // Loop through all fetched sunrises (today and tomorrow)
+                        sunData.sunriseTimes.forEach { timeStr ->
+                            // Use OffsetDateTime to safely parse MET strings that lack seconds
+                            val instant = OffsetDateTime.parse(timeStr).toInstant()
+
+                            if (instant.isAfter(uiState.referenceTime) && instant.isBefore(
+                                    endOfWindow
+                                )
+                            ) {
+                                timelineItems.add(TimelineItem.Sunrise(instant))
+                            }
+                        }
+
+                        // Loop through all fetched sunsets
+                        sunData.sunsetTimes.forEach { timeStr ->
+                            val instant = OffsetDateTime.parse(timeStr).toInstant()
+
+                            if (instant.isAfter(uiState.referenceTime) && instant.isBefore(
+                                    endOfWindow
+                                )
+                            ) {
+                                timelineItems.add(TimelineItem.Sunset(instant))
+                            }
+                        }
                     }
+
+                    // 3. Sort chronologically (This is what perfectly puts 21:30 between 21:00 and 22:00!)
+                    timelineItems.sortBy { it.time }
 
                     Column {
                         LazyRow(
                             contentPadding = PaddingValues(MaterialTheme.spacing.cardPadding),
                             horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.cardGap)
                         ) {
-                            itemsIndexed(next24Hours) { index, dataPoint ->
-                                val time = Instant.parse(dataPoint.time)
-                                    .atZone(ZoneId.systemDefault())
+                            itemsIndexed(timelineItems) { _, item ->
+                                val localTime = item.time.atZone(ZoneId.systemDefault())
 
-                                val hour = if (index == 0) {
-                                    stringResource(R.string.now)
-                                } else {
-                                    time.hour.toString()
+                                when (item) {
+                                    is TimelineItem.Weather -> {
+                                        val hourStr =
+                                            if (item.isNow) stringResource(R.string.now) else localTime.hour.toString()
+                                        HourCell(
+                                            hour = hourStr,
+                                            temperature = stringResource(
+                                                R.string.format_temperature_celsius,
+                                                item.data.temperature
+                                            ),
+                                            weatherSymbol = item.data.weatherSymbol
+                                        )
+                                    }
+
+                                    is TimelineItem.Sunrise -> {
+                                        SunEventCell(
+                                            timeStr = "%02d:%02d".format(
+                                                localTime.hour,
+                                                localTime.minute
+                                            ),
+                                            label = stringResource(R.string.astronomy_sunrise),
+                                            icon = Icons.Filled.WbSunny
+                                        )
+                                    }
+
+                                    is TimelineItem.Sunset -> {
+                                        SunEventCell(
+                                            timeStr = "%02d:%02d".format(
+                                                localTime.hour,
+                                                localTime.minute
+                                            ),
+                                            label = stringResource(R.string.astronomy_sunset),
+                                            icon = Icons.Filled.WbTwilight
+                                        )
+                                    }
                                 }
-
-                                HourCell(
-                                    hour = hour,
-                                    temperature = stringResource(
-                                        R.string.format_temperature_celsius,
-                                        dataPoint.temperature
-                                    ),
-                                    weatherSymbol = dataPoint.weatherSymbol
-                                )
                             }
-
                         }
-                        when (val result = uiState.textForecast) {
+                        when (val textResult = uiState.textForecast) {
                             is QueryState.Loading -> {
-                                Text("Loading")
+                                Text(
+                                    "Loading",
+                                    modifier = Modifier.padding(horizontal = MaterialTheme.spacing.cardPadding)
+                                )
                             }
 
                             is QueryState.Error -> {
                                 Text(
                                     text = stringResource(
                                         R.string.error_with_message,
-                                        result.exception.message ?: ""
+                                        textResult.exception.message ?: ""
                                     ),
                                     modifier = Modifier.padding(MaterialTheme.spacing.cardPadding),
                                     color = MaterialTheme.colorScheme.error,
@@ -205,14 +313,16 @@ class DayForecastWidget : Widget {
                             }
 
                             is QueryState.Success -> {
-                                result.data.forEach {
-                                    Text(
-                                        it.title,
-                                        style = MaterialTheme.typography.titleMedium
-                                    )
-                                    Text(
-                                        it.text
-                                    )
+                                Column(modifier = Modifier.padding(horizontal = MaterialTheme.spacing.cardPadding)) {
+                                    textResult.data.forEach {
+                                        Text(
+                                            it.title,
+                                            style = MaterialTheme.typography.titleMedium
+                                        )
+                                        Text(
+                                            it.text
+                                        )
+                                    }
                                 }
                             }
                         }
@@ -256,5 +366,40 @@ class DayForecastWidget : Widget {
 
     override fun detail(location: LatLng, referenceTime: Instant): DetailConfig {
         return DetailConfig.None
+    }
+}
+
+@Composable
+private fun SunEventCell(
+    timeStr: String,
+    label: String,
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    modifier: Modifier = Modifier
+) {
+    Column(
+        modifier = modifier.width(56.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(4.dp)
+    ) {
+        Text(
+            text = timeStr,
+            style = MaterialTheme.typography.titleMedium,
+            color = MaterialTheme.colorScheme.onSurface,
+            textAlign = TextAlign.Center
+        )
+
+        androidx.compose.material3.Icon(
+            imageVector = icon,
+            contentDescription = label,
+            modifier = Modifier.size(24.dp),
+            tint = MaterialTheme.colorScheme.onSurface
+        )
+
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurface,
+            textAlign = TextAlign.Center
+        )
     }
 }

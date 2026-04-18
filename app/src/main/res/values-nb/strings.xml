@@ -70,6 +70,10 @@
     <string name="map_layer_wind">Vind</string>
     <string name="map_layer_alerts">Farevarsler</string>
 
+    <!-- Astronomy events -->
+    <string name="astronomy_sunrise">Solen går opp</string>
+    <string name="astronomy_sunset">Solen går ned</string>
+
     <!-- Awareness types (hazard categories) -->
     <string name="awareness_type_wind">Vind</string>
     <string name="awareness_type_snow_ice">Snø eller is</string>
