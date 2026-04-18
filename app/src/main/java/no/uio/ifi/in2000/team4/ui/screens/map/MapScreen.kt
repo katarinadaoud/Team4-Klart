@@ -104,6 +104,7 @@ fun MapScreen(
 
     val activeLayer = uiState.activeLayer
     val currentTime = uiState.currentTime
+    val currentTimeIndex = uiState.currentTimeIndex
     val alertsGeoJson = uiState.alertsGeoJson
     val showAlerts = uiState.showAlerts
     val wmsLayer = uiState.wmsLayer
@@ -119,18 +120,28 @@ fun MapScreen(
         )
     }
 
-    // Upload weather animation to GPU on the GL thread.  Sets the bounds
-    // once (shared by all frames) and uploads the first frame's pixels.
-    // Animation playback (frame cycling + fade) will be added when the C++
-    // side gets a second texture slot and u_t uniform.
+    // Set shader bounds once when the animation data arrives.
     LaunchedEffect(weatherAnimation, shaderLayerReady) {
         if (!shaderLayerReady) return@LaunchedEffect
         val anim = weatherAnimation ?: return@LaunchedEffect
-        val firstFrame = anim.frames.firstOrNull() ?: return@LaunchedEffect
         mapView.queueEvent {
             updateShaderBounds(anim.sw, anim.se, anim.ne, anim.nw)
-            updateShaderTexture(firstFrame.width, firstFrame.height, firstFrame.pixels)
         }
+    }
+
+    // Upload the current frame's texture whenever the time index changes.
+    // This drives both manual scrubbing and the play-loop animation.
+    // triggerRepaint() tells MapLibre the scene changed so it re-renders;
+    // without it the custom layer's render() is never called again when the
+    // map camera is static.
+    LaunchedEffect(currentTimeIndex, weatherAnimation, shaderLayerReady) {
+        if (!shaderLayerReady) return@LaunchedEffect
+        val anim = weatherAnimation ?: return@LaunchedEffect
+        val frame = anim.frames.getOrNull(currentTimeIndex) ?: return@LaunchedEffect
+        mapView.queueEvent {
+            updateShaderTexture(frame.width, frame.height, frame.pixels)
+        }
+        mapLibreMap?.triggerRepaint()
     }
 
     // Update layers when selection or time changes

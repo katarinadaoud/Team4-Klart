@@ -8,6 +8,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import no.uio.ifi.in2000.team4.data.alerts.AlertsRepository
 import no.uio.ifi.in2000.team4.data.alerts.models.CountryCode
@@ -68,7 +69,11 @@ data class MapUiState(
     val currentTimeLabel: String
         get() {
             val iso = currentTime ?: return ""
-            val instant = Instant.parse(iso)
+            // Frame timestamps may omit seconds (e.g. "2026-04-16T01:00Z"),
+            // which j$.time.Instant.parse rejects.  Parse via the more lenient
+            // DateTimeFormatter.ISO_DATE_TIME → ZonedDateTime path instead.
+            val temporal = DateTimeFormatter.ISO_DATE_TIME.parse(iso)
+            val instant = Instant.from(temporal)
             val local = instant.atZone(ZoneOffset.systemDefault())
             return local.format(DateTimeFormatter.ofPattern("HH:mm"))
         }
@@ -110,7 +115,7 @@ class MapScreenViewModel : ViewModel() {
         generateTimeSteps()
         fetchAlerts()
         selectPlace(defaultPlace)
-        loadWeatherTexture()
+        fetchWeatherAnimation()
     }
 
     private fun fetchAlerts() {
@@ -148,10 +153,16 @@ class MapScreenViewModel : ViewModel() {
 
     fun selectLayer(layer: MapLayer) {
         _uiState.value = _uiState.value.copy(activeLayer = layer)
-        loadWeatherTexture()
+        fetchWeatherAnimation()
     }
 
-    fun loadWeatherTexture() {
+    /**
+     * Downloads all animation frames once, then stores them in state.
+     * Frame cycling (play/pause/seek) only changes [MapUiState.currentTimeIndex]
+     * — it never re-fetches.  The MapScreen observes the index and uploads the
+     * matching frame to the GPU.
+     */
+    private fun fetchWeatherAnimation() {
         val state = _uiState.value
         if (state.wmsLayer == null) return
 
@@ -161,7 +172,12 @@ class MapScreenViewModel : ViewModel() {
                 // TODO: replace with WeatherShaderDatasource.fetch(layerId)
                 //  once the API endpoint is live
                 val animation = WeatherShaderDatasource.fetchHardcoded()
-                _uiState.value = _uiState.value.copy(weatherAnimation = animation)
+                val frameTimes = animation.frames.map { it.time }
+                _uiState.value = _uiState.value.copy(
+                    weatherAnimation = animation,
+                    timeSteps = frameTimes,
+                    currentTimeIndex = 0,
+                )
             } catch (e: Exception) {
                 Log.e("MapScreenViewModel", "Failed to load weather animation", e)
             }
@@ -239,30 +255,33 @@ class MapScreenViewModel : ViewModel() {
     }
 
     fun seekTo(index: Int) {
-        val state = _uiState.value
-        val clamped = index.coerceIn(0, state.timeSteps.lastIndex.coerceAtLeast(0))
-        _uiState.value = state.copy(currentTimeIndex = clamped)
-        loadWeatherTexture()
+        _uiState.update { state ->
+            val clamped = index.coerceIn(0, state.timeSteps.lastIndex.coerceAtLeast(0))
+            state.copy(currentTimeIndex = clamped)
+        }
     }
 
     fun play() {
-        _uiState.value = _uiState.value.copy(isPlaying = true)
+        _uiState.update { it.copy(isPlaying = true) }
         animationJob?.cancel()
         animationJob = viewModelScope.launch {
             while (true) {
                 delay(ANIMATION_INTERVAL_MS)
-                val state = _uiState.value
-                if (!state.isPlaying || state.timeSteps.isEmpty()) break
-                val nextIndex = (state.currentTimeIndex + 1) % state.timeSteps.size
-                _uiState.value = state.copy(currentTimeIndex = nextIndex)
-                loadWeatherTexture()
+                val shouldStop = _uiState.value.let {
+                    !it.isPlaying || it.timeSteps.isEmpty()
+                }
+                if (shouldStop) break
+                _uiState.update { state ->
+                    val next = (state.currentTimeIndex + 1) % state.timeSteps.size
+                    state.copy(currentTimeIndex = next)
+                }
             }
         }
     }
 
     fun pause() {
         animationJob?.cancel()
-        _uiState.value = _uiState.value.copy(isPlaying = false)
+        _uiState.update { it.copy(isPlaying = false) }
     }
 
     private fun generateTimeSteps() {

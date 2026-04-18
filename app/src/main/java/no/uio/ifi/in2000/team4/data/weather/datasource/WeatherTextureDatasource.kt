@@ -5,6 +5,11 @@ import android.graphics.BitmapFactory
 import android.util.Log
 import io.ktor.client.request.get
 import io.ktor.client.statement.readRawBytes
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.withContext
 import no.uio.ifi.in2000.team4.data.network.KtorClient
 
 private const val TAG = "WeatherTextureDS"
@@ -51,19 +56,29 @@ object WeatherTextureDatasource {
         Log.i(TAG, "source=${source.id} corners SW=$sw SE=$se NE=$ne NW=$nw")
         Log.i(TAG, "Fetching ${source.frames.size} frames for ${source.id}")
 
-        val decoded = source.frames.map { frame ->
-            Log.i(TAG, "Fetching frame time=${frame.time} url=${frame.url}")
-            val pngBytes = KtorClient.client.get(frame.url).readRawBytes()
-            val bitmap = BitmapFactory.decodeByteArray(pngBytes, 0, pngBytes.size)
-                ?: error("Failed to decode PNG for frame time=${frame.time}")
+        // Download all frames in parallel, then decode off the main thread.
+        // BitmapFactory.decodeByteArray and pixel extraction are CPU-bound —
+        // running them on Dispatchers.Main caused ANR with 10+ frames.
+        val decoded = coroutineScope {
+            source.frames.map { frame ->
+                async(Dispatchers.IO) {
+                    Log.i(TAG, "Fetching frame time=${frame.time} url=${frame.url}")
+                    val pngBytes = KtorClient.client.get(frame.url).readRawBytes()
 
-            val width = bitmap.width
-            val height = bitmap.height
-            val pixels = decodeGreyscale(bitmap)
-            bitmap.recycle()
+                    withContext(Dispatchers.Default) {
+                        val bitmap = BitmapFactory.decodeByteArray(pngBytes, 0, pngBytes.size)
+                            ?: error("Failed to decode PNG for frame time=${frame.time}")
 
-            Log.i(TAG, "Decoded ${width}x${height} for frame time=${frame.time}")
-            DecodedFrame(time = frame.time, width = width, height = height, pixels = pixels)
+                        val width = bitmap.width
+                        val height = bitmap.height
+                        val pixels = decodeGreyscale(bitmap)
+                        bitmap.recycle()
+
+                        Log.i(TAG, "Decoded ${width}x${height} for frame time=${frame.time}")
+                        DecodedFrame(time = frame.time, width = width, height = height, pixels = pixels)
+                    }
+                }
+            }.awaitAll()
         }
 
         return WeatherAnimation(
@@ -76,13 +91,13 @@ object WeatherTextureDatasource {
     private fun decodeGreyscale(bitmap: Bitmap): ByteArray {
         val w = bitmap.width
         val h = bitmap.height
-        val pixels = ByteArray(w * h)
-        for (y in 0 until h) {
-            for (x in 0 until w) {
-                val argb = bitmap.getPixel(x, y)
-                pixels[y * w + x] = (argb and 0xFF).toByte()
-            }
+        val argbPixels = IntArray(w * h)
+        bitmap.getPixels(argbPixels, 0, w, 0, 0, w, h)
+
+        val grey = ByteArray(w * h)
+        for (i in argbPixels.indices) {
+            grey[i] = (argbPixels[i] and 0xFF).toByte()
         }
-        return pixels
+        return grey
     }
 }
