@@ -39,46 +39,50 @@ object WeatherShaderDatasource {
     suspend fun fetchHardcoded(): WeatherAnimation {
         val source = WeatherAnimationSource(
             id = "rain_klrt",
-            southWest = LngLat(lng = 4.42, lat = 57.67),
-            northEast = LngLat(lng = 12.92, lat = 62.05),
+            southWest = LngLat(lng = -19.004276, lat = 49.7842),
+            northEast = LngLat(lng = 61.0355, lat = 76.051703),
             frames = listOf(
                 WeatherFrame(
-                    time = "2026-04-16T00:00Z",
+                    time = "2026-04-16T01:00Z",
                     url = "https://static.klrt.no/rain/image1.png"
                 ),
                 WeatherFrame(
-                    time = "2026-04-16T01:00Z",
+                    time = "2026-04-16T02:00Z",
                     url = "https://static.klrt.no/rain/image2.png"
                 ),
                 WeatherFrame(
-                    time = "2026-04-16T02:00Z",
+                    time = "2026-04-16T03:00Z",
                     url = "https://static.klrt.no/rain/image3.png"
                 ),
                 WeatherFrame(
-                    time = "2026-04-16T03:00Z",
+                    time = "2026-04-16T04:00Z",
                     url = "https://static.klrt.no/rain/image4.png"
                 ),
                 WeatherFrame(
-                    time = "2026-04-16T04:00Z",
+                    time = "2026-04-16T05:00Z",
                     url = "https://static.klrt.no/rain/image5.png"
                 ),
                 WeatherFrame(
-                    time = "2026-04-16T05:00Z",
+                    time = "2026-04-16T06:00Z",
                     url = "https://static.klrt.no/rain/image6.png"
                 ),
                 WeatherFrame(
-                    time = "2026-04-16T06:00Z",
-                    url = "https://static.klrt.no/rain/image8.png"
-                ),
-                WeatherFrame(
                     time = "2026-04-16T07:00Z",
-                    url = "https://static.klrt.no/rain/image9.png"
+                    url = "https://static.klrt.no/rain/image7.png"
                 ),
                 WeatherFrame(
                     time = "2026-04-16T08:00Z",
+                    url = "https://static.klrt.no/rain/image8.png"
+                ),
+                WeatherFrame(
+                    time = "2026-04-16T09:00Z",
+                    url = "https://static.klrt.no/rain/image8.png"
+                ),
+                WeatherFrame(
+                    time = "2026-04-16T10:00Z",
                     url = "https://static.klrt.no/rain/image10.png"
                 ),
-            ),
+            )
         )
         return WeatherTextureDatasource.fetch(source)
     }
