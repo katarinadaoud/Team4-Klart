@@ -20,8 +20,6 @@ import org.maplibre.android.geometry.LatLng
 import java.time.Instant
 import java.time.ZoneId
 
-// --- PURE UI MODELS (No Compose!) ---
-
 sealed interface UiText {
     data class DynamicString(val value: String) : UiText
     class StringResource(val resId: Int, val args: List<Any> = emptyList()) : UiText
@@ -117,14 +115,14 @@ class DayForecastWidgetViewModel : ViewModel() {
 
             when (event) {
                 is SunEvent.Sunrise -> TimelineCellModel(
-                    id = "${event.time}_sunrise", // Time first for perfect sorting!
+                    id = "${event.time}_sunrise",
                     topText = UiText.DynamicString(timeString),
                     bottomText = UiText.StringResource(R.string.astronomy_sunrise),
                     icon = IconType.Sunrise
                 )
 
                 is SunEvent.Sunset -> TimelineCellModel(
-                    id = "${event.time}_sunset", // Time first for perfect sorting!
+                    id = "${event.time}_sunset",
                     topText = UiText.DynamicString(timeString),
                     bottomText = UiText.StringResource(R.string.astronomy_sunset),
                     icon = IconType.Sunset
@@ -132,7 +130,6 @@ class DayForecastWidgetViewModel : ViewModel() {
             }
         }
 
-        // Now alphabetical sorting works exactly like chronological sorting
         return (weatherItems + sunTimelineItems).sortedBy { it.id }
     }
 
