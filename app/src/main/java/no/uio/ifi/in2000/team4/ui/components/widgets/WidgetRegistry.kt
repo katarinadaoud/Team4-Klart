@@ -4,7 +4,9 @@ object WidgetRegistry {
     private val widgets: List<Widget> = listOf(
         FixedWidget(),
         DayForecastWidget(),
-        TextForecastWidget()
+        TextForecastWidget(),
+        LongTermForecastWidget(),
+        SunUpAndDownWidget()
     )
 
     fun getAll(): List<Widget> {
