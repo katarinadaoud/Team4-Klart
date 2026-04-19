@@ -9,6 +9,8 @@ import no.uio.ifi.in2000.team4.data.weather.model.WeatherDataPoint
 import no.uio.ifi.in2000.team4.data.weather.model.WeatherSymbolCode
 import no.uio.ifi.in2000.team4.data.weather.model.WindDirection
 import org.maplibre.android.geometry.LatLng
+import java.time.Duration
+import java.time.Instant
 
 class WeatherRepository(
     private val nowcastDataSource: NowcastDataSource = NowcastDataSource(),
@@ -65,5 +67,18 @@ class WeatherRepository(
             ?: entry.data.next6Hours?.summary?.symbolCode
             ?: entry.data.next12Hours?.summary?.symbolCode
     }
+
+    suspend fun get24HourForecast(
+        coordinates: LatLng,
+        referenceTime: Instant
+    ): List<WeatherDataPoint> {
+        val response = forecastDataSource.getLocationForecastData(coordinates)
+        val endOfWindow = referenceTime.plus(Duration.ofHours(24))
+
+        return response.properties.timeseries
+            .mapNotNull(::mapEntryToWeatherDataPoint)
+            .filter { Instant.parse(it.time).isBefore(endOfWindow) }
+    }
 }
+
 

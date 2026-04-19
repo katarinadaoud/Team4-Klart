@@ -39,7 +39,7 @@ class LongTermForecastViewModel : ViewModel() {
                     val grouped = state.data.groupBy {
                         Instant.parse(it.time).atZone(ZoneId.systemDefault()).toLocalDate()
                     }
-
+// TODO til repository
                     val summaries = grouped.map { (date, points) ->
                         DailyForecastSummary(
                             date = date,
