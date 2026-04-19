@@ -6,7 +6,8 @@ object WidgetRegistry {
         FixedWidget(),
         DayForecastWidget(),
         TextForecastWidget(),
-        LongTermForecastWidget()
+        LongTermForecastWidget(),
+        SunUpAndDownWidget()
     )
 
     fun getAll(): List<Widget> {

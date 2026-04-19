@@ -4,13 +4,19 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.WbSunny
 import androidx.compose.material.icons.filled.WbTwilight
+import androidx.compose.material.icons.outlined.WbSunny
+import androidx.compose.material.icons.outlined.WbTwilight
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.DividerDefaults
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -20,6 +26,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -49,16 +56,13 @@ class SunUpAndDownWidget : Widget {
         modifier: Modifier,
         location: LatLng,
         referenceTime: Instant,
-        viewModel: SunUpAndDownViewModel = viewModel()
+        viewModel: SunUpAndDownViewModel = viewModel(key = id)
     ) {
         val sunEventsState by viewModel.sunEventsState.collectAsStateWithLifecycle()
 
-        LaunchedEffect(location) {
-            viewModel.updateLocation(location)
-        }
-
-        LaunchedEffect(referenceTime) {
-            viewModel.updateReferenceTime(referenceTime)
+        // 1. Single race-condition-free LaunchedEffect
+        LaunchedEffect(location, referenceTime) {
+            viewModel.updateParams(location, referenceTime)
         }
 
         Surface(
@@ -78,7 +82,10 @@ class SunUpAndDownWidget : Widget {
 
                 is QueryState.Error -> {
                     Text(
-                        text = stringResource(R.string.error_generic),
+                        text = stringResource(
+                            R.string.error_with_message,
+                            result.exception.message ?: ""
+                        ),
                         modifier = Modifier.padding(MaterialTheme.spacing.cardPadding),
                         color = MaterialTheme.colorScheme.error,
                         style = MaterialTheme.typography.bodyMedium
@@ -97,7 +104,7 @@ class SunUpAndDownWidget : Widget {
                         ) {
                             Icon(
                                 imageVector = Icons.Default.WbSunny,
-                                contentDescription = null,
+                                contentDescription = stringResource(R.string.astronomy_sunrise),
                                 modifier = Modifier.size(20.dp),
                                 tint = MaterialTheme.colorScheme.primary
                             )
@@ -112,7 +119,7 @@ class SunUpAndDownWidget : Widget {
                         ) {
                             Icon(
                                 imageVector = Icons.Default.WbTwilight,
-                                contentDescription = null,
+                                contentDescription = stringResource(R.string.astronomy_sunset),
                                 modifier = Modifier.size(20.dp),
                                 tint = MaterialTheme.colorScheme.secondary
                             )
@@ -127,7 +134,94 @@ class SunUpAndDownWidget : Widget {
         }
     }
 
+    // 2. Restored the Drawer detail view
     override fun detail(location: LatLng, referenceTime: Instant): DetailConfig {
-        return DetailConfig.None
+        return DetailConfig.Drawer(
+            onDismiss = { },
+            content = { modifier ->
+                val viewModel: SunUpAndDownViewModel = viewModel(key = id)
+                SunPositionDrawerContent(modifier, viewModel)
+            }
+        )
+    }
+}
+
+// 3. Completely "dumb" drawer content
+@Composable
+fun SunPositionDrawerContent(
+    modifier: Modifier = Modifier,
+    viewModel: SunUpAndDownViewModel
+) {
+    val sunEventsState by viewModel.sunEventsState.collectAsStateWithLifecycle()
+
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(24.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(16.dp)
+    ) {
+        Text(
+            text = stringResource(R.string.astronomy_sunrise) + " & " + stringResource(
+                R.string.astronomy_sunset
+            ),
+            style = MaterialTheme.typography.headlineSmall
+        )
+
+        HorizontalDivider(
+            Modifier,
+            DividerDefaults.Thickness,
+            color = MaterialTheme.colorScheme.outlineVariant
+        )
+
+        when (val state = sunEventsState) {
+            is QueryState.Loading -> CircularProgressIndicator()
+            is QueryState.Error -> Text(
+                stringResource(
+                    R.string.error_with_message,
+                    state.exception.message ?: ""
+                )
+            )
+
+            is QueryState.Success -> {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceEvenly
+                ) {
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        Icon(
+                            Icons.Outlined.WbSunny,
+                            contentDescription = null,
+                            tint = Color(0xFFFFD600)
+                        )
+                        Text(
+                            stringResource(R.string.astronomy_sunrise),
+                            style = MaterialTheme.typography.labelLarge
+                        )
+                        Text(
+                            text = state.data.sunrise,
+                            style = MaterialTheme.typography.displaySmall
+                        )
+                    }
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        Icon(
+                            Icons.Outlined.WbTwilight,
+                            contentDescription = null,
+                            tint = Color(0xFFFFAB40)
+                        )
+                        Text(
+                            stringResource(R.string.astronomy_sunset),
+                            style = MaterialTheme.typography.labelLarge
+                        )
+                        Text(
+                            text = state.data.sunset,
+                            style = MaterialTheme.typography.displaySmall
+                        )
+                    }
+                }
+            }
+        }
+
+        Spacer(modifier = Modifier.height(24.dp))
     }
 }

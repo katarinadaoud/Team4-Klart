@@ -1,3 +1,5 @@
+package no.uio.ifi.in2000.team4.ui.components.widgets
+
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -16,8 +18,9 @@ import java.time.OffsetDateTime
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 
-data class TodaySunEvents(
-    val sunrise: String, // Pre-formatted (e.g., "05:52") or "--:--"
+// --- PURE UI MODEL ---
+data class SunEventsModel(
+    val sunrise: String,
     val sunset: String
 )
 
@@ -26,6 +29,7 @@ data class SunUiState(
     val referenceTime: Instant = Instant.now()
 )
 
+// --- VIEWMODEL ---
 class SunUpAndDownViewModel : ViewModel() {
     private val sunpositionRepository = SunpositionRepository()
 
@@ -37,7 +41,7 @@ class SunUpAndDownViewModel : ViewModel() {
         scope = viewModelScope
     )
 
-    // Combine the QueryState and the ReferenceTime to output pure UI data
+    // Formats raw domain strings into the pure UI SunEventsModel
     val sunEventsState = combine(
         sunMovementQuery.state,
         _uiState
@@ -52,7 +56,7 @@ class SunUpAndDownViewModel : ViewModel() {
                 val sunsetStr = data.sunsetTimes.find { isSameDay(it, today, localZone) }
 
                 QueryState.Success(
-                    TodaySunEvents(
+                    SunEventsModel(
                         sunrise = sunriseStr?.let { formatTime(it, localZone) } ?: "--:--",
                         sunset = sunsetStr?.let { formatTime(it, localZone) } ?: "--:--"
                     )
@@ -64,16 +68,13 @@ class SunUpAndDownViewModel : ViewModel() {
         }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), QueryState.Loading)
 
-    fun updateLocation(location: LatLng) {
-        if (_uiState.value.location != location) {
-            _uiState.update { it.copy(location = location) }
+    // The single, race-condition-free update function
+    fun updateParams(newLocation: LatLng, newTime: Instant) {
+        val current = _uiState.value
+        if (current.location != newLocation || current.referenceTime != newTime) {
+            _uiState.update { it.copy(location = newLocation, referenceTime = newTime) }
             sunMovementQuery.refetch()
         }
-    }
-
-    fun updateReferenceTime(time: Instant) {
-        _uiState.update { it.copy(referenceTime = time) }
-        sunMovementQuery.refetch()
     }
 
     private fun isSameDay(isoString: String, today: LocalDate, zone: ZoneId): Boolean {
