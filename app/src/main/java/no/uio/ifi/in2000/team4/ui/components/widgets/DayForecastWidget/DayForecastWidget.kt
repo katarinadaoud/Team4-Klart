@@ -66,12 +66,8 @@ class DayForecastWidget : Widget {
     ) {
         val timelineState by viewModel.timelineState.collectAsStateWithLifecycle()
 
-        LaunchedEffect(location) {
-            viewModel.updateLocation(location)
-        }
-
-        LaunchedEffect(referenceTime) {
-            viewModel.updateReferenceTime(referenceTime)
+        LaunchedEffect(location, referenceTime) {
+            viewModel.updateParams(location, referenceTime)
         }
 
         when (val result = timelineState) {
@@ -105,43 +101,18 @@ class DayForecastWidget : Widget {
                     horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.cardGap)
                 ) {
                     items(items = result.data, key = { it.id }) { item ->
-                        val time = item.topText.asString()
-                        val temperature = item.bottomText.asString()
+                        val topString = item.topText.asString()
+                        val bottomString = item.bottomText.asString()
 
                         TimelineCell(
-                            topText = time,
-                            bottomText = temperature,
+                            topText = topString,
+                            bottomText = bottomString,
                             icon = {
-                                // NASTY , but sunset and sunrise at not weather symbols
-                                when (item.icon) {
-                                    is IconType.Weather -> {
-                                        if (item.icon.symbolCode.isNotEmpty()) {
-                                            WeatherSymbol(
-                                                modifier = Modifier.size(24.dp),
-                                                // Convert string back to enum for your WeatherSymbol component
-                                                symbol = WeatherSymbolCode.valueOf(item.icon.symbolCode)
-                                            )
-                                        }
-                                    }
-
-                                    is IconType.Sunrise -> {
-                                        Icon(
-                                            imageVector = Icons.Filled.WbSunny,
-                                            contentDescription = temperature, //NOPE, works but not right
-                                            modifier = Modifier.size(24.dp),
-                                            tint = MaterialTheme.colorScheme.onSurface
-                                        )
-                                    }
-
-                                    is IconType.Sunset -> {
-                                        Icon(
-                                            imageVector = Icons.Filled.WbTwilight,
-                                            contentDescription = temperature, //NOPE, works but not right
-                                            modifier = Modifier.size(24.dp),
-                                            tint = MaterialTheme.colorScheme.onSurface
-                                        )
-                                    }
-                                }
+                                TimelineIcon(
+                                    iconType = item.icon,
+                                    contentDescription = bottomString,
+                                    modifier = Modifier.size(24.dp)
+                                )
                             }
                         )
                     }
@@ -178,5 +149,41 @@ private fun TimelineCell(
             color = MaterialTheme.colorScheme.onSurface,
             textAlign = TextAlign.Center
         )
+    }
+}
+
+@Composable
+private fun TimelineIcon(
+    iconType: IconType,
+    contentDescription: String,
+    modifier: Modifier = Modifier
+) {
+    when (iconType) {
+        is IconType.Weather -> {
+            if (iconType.symbolCode.isNotEmpty()) {
+                WeatherSymbol(
+                    modifier = modifier,
+                    symbol = WeatherSymbolCode.valueOf(iconType.symbolCode)
+                )
+            }
+        }
+
+        is IconType.Sunrise -> {
+            Icon(
+                imageVector = Icons.Filled.WbSunny,
+                contentDescription = contentDescription,
+                modifier = modifier,
+                tint = MaterialTheme.colorScheme.onSurface
+            )
+        }
+
+        is IconType.Sunset -> {
+            Icon(
+                imageVector = Icons.Filled.WbTwilight,
+                contentDescription = contentDescription,
+                modifier = modifier,
+                tint = MaterialTheme.colorScheme.onSurface
+            )
+        }
     }
 }

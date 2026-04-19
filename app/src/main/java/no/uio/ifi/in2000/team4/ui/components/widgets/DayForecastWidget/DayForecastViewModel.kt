@@ -136,15 +136,12 @@ class DayForecastWidgetViewModel : ViewModel() {
         return (weatherItems + sunTimelineItems).sortedBy { it.id }
     }
 
-    fun updateLocation(location: LatLng) {
-        _uiState.update { it.copy(location = location) }
-        forecast.refetch()
-        sunEvents.refetch()
-    }
-
-    fun updateReferenceTime(time: Instant) {
-        _uiState.update { it.copy(referenceTime = time) }
-        forecast.refetch()
-        sunEvents.refetch()
+    fun updateParams(newLocation: LatLng, newTime: Instant) {
+        val currentState = _uiState.value
+        if (currentState.location != newLocation || currentState.referenceTime != newTime) {
+            _uiState.update { it.copy(location = newLocation, referenceTime = newTime) }
+            forecast.refetch()
+            sunEvents.refetch()
+        }
     }
 }
