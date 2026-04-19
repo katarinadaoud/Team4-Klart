@@ -72,7 +72,17 @@ class LongTermForecastWidget : Widget {
                     CircularProgressIndicator(modifier = Modifier.size(24.dp))
                 }
 
-                else -> Text("Kunne ikke laste varsel")
+                is QueryState.Error -> {
+                    Text(
+                        text = stringResource(
+                            R.string.error_with_message,
+                            result.exception.message ?: ""
+                        ),
+                        modifier = Modifier.padding(MaterialTheme.spacing.cardPadding),
+                        color = MaterialTheme.colorScheme.error,
+                        style = MaterialTheme.typography.bodyMedium
+                    )
+                }
             }
         }
     }
@@ -83,7 +93,6 @@ class LongTermForecastWidget : Widget {
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            // Full Day Name (e.g. "Mandag")
             Text(
                 text = day.date.dayOfWeek.getDisplayName(TextStyle.FULL, Locale.getDefault())
                     .replaceFirstChar { it.uppercase() },
@@ -91,14 +100,12 @@ class LongTermForecastWidget : Widget {
                 style = MaterialTheme.typography.bodyLarge
             )
 
-            // Weather Icon
             Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.Center) {
                 day.symbol?.let {
                     WeatherSymbol(symbol = it, modifier = Modifier.size(24.dp))
                 }
             }
 
-            // Temperature Range: Min - Max in same font
             Text(
                 text = "${day.minTemp.toInt()}° - ${day.maxTemp.toInt()}°",
                 modifier = Modifier.weight(1.5f),

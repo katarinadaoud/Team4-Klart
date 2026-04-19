@@ -48,7 +48,6 @@ class TextForecastWidget : Widget {
             viewModel.updateParams(location, referenceTime)
         }
 
-        // Unified Styling Wrapper
         Surface(
             modifier = modifier,
             shape = MaterialTheme.shapes.medium,
@@ -86,7 +85,7 @@ class TextForecastWidget : Widget {
                     is QueryState.Success -> {
                         if (state.data.isEmpty()) {
                             Text(
-                                text = "No detailed forecast available for this area.",
+                                text = stringResource(R.string.no_forecast_for_area),
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )

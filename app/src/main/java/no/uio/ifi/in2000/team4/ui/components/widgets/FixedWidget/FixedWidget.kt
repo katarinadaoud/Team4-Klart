@@ -79,7 +79,6 @@ class FixedWidget : Widget {
 
                 is QueryState.Success -> {
                     Column(
-                        modifier = Modifier.padding(MaterialTheme.spacing.cardPadding),
                         verticalArrangement = Arrangement.Center,
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {

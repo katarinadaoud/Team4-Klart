@@ -15,7 +15,6 @@ import no.uio.ifi.in2000.team4.data.weather.repository.DayTextForecastRepository
 import org.maplibre.android.geometry.LatLng
 import java.time.Instant
 
-// --- PURE UI MODEL ---
 data class TextForecastUiModel(
     val title: String,
     val text: String
@@ -26,7 +25,6 @@ data class TextForecastUiState(
     val referenceTime: Instant = Instant.now()
 )
 
-// --- VIEWMODEL ---
 class TextForecastViewModel : ViewModel() {
     private val repository = DayTextForecastRepository()
 
@@ -43,7 +41,6 @@ class TextForecastViewModel : ViewModel() {
         scope = viewModelScope
     )
 
-    // Maps the Domain model strictly to our UI Model
     val forecastState: StateFlow<QueryState<List<TextForecastUiModel>>> = combine(
         forecastQuery.state,
         _uiState
@@ -68,7 +65,6 @@ class TextForecastViewModel : ViewModel() {
         initialValue = QueryState.Loading as QueryState<List<TextForecastUiModel>>
     )
 
-    // Single race-condition-free update function
     fun updateParams(newLocation: LatLng, newTime: Instant) {
         val current = _uiState.value
         if (current.location != newLocation || current.referenceTime != newTime) {

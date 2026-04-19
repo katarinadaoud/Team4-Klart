@@ -139,6 +139,9 @@
     <string name="country_ukraine">Ukraina</string>
     <string name="country_united_kingdom">Storbritannia</string>
 
+    <string name="no_forecast_for_area">No detailed forecast available for this area.</string>
+
+
     <!-- Weather symbol display names -->
     <string name="weather_symbol_clearsky_day">Clear sky</string>
     <string name="weather_symbol_clearsky_night">Clear sky</string>

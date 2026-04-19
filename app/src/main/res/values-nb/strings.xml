@@ -1,6 +1,4 @@
 <resources>
-    <string name="app_name">klrt</string>
-
     <string name="now">Nå</string>
 
     <!-- Navigation -->
@@ -140,6 +138,7 @@
     <string name="country_united_kingdom">Storbritannia</string>
 
     <!-- Weather symbol display names -->
+    <string name="no_forecast_for_area">Ingen varsel for dette området</string>
     <string name="weather_symbol_clearsky_day">Klarvær</string>
     <string name="weather_symbol_clearsky_night">Klarvær</string>
     <string name="weather_symbol_clearsky_polartwilight">Klarvær</string>
