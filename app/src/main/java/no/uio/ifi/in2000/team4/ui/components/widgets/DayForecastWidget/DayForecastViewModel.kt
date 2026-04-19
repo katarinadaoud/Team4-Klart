@@ -9,34 +9,43 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
+import no.uio.ifi.in2000.team4.R
 import no.uio.ifi.in2000.team4.data.query.Query
 import no.uio.ifi.in2000.team4.data.query.QueryState
-import no.uio.ifi.in2000.team4.data.weather.model.SunMovement
 import no.uio.ifi.in2000.team4.data.weather.model.WeatherDataPoint
+import no.uio.ifi.in2000.team4.data.weather.repository.SunEvent
 import no.uio.ifi.in2000.team4.data.weather.repository.SunpositionRepository
 import no.uio.ifi.in2000.team4.data.weather.repository.WeatherRepository
 import org.maplibre.android.geometry.LatLng
-import java.time.Duration
 import java.time.Instant
-import java.time.OffsetDateTime
+import java.time.ZoneId
+
+// --- PURE UI MODELS (No Compose!) ---
+
+sealed interface UiText {
+    data class DynamicString(val value: String) : UiText
+    class StringResource(val resId: Int, val args: List<Any> = emptyList()) : UiText
+}
+
+sealed interface IconType {
+    data class Weather(val symbolCode: String) : IconType
+    data object Sunrise : IconType
+    data object Sunset : IconType
+}
+
+data class TimelineCellModel(
+    val id: String,
+    val topText: UiText,
+    val bottomText: UiText,
+    val icon: IconType
+)
 
 data class DayForecastUiState(
     val referenceTime: Instant = Instant.now(),
     val location: LatLng = LatLng(0.0, 0.0)
 )
 
-sealed interface TimelineItem {
-    val time: Instant
-
-    data class Weather(
-        override val time: Instant,
-        val data: WeatherDataPoint,
-        val isNow: Boolean = false
-    ) : TimelineItem
-
-    data class Sunrise(override val time: Instant) : TimelineItem
-    data class Sunset(override val time: Instant) : TimelineItem
-}
+// --- VIEWMODEL ---
 
 class DayForecastWidgetViewModel : ViewModel() {
     private val weatherRepository = WeatherRepository()
@@ -46,27 +55,33 @@ class DayForecastWidgetViewModel : ViewModel() {
     val uiState: StateFlow<DayForecastUiState> = _uiState.asStateFlow()
 
     private val forecast = Query(
-        function = { weatherRepository.getLocationForecast(_uiState.value.location) },
+        function = {
+            weatherRepository.get24HourForecast(
+                _uiState.value.location,
+                _uiState.value.referenceTime
+            )
+        },
         scope = viewModelScope
     )
 
-    private val sunMovement = Query(
-        function = { sunpositionRepository.getSunMovement(_uiState.value.location) },
+    private val sunEvents = Query(
+        function = {
+            sunpositionRepository.getSunEventsFor24Hours(
+                _uiState.value.location,
+                _uiState.value.referenceTime
+            )
+        },
         scope = viewModelScope
     )
 
-    // 1. Declarative combine block matching directly on state types
-    val timelineState: StateFlow<QueryState<List<TimelineItem>>> = combine(
+    val timelineState: StateFlow<QueryState<List<TimelineCellModel>>> = combine(
         forecast.state,
-        sunMovement.state,
-        _uiState
-    ) { forecastState, sunState, uiState ->
+        sunEvents.state
+    ) { forecastState, sunState ->
         when {
             forecastState is QueryState.Error -> QueryState.Error(forecastState.exception)
             forecastState is QueryState.Success && sunState is QueryState.Success -> {
-                QueryState.Success(
-                    buildTimeline(forecastState.data, sunState.data, uiState.referenceTime)
-                )
+                QueryState.Success(buildTimeline(forecastState.data, sunState.data))
             }
 
             else -> QueryState.Loading
@@ -74,45 +89,62 @@ class DayForecastWidgetViewModel : ViewModel() {
     }.stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5000),
-        // 2. Initial cast automatically resolves all Compose "getValue" type inference issues
-        initialValue = QueryState.Loading as QueryState<List<TimelineItem>>
+        initialValue = QueryState.Loading as QueryState<List<TimelineCellModel>>
     )
 
-    // 3. Pure function: takes data, transforms it, and returns the strictly typed UI list
     private fun buildTimeline(
         weatherData: List<WeatherDataPoint>,
-        sunData: SunMovement,
-        referenceTime: Instant
-    ): List<TimelineItem> {
-        val endOfWindow = referenceTime.plus(Duration.ofHours(24))
+        sunData: List<SunEvent>
+    ): List<TimelineCellModel> {
+        val weatherItems = weatherData.mapIndexed { index, data ->
+            val localTime = Instant.parse(data.time).atZone(ZoneId.systemDefault())
 
-        val weatherItems = weatherData
-            .map { it to Instant.parse(it.time) }
-            .filter { (_, time) -> time.isBefore(endOfWindow) }
-            .mapIndexed { index, (data, time) -> TimelineItem.Weather(time, data, index == 0) }
+            TimelineCellModel(
+                id = data.time,
+                topText = if (index == 0) UiText.StringResource(R.string.now)
+                else UiText.DynamicString(localTime.hour.toString()),
+                bottomText = UiText.StringResource(
+                    R.string.format_temperature_celsius,
+                    listOf(data.temperature)
+                ),
+                icon = data.weatherSymbol?.let { IconType.Weather(it.name) } ?: IconType.Weather("")
+            )
+        }
 
-        val sunriseItems = sunData.sunriseTimes
-            .map { OffsetDateTime.parse(it).toInstant() }
-            .filter { it.isAfter(referenceTime) && it.isBefore(endOfWindow) }
-            .map { TimelineItem.Sunrise(it) }
+        val sunTimelineItems = sunData.map { event ->
+            val localTime = event.time.atZone(ZoneId.systemDefault())
+            val timeString = "%02d:%02d".format(localTime.hour, localTime.minute)
 
-        val sunsetItems = sunData.sunsetTimes
-            .map { OffsetDateTime.parse(it).toInstant() }
-            .filter { it.isAfter(referenceTime) && it.isBefore(endOfWindow) }
-            .map { TimelineItem.Sunset(it) }
+            when (event) {
+                is SunEvent.Sunrise -> TimelineCellModel(
+                    id = "${event.time}_sunrise", // Time first for perfect sorting!
+                    topText = UiText.DynamicString(timeString),
+                    bottomText = UiText.StringResource(R.string.astronomy_sunrise),
+                    icon = IconType.Sunrise
+                )
 
-        return (weatherItems + sunriseItems + sunsetItems).sortedBy { it.time }
+                is SunEvent.Sunset -> TimelineCellModel(
+                    id = "${event.time}_sunset", // Time first for perfect sorting!
+                    topText = UiText.DynamicString(timeString),
+                    bottomText = UiText.StringResource(R.string.astronomy_sunset),
+                    icon = IconType.Sunset
+                )
+            }
+        }
+
+        // Now alphabetical sorting works exactly like chronological sorting
+        return (weatherItems + sunTimelineItems).sortedBy { it.id }
     }
 
     fun updateLocation(location: LatLng) {
         _uiState.update { it.copy(location = location) }
         forecast.refetch()
-        sunMovement.refetch()
+        sunEvents.refetch()
     }
 
     fun updateReferenceTime(time: Instant) {
         _uiState.update { it.copy(referenceTime = time) }
         forecast.refetch()
-        sunMovement.refetch()
+        sunEvents.refetch()
     }
 }

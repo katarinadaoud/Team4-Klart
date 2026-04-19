@@ -9,7 +9,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.WbSunny
 import androidx.compose.material.icons.filled.WbTwilight
@@ -29,12 +29,19 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import no.uio.ifi.in2000.team4.R
 import no.uio.ifi.in2000.team4.data.query.QueryState
+import no.uio.ifi.in2000.team4.data.weather.model.WeatherSymbolCode
 import no.uio.ifi.in2000.team4.ui.components.WeatherSymbol
 import no.uio.ifi.in2000.team4.ui.theme.spacing
 import org.maplibre.android.geometry.LatLng
 import java.time.Instant
-import java.time.ZoneId
 
+@Composable
+fun UiText.asString(): String {
+    return when (this) {
+        is UiText.DynamicString -> this.value
+        is UiText.StringResource -> stringResource(id = this.resId, *this.args.toTypedArray())
+    }
+}
 
 class DayForecastWidget : Widget {
     override val name = "24 Hour Forecast"
@@ -57,7 +64,6 @@ class DayForecastWidget : Widget {
         referenceTime: Instant,
         viewModel: DayForecastWidgetViewModel = viewModel()
     ) {
-        // 1. Collect the timeline state from the ViewModel
         val timelineState by viewModel.timelineState.collectAsStateWithLifecycle()
 
         LaunchedEffect(location) {
@@ -68,7 +74,6 @@ class DayForecastWidget : Widget {
             viewModel.updateReferenceTime(referenceTime)
         }
 
-        // 2. Handle the Loading, Error, and Success states
         when (val result = timelineState) {
             is QueryState.Loading -> {
                 Box(
@@ -99,60 +104,45 @@ class DayForecastWidget : Widget {
                     contentPadding = PaddingValues(MaterialTheme.spacing.cardPadding),
                     horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.cardGap)
                 ) {
-                    // 3. result.data is now safely unwrapped
-                    itemsIndexed(result.data) { _, item ->
-                        val localTime = item.time.atZone(ZoneId.systemDefault())
+                    items(items = result.data, key = { it.id }) { item ->
+                        val time = item.topText.asString()
+                        val temperature = item.bottomText.asString()
 
-                        val topText: String
-                        val bottomText: String
-                        val iconContent: @Composable () -> Unit
+                        TimelineCell(
+                            topText = time,
+                            bottomText = temperature,
+                            icon = {
+                                // NASTY , but sunset and sunrise at not weather symbols
+                                when (item.icon) {
+                                    is IconType.Weather -> {
+                                        if (item.icon.symbolCode.isNotEmpty()) {
+                                            WeatherSymbol(
+                                                modifier = Modifier.size(24.dp),
+                                                // Convert string back to enum for your WeatherSymbol component
+                                                symbol = WeatherSymbolCode.valueOf(item.icon.symbolCode)
+                                            )
+                                        }
+                                    }
 
-                        when (item) {
-                            is TimelineItem.Weather -> {
-                                topText =
-                                    if (item.isNow) stringResource(R.string.now) else localTime.hour.toString()
-                                bottomText = stringResource(
-                                    R.string.format_temperature_celsius,
-                                    item.data.temperature
-                                )
-                                iconContent = {
-                                    item.data.weatherSymbol?.let {
-                                        WeatherSymbol(modifier = Modifier.size(24.dp), symbol = it)
+                                    is IconType.Sunrise -> {
+                                        Icon(
+                                            imageVector = Icons.Filled.WbSunny,
+                                            contentDescription = temperature, //NOPE, works but not right
+                                            modifier = Modifier.size(24.dp),
+                                            tint = MaterialTheme.colorScheme.onSurface
+                                        )
+                                    }
+
+                                    is IconType.Sunset -> {
+                                        Icon(
+                                            imageVector = Icons.Filled.WbTwilight,
+                                            contentDescription = temperature, //NOPE, works but not right
+                                            modifier = Modifier.size(24.dp),
+                                            tint = MaterialTheme.colorScheme.onSurface
+                                        )
                                     }
                                 }
                             }
-
-                            is TimelineItem.Sunrise -> {
-                                topText = "%02d:%02d".format(localTime.hour, localTime.minute)
-                                bottomText = stringResource(R.string.astronomy_sunrise)
-                                iconContent = {
-                                    Icon(
-                                        imageVector = Icons.Filled.WbSunny,
-                                        contentDescription = stringResource(R.string.astronomy_sunrise),
-                                        modifier = Modifier.size(24.dp),
-                                        tint = MaterialTheme.colorScheme.onSurface
-                                    )
-                                }
-                            }
-
-                            is TimelineItem.Sunset -> {
-                                topText = "%02d:%02d".format(localTime.hour, localTime.minute)
-                                bottomText = stringResource(R.string.astronomy_sunset)
-                                iconContent = {
-                                    Icon(
-                                        imageVector = Icons.Filled.WbTwilight,
-                                        contentDescription = stringResource(R.string.astronomy_sunset),
-                                        modifier = Modifier.size(24.dp),
-                                        tint = MaterialTheme.colorScheme.onSurface
-                                    )
-                                }
-                            }
-                        }
-
-                        TimelineCell(
-                            topText = topText,
-                            bottomText = bottomText,
-                            icon = iconContent
                         )
                     }
                 }
