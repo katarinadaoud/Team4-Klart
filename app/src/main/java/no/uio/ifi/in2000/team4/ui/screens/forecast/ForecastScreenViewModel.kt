@@ -2,6 +2,7 @@ package no.uio.ifi.in2000.team4.ui.screens.forecast
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -10,15 +11,18 @@ import no.uio.ifi.in2000.team4.data.query.Query
 import no.uio.ifi.in2000.team4.data.weather.repository.WeatherRepository
 import no.uio.ifi.in2000.team4.ui.utils.location.OSLO
 import org.maplibre.android.geometry.LatLng
+import javax.inject.Inject
 
 data class LocationState(
     val locationName: String? = null,
     val location: LatLng = OSLO,
 )
 
+@HiltViewModel
+class ForecastScreenViewModel @Inject constructor(
+    private val repository: WeatherRepository
 
-class ForecastScreenViewModel : ViewModel() {
-    private val repository = WeatherRepository()
+) : ViewModel() {
 
     private val _locationState = MutableStateFlow(LocationState())
     val locationState: StateFlow<LocationState> = _locationState.asStateFlow()

@@ -30,6 +30,7 @@ import java.time.Instant
 import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
 import java.time.temporal.ChronoUnit
+import javax.inject.Inject
 
 private const val ANIMATION_STEP_COUNT = 12
 private const val ANIMATION_INTERVAL_MS = 1000L
@@ -84,11 +85,13 @@ data class MapUiState(
         }
 }
 
-class MapScreenViewModel : ViewModel() {
+class MapScreenViewModel @Inject constructor(
+    private val weatherRepository: WeatherRepository
+) : ViewModel() {
 
     private val alertsRepository = AlertsRepository()
     private val locationRepository = LocationRepository()
-    private val weatherRepository = WeatherRepository()
+//    private val weatherRepository = WeatherRepository()
 
     private val _uiState = MutableStateFlow(MapUiState())
     val uiState: StateFlow<MapUiState> = _uiState.asStateFlow()

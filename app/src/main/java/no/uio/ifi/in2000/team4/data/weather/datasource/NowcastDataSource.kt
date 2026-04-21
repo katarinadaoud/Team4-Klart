@@ -7,9 +7,12 @@ import no.uio.ifi.in2000.team4.data.network.KtorClient.client
 import no.uio.ifi.in2000.team4.data.weather.dto.ForecastResponseDto
 import no.uio.ifi.in2000.team4.ui.utils.location.limitedPrecision
 import org.maplibre.android.geometry.LatLng
+import javax.inject.Inject
 import kotlin.math.roundToInt
 
-class NowcastDataSource {
+class NowcastDataSource @Inject constructor(
+
+) {
 
     suspend fun getWeatherData(coordinates: LatLng): ForecastResponseDto {
         val reducedPrecision = coordinates.limitedPrecision(4)
