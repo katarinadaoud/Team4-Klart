@@ -42,8 +42,20 @@ class WeatherShaderBridge {
         nwX: Float, nwY: Float,
     )
 
-    /** Upload a greyscale PNG (one byte per pixel, row-major) to GPU. */
+    /** Upload a greyscale PNG (one byte per pixel, row-major) to the current texture slot. */
     external fun nativeSetTexture(width: Int, height: Int, pixels: ByteArray)
+
+    /** Upload a greyscale PNG to the *next* texture slot (cross-fade target). */
+    external fun nativeSetNextTexture(width: Int, height: Int, pixels: ByteArray)
+
+    /** Set the cross-fade blend factor: 0.0 = current texture, 1.0 = next texture. */
+    external fun nativeSetBlendFactor(t: Float)
+
+    /** Swap current and next texture IDs and reset blend factor to 0. */
+    external fun nativeSwapTextures()
+
+    /** Show or hide the shader layer. When hidden, render() returns immediately. */
+    external fun nativeSetVisible(visible: Boolean)
 
     companion object {
         /** MapLibre style layer id used by this custom layer. */

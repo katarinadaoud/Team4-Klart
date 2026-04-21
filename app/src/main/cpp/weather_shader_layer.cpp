@@ -55,6 +55,8 @@ static const GLchar *fragmentShaderSource = R"GLSL(
 precision mediump float;
 varying vec2 v_texCoord;
 uniform sampler2D u_weatherTexture;
+uniform sampler2D u_nextWeatherTexture;
+uniform float u_t;  // cross-fade blend factor: 0.0 = current, 1.0 = next
 
 vec3 radarColor(float t) {
     vec3 c0 = vec3(0.53, 0.52, 0.98);
@@ -91,7 +93,9 @@ float gaussian(sampler2D tex, vec2 uv) {
 }
 
 void main() {
-    float t = gaussian(u_weatherTexture, v_texCoord);
+    float tA = gaussian(u_weatherTexture, v_texCoord);
+    float tB = gaussian(u_nextWeatherTexture, v_texCoord);
+    float t  = mix(tA, tB, u_t);
 
     float alpha = min(smoothstep(0.08, 0.45, t), 0.725);
     gl_FragColor = vec4(radarColor(t), alpha);
@@ -157,9 +161,15 @@ public:
     float neX = 0.5333f, neY = 0.2810f;
     float nwX = 0.5278f, nwY = 0.2810f;
 
-    // Texture set from Kotlin via JNI.  Until the real PNG arrives we
-    // bind a 1x1 placeholder so `render()` has something valid to sample.
+    // Two textures for cross-fade animation.  textureId is the "current"
+    // frame and nextTextureId is the "next" frame; the fragment shader
+    // blends between them using blendFactor (0.0 = current, 1.0 = next).
+    // Until the real PNGs arrive we bind a 1x1 placeholder so render()
+    // has something valid to sample on both texture units.
     GLuint textureId = 0;
+    GLuint nextTextureId = 0;
+    float blendFactor = 0.0f;
+    bool visible = true;
     bool hasTexture = false;
 
     // MapLibre calls initialize() before making the GL context current,
@@ -194,10 +204,13 @@ public:
         loc_aTexCoord = glGetAttribLocation(program, "a_texCoord");
         loc_uProjectionMatrix = glGetUniformLocation(program, "u_projectionMatrix");
         loc_uWeatherTexture = glGetUniformLocation(program, "u_weatherTexture");
+        loc_uNextWeatherTexture = glGetUniformLocation(program, "u_nextWeatherTexture");
+        loc_uBlendFactor = glGetUniformLocation(program, "u_t");
         loc_uWorldSize = glGetUniformLocation(program, "u_worldSize");
 
-        LOGI("Uniform locations: proj=%d tex=%d worldSize=%d",
-             loc_uProjectionMatrix, loc_uWeatherTexture, loc_uWorldSize);
+        LOGI("Uniform locations: proj=%d tex=%d nextTex=%d blend=%d worldSize=%d",
+             loc_uProjectionMatrix, loc_uWeatherTexture,
+             loc_uNextWeatherTexture, loc_uBlendFactor, loc_uWorldSize);
 
         // Shader objects are only needed until the program is linked; GL
         // ref-counts them so it's safe to delete now.
@@ -240,19 +253,24 @@ public:
     // black.  Kept as a safety net even though the real texture usually
     // arrives within ~30 ms of setupGL().
     void createFallbackTexture() {
-        GLubyte pixel[] = {255};
-        if (textureId == 0) {
-            glGenTextures(1, &textureId);
+        GLubyte pixel[] = {0};  // transparent black — no precipitation
+        GLuint textures[2] = {textureId, nextTextureId};
+        for (int i = 0; i < 2; i++) {
+            if (textures[i] == 0) {
+                glGenTextures(1, &textures[i]);
+            }
+            glBindTexture(GL_TEXTURE_2D, textures[i]);
+            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
+            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+            glTexImage2D(GL_TEXTURE_2D, 0, GL_LUMINANCE, 1, 1, 0,
+                         GL_LUMINANCE, GL_UNSIGNED_BYTE, pixel);
         }
-        glBindTexture(GL_TEXTURE_2D, textureId);
-        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
-        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
-        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
-        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
-        glTexImage2D(GL_TEXTURE_2D, 0, GL_LUMINANCE, 1, 1, 0,
-                     GL_LUMINANCE, GL_UNSIGNED_BYTE, pixel);
+        textureId = textures[0];
+        nextTextureId = textures[1];
         hasTexture = true;
-        LOGI("Fallback texture created (1x1 placeholder)");
+        LOGI("Fallback textures created (two 1x1 placeholders)");
     }
 
     void render(const mbgl::style::CustomLayerRenderParameters &params) override {
@@ -260,6 +278,7 @@ public:
             setupGL();
         }
         if (!initialized) return;
+        if (!visible) return;
 
         if (!hasTexture) {
             createFallbackTexture();
@@ -283,6 +302,12 @@ public:
         glActiveTexture(GL_TEXTURE0);
         glBindTexture(GL_TEXTURE_2D, textureId);
         glUniform1i(loc_uWeatherTexture, 0);
+
+        glActiveTexture(GL_TEXTURE1);
+        glBindTexture(GL_TEXTURE_2D, nextTextureId);
+        glUniform1i(loc_uNextWeatherTexture, 1);
+
+        glUniform1f(loc_uBlendFactor, blendFactor);
 
         glBindBuffer(GL_ARRAY_BUFFER, vbo);
 
@@ -312,6 +337,8 @@ public:
         program = 0;
         vbo = 0;
         textureId = 0;
+        nextTextureId = 0;
+        blendFactor = 0.0f;
         hasTexture = false;
     }
 
@@ -329,6 +356,11 @@ public:
             glDeleteTextures(1, &textureId);
             textureId = 0;
         }
+        if (nextTextureId != 0) {
+            glDeleteTextures(1, &nextTextureId);
+            nextTextureId = 0;
+        }
+        blendFactor = 0.0f;
         initialized = false;
         hasTexture = false;
     }
@@ -342,6 +374,8 @@ private:
     GLint loc_aTexCoord = -1;
     GLint loc_uProjectionMatrix = -1;
     GLint loc_uWeatherTexture = -1;
+    GLint loc_uNextWeatherTexture = -1;
+    GLint loc_uBlendFactor = -1;
     GLint loc_uWorldSize = -1;
 };
 
@@ -415,6 +449,64 @@ Java_no_uio_ifi_in2000_team4_ui_screens_map_shader_WeatherShaderBridge_nativeSet
     // JNI_ABORT = don't copy changes back; we only read the array.
     env->ReleaseByteArrayElements(pixels, data, JNI_ABORT);
     LOGI("Texture uploaded: id=%u", layerHost->textureId);
+}
+
+JNIEXPORT void JNICALL
+Java_no_uio_ifi_in2000_team4_ui_screens_map_shader_WeatherShaderBridge_nativeSetNextTexture(
+        JNIEnv *env, jobject /*obj*/,
+        jint width, jint height, jbyteArray pixels) {
+    if (!layerHost) return;
+
+    jbyte *data = env->GetByteArrayElements(pixels, nullptr);
+    jsize len = env->GetArrayLength(pixels);
+
+    LOGI("nativeSetNextTexture: %dx%d, %d bytes", width, height, len);
+
+    if (layerHost->nextTextureId == 0) {
+        glGenTextures(1, &layerHost->nextTextureId);
+    }
+    glBindTexture(GL_TEXTURE_2D, layerHost->nextTextureId);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+
+    glTexImage2D(GL_TEXTURE_2D, 0, GL_LUMINANCE, width, height, 0,
+                 GL_LUMINANCE, GL_UNSIGNED_BYTE, data);
+
+    env->ReleaseByteArrayElements(pixels, data, JNI_ABORT);
+    LOGI("Next texture uploaded: id=%u", layerHost->nextTextureId);
+}
+
+JNIEXPORT void JNICALL
+Java_no_uio_ifi_in2000_team4_ui_screens_map_shader_WeatherShaderBridge_nativeSetBlendFactor(
+        JNIEnv * /*env*/, jobject /*obj*/,
+        jfloat t) {
+    if (!layerHost) return;
+    layerHost->blendFactor = t;
+}
+
+JNIEXPORT void JNICALL
+Java_no_uio_ifi_in2000_team4_ui_screens_map_shader_WeatherShaderBridge_nativeSwapTextures(
+        JNIEnv * /*env*/, jobject /*obj*/) {
+    if (!layerHost) return;
+    // Promote "next" to "current" — the GL texture IDs swap so the next
+    // frame's pixels become the current sampling source without re-upload.
+    GLuint tmp = layerHost->textureId;
+    layerHost->textureId = layerHost->nextTextureId;
+    layerHost->nextTextureId = tmp;
+    layerHost->blendFactor = 0.0f;
+    LOGI("Textures swapped: current=%u next=%u", layerHost->textureId, layerHost->nextTextureId);
+}
+
+
+JNIEXPORT void JNICALL
+Java_no_uio_ifi_in2000_team4_ui_screens_map_shader_WeatherShaderBridge_nativeSetVisible(
+        JNIEnv * /*env*/, jobject /*obj*/,
+        jboolean vis) {
+    if (!layerHost) return;
+    layerHost->visible = vis;
+    LOGI("Visible set to %d", vis);
 }
 
 } // extern "C"

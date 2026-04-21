@@ -80,3 +80,19 @@ fun updateShaderBounds(sw: LngLat, se: LngLat, ne: LngLat, nw: LngLat) {
 fun updateShaderTexture(width: Int, height: Int, greyscalePixels: ByteArray) {
     bridge?.nativeSetTexture(width, height, greyscalePixels)
 }
+
+fun updateShaderNextTexture(width: Int, height: Int, greyscalePixels: ByteArray) {
+    bridge?.nativeSetNextTexture(width, height, greyscalePixels)
+}
+
+fun setShaderVisible(visible: Boolean) {
+    bridge?.nativeSetVisible(visible)
+}
+
+fun updateShaderBlendFactor(t: Float) {
+    bridge?.nativeSetBlendFactor(t)
+}
+
+fun swapShaderTextures() {
+    bridge?.nativeSwapTextures()
+}

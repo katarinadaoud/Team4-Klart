@@ -21,12 +21,14 @@ enum class WmsLayer(
 
     TEMPERATURE(
         displayName = "Temperatur",
-        layerName = "air_temperature_2m_meps_det_vdiv_2_5km_calculations"
+        layerName = "air_temperature_2m_meps_det_vdiv_2_5km_calculations",
+        styleName = "Blue-red_temperature_gradient"
     ),
 
     WIND(
         displayName = "Vind",
-        layerName = "wind_10m_vector_meps_det_vdiv_2_5km_calculations"
+        layerName = "wind_10m_vector_meps_det_vdiv_2_5km_calculations",
+        styleName = "wind_barb"
     );
 
     /**
@@ -39,7 +41,7 @@ enum class WmsLayer(
         val timeParam = if (time != null) "&time=$time" else ""
         return "$BASE_URL" +
                 "&layers=$layerName" +
-                "&styles=" +
+                "&styles=$styleName" +
                 timeParam +
                 "&$TILE_PARAMS"
     }

@@ -20,6 +20,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameMillis
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -37,7 +38,11 @@ import no.uio.ifi.in2000.team4.ui.screens.map.components.MapSearchBar
 import no.uio.ifi.in2000.team4.ui.screens.map.components.PlaceWeatherCard
 import no.uio.ifi.in2000.team4.ui.screens.map.components.TimelineScrubber
 import no.uio.ifi.in2000.team4.ui.screens.map.shader.addShaderLayer
+import no.uio.ifi.in2000.team4.ui.screens.map.shader.setShaderVisible
+import no.uio.ifi.in2000.team4.ui.screens.map.shader.swapShaderTextures
+import no.uio.ifi.in2000.team4.ui.screens.map.shader.updateShaderBlendFactor
 import no.uio.ifi.in2000.team4.ui.screens.map.shader.updateShaderBounds
+import no.uio.ifi.in2000.team4.ui.screens.map.shader.updateShaderNextTexture
 import no.uio.ifi.in2000.team4.ui.screens.map.shader.updateShaderTexture
 import no.uio.ifi.in2000.team4.ui.utils.location.OSLO
 import org.maplibre.android.camera.CameraPosition
@@ -120,42 +125,111 @@ fun MapScreen(
         )
     }
 
-    // Set shader bounds once when the animation data arrives.
+    // Set shader bounds and upload initial textures when animation data arrives.
+    // When animation is null (temperature, wind, farevarsler), hide the shader
+    // so it doesn't cover the base map or WMS RasterLayer.
     LaunchedEffect(weatherAnimation, shaderLayerReady) {
         if (!shaderLayerReady) return@LaunchedEffect
-        val anim = weatherAnimation ?: return@LaunchedEffect
-        mapView.queueEvent {
-            updateShaderBounds(anim.sw, anim.se, anim.ne, anim.nw)
+        val anim = weatherAnimation
+        if (anim == null) {
+            mapView.queueEvent { setShaderVisible(false) }
+            mapLibreMap?.triggerRepaint()
+            return@LaunchedEffect
         }
-    }
-
-    // Upload the current frame's texture whenever the time index changes.
-    // This drives both manual scrubbing and the play-loop animation.
-    // triggerRepaint() tells MapLibre the scene changed so it re-renders;
-    // without it the custom layer's render() is never called again when the
-    // map camera is static.
-    LaunchedEffect(currentTimeIndex, weatherAnimation, shaderLayerReady) {
-        if (!shaderLayerReady) return@LaunchedEffect
-        val anim = weatherAnimation ?: return@LaunchedEffect
-        val frame = anim.frames.getOrNull(currentTimeIndex) ?: return@LaunchedEffect
+        val first = anim.frames.getOrNull(0) ?: return@LaunchedEffect
+        val second = anim.frames.getOrNull(1) ?: first
         mapView.queueEvent {
-            updateShaderTexture(frame.width, frame.height, frame.pixels)
+            setShaderVisible(true)
+            updateShaderBounds(anim.sw, anim.se, anim.ne, anim.nw)
+            updateShaderTexture(first.width, first.height, first.pixels)
+            updateShaderNextTexture(second.width, second.height, second.pixels)
+            updateShaderBlendFactor(0f)
         }
         mapLibreMap?.triggerRepaint()
     }
 
-    // Update layers when selection or time changes
+    // Hard-swap on manual seek (no cross-fade, instant jump).
+    LaunchedEffect(currentTimeIndex, weatherAnimation, shaderLayerReady) {
+        if (!shaderLayerReady) return@LaunchedEffect
+        val anim = weatherAnimation ?: return@LaunchedEffect
+        if (uiState.isPlaying) return@LaunchedEffect  // play loop handles its own uploads
+        val frame = anim.frames.getOrNull(currentTimeIndex) ?: return@LaunchedEffect
+        val next = anim.frames.getOrNull((currentTimeIndex + 1) % anim.frames.size) ?: frame
+        mapView.queueEvent {
+            updateShaderTexture(frame.width, frame.height, frame.pixels)
+            updateShaderNextTexture(next.width, next.height, next.pixels)
+            updateShaderBlendFactor(0f)
+        }
+        mapLibreMap?.triggerRepaint()
+    }
+
+    // Cross-fade animation loop: when playing, smoothly blend u_t from 0→1
+    // over ANIMATION_INTERVAL_MS, then swap textures, advance index, load
+    // the next frame, and repeat.
+    val isPlaying = uiState.isPlaying
+    LaunchedEffect(isPlaying, weatherAnimation, shaderLayerReady) {
+        if (!isPlaying || !shaderLayerReady) return@LaunchedEffect
+        val anim = weatherAnimation ?: return@LaunchedEffect
+        if (anim.frames.size < 2) return@LaunchedEffect
+
+        val intervalMs = ANIMATION_INTERVAL_MS
+        val stepMs = 16L  // ~60 fps blend updates
+
+        while (true) {
+            val startTime = withFrameMillis { it }
+            var elapsed = 0L
+
+            // Animate u_t from 0 → 1
+            while (elapsed < intervalMs) {
+                withFrameMillis { frameTime ->
+                    elapsed = frameTime - startTime
+                    val t = (elapsed.toFloat() / intervalMs).coerceIn(0f, 1f)
+                    mapView.queueEvent { updateShaderBlendFactor(t) }
+                    mapLibreMap?.triggerRepaint()
+                }
+            }
+
+            // Advance to next frame: swap textures and load the upcoming frame
+            val state = viewModel.uiState.value
+            val nextIndex = (state.currentTimeIndex + 1) % anim.frames.size
+            val upcomingIndex = (nextIndex + 1) % anim.frames.size
+            val upcoming = anim.frames[upcomingIndex]
+
+            mapView.queueEvent {
+                swapShaderTextures()
+                updateShaderNextTexture(upcoming.width, upcoming.height, upcoming.pixels)
+            }
+            mapLibreMap?.triggerRepaint()
+
+            viewModel.seekTo(nextIndex)
+        }
+    }
+
+    // Update layers when selection or time changes.
+    // Precipitation: shader handles rendering — no WMS raster needed.
+    // Temperature/Wind: MapLibre RasterLayer with Victoria WMS tiles.
+    // Farevarsler: alert polygons only, no weather overlay.
+    //
+    // Debounce: switching layers changes both activeLayer and currentTime
+    // in quick succession; without the delay the first replaceWeatherLayer
+    // call's tiles get cancelled by the second call before they load.
     LaunchedEffect(activeLayer, currentTime, alertsGeoJson) {
+        kotlinx.coroutines.delay(150)
         mapLibreMap?.style?.let { style ->
-            if (wmsLayer != null) {
-//                removeShaderLayer(style)
-                replaceWeatherLayer(style, wmsLayer, currentTime)
-                removeAlertsLayer(style)
-            } else {
-                removeWeatherLayer(style)
-//                removeShaderLayer(style)
-                if (alertsGeoJson != null) {
-                    updateAlertsLayer(style, alertsGeoJson)
+            when (activeLayer) {
+                MapLayer.PRECIPITATION -> {
+                    removeWeatherLayer(style)
+                    removeAlertsLayer(style)
+                }
+                MapLayer.TEMPERATURE, MapLayer.WIND -> {
+                    replaceWeatherLayer(style, wmsLayer!!, currentTime)
+                    removeAlertsLayer(style)
+                }
+                MapLayer.FAREVARSLER -> {
+                    removeWeatherLayer(style)
+                    if (alertsGeoJson != null) {
+                        updateAlertsLayer(style, alertsGeoJson)
+                    }
                 }
             }
         }
@@ -291,7 +365,6 @@ fun MapScreen(
 }
 
 private fun addWeatherLayer(style: Style, layer: WmsLayer, time: String?) {
-    return
     val source = RasterSource(
         WEATHER_SOURCE_ID,
         TileSet("2.1.0", layer.buildUrlTemplate(time)),
@@ -299,11 +372,11 @@ private fun addWeatherLayer(style: Style, layer: WmsLayer, time: String?) {
     )
     style.addSource(source)
 
-    val layer = RasterLayer(WEATHER_LAYER_ID, WEATHER_SOURCE_ID).withProperties(
+    val rasterLayer = RasterLayer(WEATHER_LAYER_ID, WEATHER_SOURCE_ID).withProperties(
         PropertyFactory.rasterOpacity(0.5f),
         PropertyFactory.rasterResampling(Property.RASTER_RESAMPLING_LINEAR),
     )
-    style.addLayer(layer)
+    style.addLayer(rasterLayer)
 }
 
 private fun removeWeatherLayer(style: Style) {

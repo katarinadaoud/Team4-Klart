@@ -33,7 +33,7 @@ import java.time.format.DateTimeFormatter
 import java.time.temporal.ChronoUnit
 
 private const val ANIMATION_STEP_COUNT = 12
-private const val ANIMATION_INTERVAL_MS = 1000L
+const val ANIMATION_INTERVAL_MS = 1000L
 
 /**
  * All available map layers: WMS weather overlays and the farevarsler polygon layer.
@@ -99,7 +99,6 @@ class MapScreenViewModel : ViewModel() {
     private val _uiState = MutableStateFlow(MapUiState())
     val uiState: StateFlow<MapUiState> = _uiState.asStateFlow()
 
-    private var animationJob: Job? = null
     private var textureJob: Job? = null
 
     private val defaultPlace = Place(
@@ -161,12 +160,23 @@ class MapScreenViewModel : ViewModel() {
      * Frame cycling (play/pause/seek) only changes [MapUiState.currentTimeIndex]
      * — it never re-fetches.  The MapScreen observes the index and uploads the
      * matching frame to the GPU.
+     *
+     * Only precipitation uses the custom shader pipeline (greyscale + blur +
+     * color ramp).  Temperature and wind use MapLibre's native RasterLayer
+     * with Victoria WMS tiles — no shader involved.
      */
     private fun fetchWeatherAnimation() {
-        val state = _uiState.value
-        if (state.wmsLayer == null) return
-
         textureJob?.cancel()
+
+        val state = _uiState.value
+
+        // Only precipitation uses the custom shader pipeline
+        if (state.activeLayer != MapLayer.PRECIPITATION) {
+            _uiState.update { it.copy(weatherAnimation = null, currentTimeIndex = 0) }
+            generateTimeSteps()
+            return
+        }
+
         textureJob = viewModelScope.launch {
             try {
                 // TODO: replace with WeatherShaderDatasource.fetch(layerId)
@@ -263,24 +273,9 @@ class MapScreenViewModel : ViewModel() {
 
     fun play() {
         _uiState.update { it.copy(isPlaying = true) }
-        animationJob?.cancel()
-        animationJob = viewModelScope.launch {
-            while (true) {
-                delay(ANIMATION_INTERVAL_MS)
-                val shouldStop = _uiState.value.let {
-                    !it.isPlaying || it.timeSteps.isEmpty()
-                }
-                if (shouldStop) break
-                _uiState.update { state ->
-                    val next = (state.currentTimeIndex + 1) % state.timeSteps.size
-                    state.copy(currentTimeIndex = next)
-                }
-            }
-        }
     }
 
     fun pause() {
-        animationJob?.cancel()
         _uiState.update { it.copy(isPlaying = false) }
     }
 

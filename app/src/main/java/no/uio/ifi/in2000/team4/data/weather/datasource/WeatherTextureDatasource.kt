@@ -46,6 +46,7 @@ object WeatherTextureDatasource {
      * The 4 render corners are derived once from the shared diagonal — SE
      * and NW are axis-swaps of SW and NE (see [WeatherAnimationSource] for
      * why this works).
+     *
      */
     suspend fun fetch(source: WeatherAnimationSource): WeatherAnimation {
         val sw = source.southWest
@@ -100,4 +101,5 @@ object WeatherTextureDatasource {
         }
         return grey
     }
+
 }
