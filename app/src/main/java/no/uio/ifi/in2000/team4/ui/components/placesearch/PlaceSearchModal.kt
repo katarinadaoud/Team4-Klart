@@ -29,10 +29,12 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import kotlinx.coroutines.launch
+import no.uio.ifi.in2000.team4.R
 import no.uio.ifi.in2000.team4.data.geocoding.models.Place
 import no.uio.ifi.in2000.team4.data.query.QueryState
 import no.uio.ifi.in2000.team4.ui.components.placesearch.components.PlaceRow
@@ -112,7 +114,9 @@ fun PlaceSearchContent(
                     modifier = Modifier.testTag("input"),
                     value = state.term,
                     onValueChange = onTermChange,
-                    placeholder = { Text("Search") }
+                    placeholder = {
+                        Text(stringResource(R.string.search_placeholder))
+                    }
                 )
 
                 if (state.isFetching) {
@@ -129,7 +133,10 @@ fun PlaceSearchContent(
                 modifier = Modifier.testTag("close"),
                 onClick = onDismissRequest
             ) {
-                Icon(imageVector = Icons.Filled.Close, contentDescription = "Close")
+                Icon(
+                    imageVector = Icons.Filled.Close,
+                    contentDescription = stringResource(R.string.cd_close)
+                )
             }
         }
 
@@ -156,7 +163,7 @@ fun PlaceSearchContent(
 
             is QueryState.Error -> {
                 Text(
-                    "Error: ${results.exception.message}",
+                    stringResource(R.string.error_with_message, results.exception.message ?: ""),
                     modifier = Modifier.testTag("error"),
                     color = MaterialTheme.colorScheme.error
                 )

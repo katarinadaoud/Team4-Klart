@@ -13,6 +13,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import no.uio.ifi.in2000.team4.data.weather.model.WeatherDataPoint
 import java.time.Instant
@@ -32,14 +33,21 @@ fun ForecastCard(dataPoint: WeatherDataPoint) {
             .padding(16.dp)
     ) {
         Column {
-            Text(formatTime(dataPoint.time), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.outline)
-            Text(dataPoint.weatherSymbol?.displayName() ?: "", style = MaterialTheme.typography.bodyMedium)
+            Text(
+                formatTime(dataPoint.time),
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.outline
+            )
+            Text(
+                dataPoint.weatherSymbol?.let { stringResource(it.displayNameRes()) } ?: "",
+                style = MaterialTheme.typography.bodyMedium
+            )
         }
         Text("${dataPoint.temperature.toInt()}°", style = MaterialTheme.typography.displaySmall)
     }
 }
 
 fun formatTime(time: String): String {
-    val formatter = DateTimeFormatter.ofPattern("HH:mm").withZone(ZoneId.of("Europe/Oslo"))
+    val formatter = DateTimeFormatter.ofPattern("HH:mm").withZone(ZoneId.systemDefault())
     return formatter.format(Instant.parse(time))
 }

@@ -2,7 +2,7 @@ type: folder
 model: folder
 id: fl_Jeaixz9Rv5
 createdAt: 2026-03-14T23:22:24.967856
-updatedAt: 2026-03-14T23:27:06.760738
+updatedAt: 2026-04-04T13:58:52.092608
 workspaceId: wk_wX5gD3mcAa
 folderId: null
 authentication: {}
@@ -10,4 +10,4 @@ authenticationType: null
 description: ''
 headers: []
 name: UVI & AQI
-sortPriority: 2333.333333333333
+sortPriority: 3000.0

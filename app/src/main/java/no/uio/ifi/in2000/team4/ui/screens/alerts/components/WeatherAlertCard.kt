@@ -12,11 +12,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
-import no.uio.ifi.in2000.team4.data.alerts.models.WeatherAlert
+import no.uio.ifi.in2000.team4.R
+import no.uio.ifi.in2000.team4.data.alerts.models.dtos.WeatherAlert
 
 enum class WeatherAlertCardVariant {
     Minimal,
@@ -43,13 +45,18 @@ fun WeatherAlertCard(
 
             Column {
                 Text(
-                    alert.areaNames.joinToString(", "),
+                    alert.areas.joinToString(", ") { it.name },
                     style = MaterialTheme.typography.labelLarge,
                     color = MaterialTheme.colorScheme.secondary,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
-                Text(alert.title, style = MaterialTheme.typography.headlineSmall, lineHeight = 1.em)
+
+                Text(
+                    alert.title.short,
+                    style = MaterialTheme.typography.headlineSmall,
+                    lineHeight = 1.em
+                )
             }
         }
 
@@ -68,31 +75,34 @@ fun AlertDetails(modifier: Modifier = Modifier, alert: WeatherAlert) {
     ) {
         if (alert.impacts.isNotEmpty()) {
             Column {
-                Text("Impacts", fontWeight = FontWeight.Medium)
+                Text(stringResource(R.string.alert_section_impacts), fontWeight = FontWeight.Medium)
                 alert.impacts.forEach {
                     Text(it, lineHeight = 1.2.em)
                 }
             }
         }
 
-        if (alert.instructions != null) {
+        alert.instruction?.let {
             Column {
-                Text("Instructions", fontWeight = FontWeight.Medium)
-                Text(alert.instructions, lineHeight = 1.2.em)
+                Text(stringResource(R.string.alert_section_instructions), fontWeight = FontWeight.Medium)
+                Text(it, lineHeight = 1.2.em)
             }
         }
 
-        if (alert.description != null) {
+
+        alert.description?.let {
             Column {
-                Text("Description", fontWeight = FontWeight.Medium)
-                Text(alert.description, lineHeight = 1.2.em)
+                Text(stringResource(R.string.alert_section_description), fontWeight = FontWeight.Medium)
+                Text(it, lineHeight = 1.2.em)
             }
         }
 
-        if (alert.areaNames.size > 5) {
+
+        val areaNames = alert.areas.joinToString(", ") { it.name }
+        if (areaNames.length > 125) {
             Column {
-                Text("Areas", fontWeight = FontWeight.Medium)
-                Text(alert.areaNames.joinToString(", "), lineHeight = 1.2.em)
+                Text(stringResource(R.string.alert_section_areas), fontWeight = FontWeight.Medium)
+                Text(areaNames, lineHeight = 1.2.em)
             }
         }
     }

@@ -5,7 +5,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -20,9 +20,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import no.uio.ifi.in2000.team4.R
 import no.uio.ifi.in2000.team4.data.query.QueryState
 import no.uio.ifi.in2000.team4.ui.screens.alerts.components.CountrySelector
 import no.uio.ifi.in2000.team4.ui.screens.alerts.components.WeatherAlertCard
@@ -35,13 +37,14 @@ fun AlertsScreen(
     viewModel: AlertsScreenViewModel = viewModel()
 ) {
     val selectedCountry by viewModel.selectedCountry.collectAsStateWithLifecycle()
-    val data by viewModel.data.state.collectAsStateWithLifecycle()
+    val data by viewModel.filteredAlerts.collectAsStateWithLifecycle()
     val isFetching by viewModel.data.isFetching.collectAsStateWithLifecycle()
 
     Column(
         modifier = modifier
-            .padding(16.dp)
-            .fillMaxWidth(),
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.background)
+            .padding(start = 16.dp, top = 16.dp, end = 16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         Row(
@@ -49,13 +52,12 @@ fun AlertsScreen(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text("Alerts", style = Typography.headlineLarge)
+            Text(stringResource(R.string.alerts_title), style = Typography.headlineLarge)
             CountrySelector(
                 enabled = !isFetching,
                 selectedCountry = selectedCountry,
                 onCountrySelected = {
                     viewModel.selectCountry(it)
-                    viewModel.data.refetch()
                 }
             )
         }
@@ -68,15 +70,15 @@ fun AlertsScreen(
             is QueryState.Loading -> {
                 Box(
                     modifier = Modifier
+                        .padding(bottom = 16.dp)
                         .clip(RoundedCornerShape(8.dp))
                         .background(MaterialTheme.colorScheme.surfaceContainer)
-                        .fillMaxWidth()
-                        .fillMaxHeight()
+                        .fillMaxSize()
                 )
             }
 
             is QueryState.Error -> Text(
-                "Error: ${result.exception.message}",
+                stringResource(R.string.error_with_message, result.exception.message ?: ""),
                 color = MaterialTheme.colorScheme.error
             )
 
@@ -90,7 +92,8 @@ fun AlertsScreen(
                             .height(100.dp),
                         contentAlignment = Alignment.Center
                     ) {
-                        Text("No active alerts found")
+                        Text(stringResource(R.string.alerts_empty_state))
+
                     }
                 }
 
@@ -98,7 +101,7 @@ fun AlertsScreen(
                     modifier = Modifier.fillMaxWidth(),
                     verticalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
-                    items(result.data, key = { it.id }) { alert ->
+                    items(result.data) { alert ->
                         WeatherAlertCard(
                             modifier = Modifier.fillMaxWidth(),
                             alert = alert,

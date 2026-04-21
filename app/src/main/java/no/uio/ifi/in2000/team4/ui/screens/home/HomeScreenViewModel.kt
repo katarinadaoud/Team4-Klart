@@ -6,18 +6,23 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import no.uio.ifi.in2000.team4.ui.components.widgets.WidgetRegistry
 import no.uio.ifi.in2000.team4.ui.utils.location.OSLO
-import kotlinx.datetime.Clock
 import org.maplibre.android.geometry.LatLng
+import java.time.Instant
 
 class HomeScreenViewModel : ViewModel() {
     private val _location = MutableStateFlow(OSLO)
     val location: StateFlow<LatLng> = _location.asStateFlow()
-    private val _time = MutableStateFlow(Clock.System.now())
+
+    private val _time = MutableStateFlow(Instant.now())
     val time = _time.asStateFlow()
 
     val widgets = WidgetRegistry.getAll()
 
+    fun setLocation(location: LatLng) {
+        _location.value = location
+    }
+
     fun refreshAll() {
-        _time.value = Clock.System.now()
+        _time.value = Instant.now()
     }
 }

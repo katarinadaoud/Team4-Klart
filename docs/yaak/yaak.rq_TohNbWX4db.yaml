@@ -2,7 +2,7 @@ type: http_request
 model: http_request
 id: rq_TohNbWX4db
 createdAt: 2026-03-09T13:05:05.917637
-updatedAt: 2026-03-18T01:20:56.559652
+updatedAt: 2026-04-13T14:20:38.592898
 workspaceId: wk_wX5gD3mcAa
 folderId: fl_q8Jd5DKydj
 authentication: {}
@@ -21,8 +21,8 @@ headers:
   id: 0xby5b8Wkm
 method: GET
 name: Get Warnings
-sortPriority: 1000.0
-url: https://api.meteogate.eu/warnings/collections/warnings/locations/NO
+sortPriority: 2000.0
+url: https://feeds.meteoalarm.org/api/v1/warnings/feeds-italy
 urlParameters:
 - enabled: true
   name: datetime
@@ -30,13 +30,13 @@ urlParameters:
   id: Gr64VWevew
 - enabled: true
   name: active
-  value: ${[ timestamp.iso8601(date='') ]}/${[ timestamp.offset() ]}
+  value: ${[ timestamp.iso8601(date='') ]}/${[ timestamp.offset(expression='') ]}
   id: AVjy2c5mba
-- enabled: true
-  name: language
-  value: en-GB
+- enabled: false
+  name: page
+  value: '1'
   id: QVNXzxX4Xe
 - enabled: true
   name: ''
   value: ''
-  id: RApCwskhgy
+  id: UWrJDRz6ts

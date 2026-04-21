@@ -1,5 +1,5 @@
 [versions]
-agp = "9.0.1"
+agp = "9.1.1"
 coreKtx = "1.18.0"
 desugar_jdk_libs = "2.1.5"
 junit = "4.13.2"
@@ -12,7 +12,7 @@ composeBom = "2026.03.01"
 material3 = "1.4.0"
 navigationCompose = "2.9.7"
 ktor = "3.4.2"
-maplibre = "13.0.1"
+maplibre = "13.0.2"
 secretsPlugin = "2.0.1"
 playServicesLocation = "21.3.0"
 kotlinxCoroutinesPlayServices = "1.10.2"
@@ -20,7 +20,7 @@ foundationLayout = "1.10.6"
 roomKtx = "2.8.4"
 kotlinx-coroutines = "1.10.2"
 runtime = "1.10.6"
-kotlinxDatetime = "0.6.1"
+kotlinxDatetime = "0.7.1"
 
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
@@ -46,7 +46,9 @@ ktor-client-cio = { module = "io.ktor:ktor-client-cio", version.ref = "ktor" }
 ktor-client-content-negotiation = { module = "io.ktor:ktor-client-content-negotiation", version.ref = "ktor" }
 ktor-client-content-encoding = { module = "io.ktor:ktor-client-encoding", version.ref = "ktor" }
 ktor-client-logging = { module = "io.ktor:ktor-client-logging", version.ref = "ktor" }
+ktor-client-okhttp = { module = "io.ktor:ktor-client-okhttp", version.ref = "ktor" }
 ktor-serialization-kotlinx-json = { module = "io.ktor:ktor-serialization-kotlinx-json", version.ref = "ktor" }
+ktor-client-mock = { module = "io.ktor:ktor-client-mock", version.ref = "ktor" }
 maplibre-android-sdk = { module = "org.maplibre.gl:android-sdk-opengl", version.ref = "maplibre" }
 maplibre-android-sdk-turf = { module = "org.maplibre.gl:android-sdk-turf", version = "6.0.1" }
 play-services-location = { module = "com.google.android.gms:play-services-location", version.ref = "playServicesLocation" }
@@ -62,3 +64,4 @@ android-application = { id = "com.android.application", version.ref = "agp" }
 kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
 kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
 secrets-gradle-plugin = { id = "com.google.android.libraries.mapsplatform.secrets-gradle-plugin", version.ref = "secretsPlugin" }
+

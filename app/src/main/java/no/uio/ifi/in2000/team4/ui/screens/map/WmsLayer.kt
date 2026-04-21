@@ -10,23 +10,19 @@ package no.uio.ifi.in2000.team4.ui.screens.map
  * @see <a href="https://public-victoria.met.no/docs">Victoria docs</a>
  */
 enum class WmsLayer(
-    val displayName: String,
     val layerName: String,
     val styleName: String = ""
 ) {
     PRECIPITATION(
-        displayName = "Nedbør",
         layerName = "precipitation_amount_1h_meps_det_vdiv_2_5km_calculations"
     ),
 
     TEMPERATURE(
-        displayName = "Temperatur",
         layerName = "air_temperature_2m_meps_det_vdiv_2_5km_calculations",
         styleName = "Blue-red_temperature_gradient"
     ),
 
     WIND(
-        displayName = "Vind",
         layerName = "wind_10m_vector_meps_det_vdiv_2_5km_calculations",
         styleName = "wind_barb"
     );

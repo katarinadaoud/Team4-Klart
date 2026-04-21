@@ -1,0 +1,26 @@
+type: http_request
+model: http_request
+id: rq_89yYUcrb4h
+createdAt: 2026-04-04T18:43:43.581659
+updatedAt: 2026-04-14T23:19:59.316259
+workspaceId: wk_wX5gD3mcAa
+folderId: fl_S7rEW7ytHa
+authentication: {}
+authenticationType: null
+body: {}
+bodyType: null
+description: ''
+headers: []
+method: GET
+name: Get Alerts
+sortPriority: -1775328141044.998
+url: https://api.klrt.no/v1/alerts/aggregated
+urlParameters:
+- enabled: true
+  name: offset
+  value: '0'
+  id: gZYCBQN5Z0
+- enabled: true
+  name: ''
+  value: ''
+  id: S3ZZYHVF4K

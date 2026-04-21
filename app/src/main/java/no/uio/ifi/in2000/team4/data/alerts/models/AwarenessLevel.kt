@@ -1,16 +1,20 @@
 package no.uio.ifi.in2000.team4.data.alerts.models
 
-enum class AwarenessLevel(val code: Int, val color: String) {
-    MINOR(1, "#6cf198"),
-    MODERATE(2, "#ffd047"),
-    SEVERE(3, "#ff9a23"),
-    EXTREME(4, "#ff3130");
+import androidx.annotation.StringRes
+import kotlinx.serialization.SerialName
+import no.uio.ifi.in2000.team4.R
 
-    companion object {
-        private val byCode = entries.associateBy { it.code }
+enum class AwarenessLevel(val code: Int, val color: String, @StringRes val labelRes: Int) {
+    @SerialName("Minor")
+    MINOR(1, "#6cf198", R.string.awareness_level_minor),
 
-        fun fromCode(code: Int): AwarenessLevel {
-            return byCode.getValue(code)
-        }
-    }
+    @SerialName("Moderate")
+    MODERATE(2, "#ffd047", R.string.awareness_level_moderate),
+
+    @SerialName("Severe")
+    SEVERE(3, "#ff9a23", R.string.awareness_level_severe),
+
+    @SerialName("Extreme")
+    EXTREME(4, "#ff3130", R.string.awareness_level_extreme)
 }
+

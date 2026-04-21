@@ -1,3 +1,222 @@
 <resources>
-    <string name="app_name">team4</string>
+    <string name="app_name" translatable="false">klart</string>
+
+    <string name="now">Now</string>
+
+    <!-- Navigation -->
+    <string name="nav_home">Home</string>
+    <string name="nav_forecast">Forecast</string>
+    <string name="nav_maps">Maps</string>
+    <string name="nav_alerts">Alerts</string>
+
+    <!-- Home screen -->
+    <string name="home_title">Weather</string>
+    <string name="home_refresh_all">Refresh all</string>
+
+    <!-- Forecast screen -->
+    <string name="forecast_title">Forecast</string>
+    <string name="forecast_nowcast_error">Failed to load weather for %s</string>
+    <string name="error_with_message">Error: %s</string>
+    <string name="unit_meters_above_sea">masl.</string>
+
+    <!-- Current weather -->
+    <string name="weather_symbol_unknown">Unknown</string>
+
+    <!-- Alerts screen -->
+    <string name="alerts_title">Alerts</string>
+    <string name="alerts_empty_state">No active alerts found</string>
+
+    <!-- Alert detail sections -->
+    <string name="alert_section_impacts">Impacts</string>
+    <string name="alert_section_instructions">Instructions</string>
+    <string name="alert_section_description">Description</string>
+    <string name="alert_section_areas">Areas</string>
+
+    <!-- Place weather card -->
+    <string name="place_unknown">Unknown location</string>
+    <string name="place_weather_loading">Fetching weather…</string>
+    <string name="weather_label_temperature">Temperature</string>
+    <string name="weather_label_wind">Wind</string>
+    <string name="weather_label_humidity">Humidity</string>
+    <string name="format_temperature_celsius">%.0f°C</string>
+    <string name="format_wind_speed">%.0f m/s</string>
+    <string name="format_humidity_percent">%.0f%%</string>
+
+    <!-- Search -->
+    <string name="search_placeholder">Search</string>
+    <string name="map_search_placeholder">Search for a place…</string>
+
+    <!-- Content descriptions -->
+    <string name="cd_close">Close</string>
+    <string name="cd_clear_search">Clear</string>
+    <string name="cd_search_locations">Search locations</string>
+    <string name="cd_my_location">My location</string>
+    <string name="cd_pause">Pause</string>
+    <string name="cd_play">Play</string>
+    <string name="cd_select_country">Select country</string>
+    <string name="cd_navbar_icon">%s icon</string>
+
+    <!-- Query states (shared) -->
+    <string name="state_loading">Loading</string>
+    <string name="state_error">Error</string>
+
+    <!-- Coordinates (DemoWidget2) -->
+    <string name="label_latitude">Latitude: %.6f°</string>
+    <string name="label_longitude">Longitude: %.6f°</string>
+
+    <!-- Map layers -->
+    <string name="map_layer_precipitation">Precipitation</string>
+    <string name="map_layer_temperature">Temperature</string>
+    <string name="map_layer_wind">Wind</string>
+    <string name="map_layer_alerts">Alerts</string>
+
+    <!-- Awareness types (hazard categories) -->
+    <string name="awareness_type_wind">Wind</string>
+    <string name="awareness_type_snow_ice">Snow or ice</string>
+    <string name="awareness_type_thunderstorm">Thunderstorm</string>
+    <string name="awareness_type_fog">Fog</string>
+    <string name="awareness_type_high_temperature">High temperature</string>
+    <string name="awareness_type_low_temperature">Low temperature</string>
+    <string name="awareness_type_coastal_event">Coastal event</string>
+    <string name="awareness_type_forest_fire">Forest fire</string>
+    <string name="awareness_type_avalanches">Avalanches</string>
+    <string name="awareness_type_rain">Rain</string>
+    <string name="awareness_type_flooding">Flooding</string>
+    <string name="awareness_type_rain_flood">Rain flood</string>
+    <string name="awareness_type_marine_hazard">Marine hazard</string>
+    <string name="awareness_type_drought">Drought</string>
+
+    <!-- Awareness levels -->
+    <string name="awareness_level_minor">Minor</string>
+    <string name="awareness_level_moderate">Moderate</string>
+    <string name="awareness_level_severe">Severe</string>
+    <string name="awareness_level_extreme">Extreme</string>
+
+    <!-- Country names -->
+    <string name="country_all">Alle</string>
+    <string name="country_norway">Norge</string>
+    <string name="country_andorra">Andorra</string>
+    <string name="country_austria">Østerrike</string>
+    <string name="country_belgium">Belgia</string>
+    <string name="country_bosnia_and_herzegovina">Bosnia-Hercegovina</string>
+    <string name="country_bulgaria">Bulgaria</string>
+    <string name="country_croatia">Kroatia</string>
+    <string name="country_cyprus">Kypros</string>
+    <string name="country_czechia">Tsjekkia</string>
+    <string name="country_denmark">Danmark</string>
+    <string name="country_estonia">Estland</string>
+    <string name="country_finland">Finland</string>
+    <string name="country_france">Frankrike</string>
+    <string name="country_germany">Tyskland</string>
+    <string name="country_greece">Hellas</string>
+    <string name="country_hungary">Ungarn</string>
+    <string name="country_iceland">Island</string>
+    <string name="country_ireland">Irland</string>
+    <string name="country_israel">Israel</string>
+    <string name="country_italy">Italia</string>
+    <string name="country_latvia">Latvia</string>
+    <string name="country_lithuania">Litauen</string>
+    <string name="country_luxembourg">Luxembourg</string>
+    <string name="country_malta">Malta</string>
+    <string name="country_moldova">Moldova</string>
+    <string name="country_montenegro">Montenegro</string>
+    <string name="country_netherlands">Nederland</string>
+    <string name="country_north_macedonia">Nord-Makedonia</string>
+    <string name="country_poland">Polen</string>
+    <string name="country_portugal">Portugal</string>
+    <string name="country_romania">Romania</string>
+    <string name="country_serbia">Serbia</string>
+    <string name="country_slovakia">Slovakia</string>
+    <string name="country_slovenia">Slovenia</string>
+    <string name="country_spain">Spania</string>
+    <string name="country_sweden">Sverige</string>
+    <string name="country_switzerland">Sveits</string>
+    <string name="country_ukraine">Ukraina</string>
+    <string name="country_united_kingdom">Storbritannia</string>
+
+    <!-- Weather symbol display names -->
+    <string name="weather_symbol_clearsky_day">Clear sky</string>
+    <string name="weather_symbol_clearsky_night">Clear sky</string>
+    <string name="weather_symbol_clearsky_polartwilight">Clear sky</string>
+    <string name="weather_symbol_fair_day">Fair</string>
+    <string name="weather_symbol_fair_night">Fair</string>
+    <string name="weather_symbol_fair_polartwilight">Fair</string>
+    <string name="weather_symbol_partlycloudy_day">Partly cloudy</string>
+    <string name="weather_symbol_partlycloudy_night">Partly cloudy</string>
+    <string name="weather_symbol_partlycloudy_polartwilight">Partly cloudy</string>
+    <string name="weather_symbol_cloudy">Cloudy</string>
+    <string name="weather_symbol_lightrainshowers_day">Light rain showers</string>
+    <string name="weather_symbol_lightrainshowers_night">Light rain showers</string>
+    <string name="weather_symbol_lightrainshowers_polartwilight">Light rain showers</string>
+    <string name="weather_symbol_rainshowers_day">Rain showers</string>
+    <string name="weather_symbol_rainshowers_night">Rain showers</string>
+    <string name="weather_symbol_rainshowers_polartwilight">Rain showers</string>
+    <string name="weather_symbol_heavyrainshowers_day">Heavy rain showers</string>
+    <string name="weather_symbol_heavyrainshowers_night">Heavy rain showers</string>
+    <string name="weather_symbol_heavyrainshowers_polartwilight">Heavy rain showers</string>
+    <string name="weather_symbol_lightrainshowersandthunder_day">Light rain showers and thunder</string>
+    <string name="weather_symbol_lightrainshowersandthunder_night">Light rain showers and thunder</string>
+    <string name="weather_symbol_lightrainshowersandthunder_polartwilight">Light rain showers and thunder</string>
+    <string name="weather_symbol_rainshowersandthunder_day">Rain showers and thunder</string>
+    <string name="weather_symbol_rainshowersandthunder_night">Rain showers and thunder</string>
+    <string name="weather_symbol_rainshowersandthunder_polartwilight">Rain showers and thunder</string>
+    <string name="weather_symbol_heavyrainshowersandthunder_day">Heavy rain showers and thunder</string>
+    <string name="weather_symbol_heavyrainshowersandthunder_night">Heavy rain showers and thunder</string>
+    <string name="weather_symbol_heavyrainshowersandthunder_polartwilight">Heavy rain showers and thunder</string>
+    <string name="weather_symbol_lightsleetshowers_day">Light sleet showers</string>
+    <string name="weather_symbol_lightsleetshowers_night">Light sleet showers</string>
+    <string name="weather_symbol_lightsleetshowers_polartwilight">Light sleet showers</string>
+    <string name="weather_symbol_sleetshowers_day">Sleet showers</string>
+    <string name="weather_symbol_sleetshowers_night">Sleet showers</string>
+    <string name="weather_symbol_sleetshowers_polartwilight">Sleet showers</string>
+    <string name="weather_symbol_heavysleetshowers_day">Heavy sleet showers</string>
+    <string name="weather_symbol_heavysleetshowers_night">Heavy sleet showers</string>
+    <string name="weather_symbol_heavysleetshowers_polartwilight">Heavy sleet showers</string>
+    <string name="weather_symbol_lightssleetshowersandthunder_day">Light sleet showers and thunder</string>
+    <string name="weather_symbol_lightssleetshowersandthunder_night">Light sleet showers and thunder</string>
+    <string name="weather_symbol_lightssleetshowersandthunder_polartwilight">Light sleet showers and thunder</string>
+    <string name="weather_symbol_sleetshowersandthunder_day">Sleet showers and thunder</string>
+    <string name="weather_symbol_sleetshowersandthunder_night">Sleet showers and thunder</string>
+    <string name="weather_symbol_sleetshowersandthunder_polartwilight">Sleet showers and thunder</string>
+    <string name="weather_symbol_heavysleetshowersandthunder_day">Heavy sleet showers and thunder</string>
+    <string name="weather_symbol_heavysleetshowersandthunder_night">Heavy sleet showers and thunder</string>
+    <string name="weather_symbol_heavysleetshowersandthunder_polartwilight">Heavy sleet showers and thunder</string>
+    <string name="weather_symbol_lightsnowshowers_day">Light snow showers</string>
+    <string name="weather_symbol_lightsnowshowers_night">Light snow showers</string>
+    <string name="weather_symbol_lightsnowshowers_polartwilight">Light snow showers</string>
+    <string name="weather_symbol_snowshowers_day">Snow showers</string>
+    <string name="weather_symbol_snowshowers_night">Snow showers</string>
+    <string name="weather_symbol_snowshowers_polartwilight">Snow showers</string>
+    <string name="weather_symbol_heavysnowshowers_day">Heavy snow showers</string>
+    <string name="weather_symbol_heavysnowshowers_night">Heavy snow showers</string>
+    <string name="weather_symbol_heavysnowshowers_polartwilight">Heavy snow showers</string>
+    <string name="weather_symbol_lightssnowshowersandthunder_day">Light snow showers and thunder</string>
+    <string name="weather_symbol_lightssnowshowersandthunder_night">Light snow showers and thunder</string>
+    <string name="weather_symbol_lightssnowshowersandthunder_polartwilight">Light snow showers and thunder</string>
+    <string name="weather_symbol_snowshowersandthunder_day">Snow showers and thunder</string>
+    <string name="weather_symbol_snowshowersandthunder_night">Snow showers and thunder</string>
+    <string name="weather_symbol_snowshowersandthunder_polartwilight">Snow showers and thunder</string>
+    <string name="weather_symbol_heavysnowshowersandthunder_day">Heavy snow showers and thunder</string>
+    <string name="weather_symbol_heavysnowshowersandthunder_night">Heavy snow showers and thunder</string>
+    <string name="weather_symbol_heavysnowshowersandthunder_polartwilight">Heavy snow showers and thunder</string>
+    <string name="weather_symbol_lightrain">Light rain</string>
+    <string name="weather_symbol_rain">Rain</string>
+    <string name="weather_symbol_heavyrain">Heavy rain</string>
+    <string name="weather_symbol_lightrainandthunder">Light rain and thunder</string>
+    <string name="weather_symbol_rainandthunder">Rain and thunder</string>
+    <string name="weather_symbol_heavyrainandthunder">Heavy rain and thunder</string>
+    <string name="weather_symbol_lightsleet">Light sleet</string>
+    <string name="weather_symbol_sleet">Sleet</string>
+    <string name="weather_symbol_heavysleet">Heavy sleet</string>
+    <string name="weather_symbol_lightsleetandthunder">Light sleet and thunder</string>
+    <string name="weather_symbol_sleetandthunder">Sleet and thunder</string>
+    <string name="weather_symbol_heavysleetandthunder">Heavy sleet and thunder</string>
+    <string name="weather_symbol_lightsnow">Light snow</string>
+    <string name="weather_symbol_snow">Snow</string>
+    <string name="weather_symbol_heavysnow">Heavy snow</string>
+    <string name="weather_symbol_lightsnowandthunder">Light snow and thunder</string>
+    <string name="weather_symbol_snowandthunder">Snow and thunder</string>
+    <string name="weather_symbol_heavysnowandthunder">Heavy snow and thunder</string>
+    <string name="weather_symbol_fog">Fog</string>
+    <string name="default_location_name">Oslo</string>
 </resources>
