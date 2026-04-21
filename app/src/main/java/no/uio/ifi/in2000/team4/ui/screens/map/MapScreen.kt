@@ -203,16 +203,14 @@ fun MapScreen(
         }
     }
 
-    // Update layers when selection or time changes.
+    // Switch map overlays when the active layer changes.
     // Precipitation: shader handles rendering — no WMS raster needed.
     // Temperature/Wind: MapLibre RasterLayer with Victoria WMS tiles.
+    //   Time is omitted so Victoria serves the latest available image;
+    //   this avoids the rapid retrigger that cancelled tiles when
+    //   currentTime was a LaunchedEffect key.
     // Farevarsler: alert polygons only, no weather overlay.
-    //
-    // Debounce: switching layers changes both activeLayer and currentTime
-    // in quick succession; without the delay the first replaceWeatherLayer
-    // call's tiles get cancelled by the second call before they load.
-    LaunchedEffect(activeLayer, currentTime, alertsGeoJson) {
-        kotlinx.coroutines.delay(150)
+    LaunchedEffect(activeLayer, alertsGeoJson) {
         mapLibreMap?.style?.let { style ->
             when (activeLayer) {
                 MapLayer.PRECIPITATION -> {
@@ -220,7 +218,7 @@ fun MapScreen(
                     removeAlertsLayer(style)
                 }
                 MapLayer.TEMPERATURE, MapLayer.WIND -> {
-                    replaceWeatherLayer(style, wmsLayer!!, currentTime)
+                    replaceWeatherLayer(style, wmsLayer!!, null)
                     removeAlertsLayer(style)
                 }
                 MapLayer.FAREVARSLER -> {
@@ -242,54 +240,49 @@ fun MapScreen(
 
     Box(modifier = modifier.fillMaxSize()) {
         AndroidView(
-            factory = { context ->
-                MapView(
-                    context,
-                    MapLibreMapOptions.createFromAttributes(context).textureMode(true)
-                ).apply {
-                    post {
-                        getMapAsync { map ->
-                            mapLibreMap = map
+            factory = {
+                mapView.apply {
+                    getMapAsync { map ->
+                        mapLibreMap = map
 
-                            map.cameraPosition = CameraPosition.Builder()
-                                .target(uiState.center)
-                                .zoom(uiState.zoom)
-                                .build()
+                        map.cameraPosition = CameraPosition.Builder()
+                            .target(uiState.center)
+                            .zoom(uiState.zoom)
+                            .build()
 
-                            val styleUrl = "https://api.protomaps.com/styles/v5/light/en.json" +
-                                    "?key=${BuildConfig.PROTOMAPS_API_KEY}"
+                        val styleUrl = "https://api.protomaps.com/styles/v5/light/en.json" +
+                                "?key=${BuildConfig.PROTOMAPS_API_KEY}"
 
-                            map.setStyle(Style.Builder().fromUri(styleUrl)) { style ->
-                                addShaderLayer(style)
-                                shaderLayerReady = true
+                        map.setStyle(Style.Builder().fromUri(styleUrl)) { style ->
+                            addShaderLayer(style)
+                            shaderLayerReady = true
 
-                                if (wmsLayer != null && activeLayer != MapLayer.PRECIPITATION) {
-                                    addWeatherLayer(style, wmsLayer, currentTime)
-                                } else if (alertsGeoJson != null && showAlerts) {
-                                    updateAlertsLayer(style, alertsGeoJson)
-                                }
+                            if (wmsLayer != null && activeLayer != MapLayer.PRECIPITATION) {
+                                addWeatherLayer(style, wmsLayer, currentTime)
+                            } else if (alertsGeoJson != null && showAlerts) {
+                                updateAlertsLayer(style, alertsGeoJson)
+                            }
+                        }
+
+                        map.addOnMapClickListener { latLng ->
+                            val screenPoint = map.projection.toScreenLocation(latLng)
+                            val features = map.queryRenderedFeatures(
+                                PointF(screenPoint.x, screenPoint.y),
+                                ALERTS_FILL_LAYER_ID,
+                            )
+                            val alertId = features.firstOrNull()
+                                ?.getStringProperty("alertId")
+
+                            if (alertId != null) {
+                                viewModel.selectAlert(alertId)
                             }
 
-                            map.addOnMapClickListener { latLng ->
-                                val screenPoint = map.projection.toScreenLocation(latLng)
-                                val features = map.queryRenderedFeatures(
-                                    PointF(screenPoint.x, screenPoint.y),
-                                    ALERTS_FILL_LAYER_ID,
-                                )
-                                val alertId = features.firstOrNull()
-                                    ?.getStringProperty("alertId")
-
-                                if (alertId != null) {
-                                    viewModel.selectAlert(alertId)
-                                }
-
-                                alertId != null
-                            }
+                            alertId != null
                         }
                     }
                 }
             },
-            modifier = Modifier.fillMaxSize()
+            modifier = Modifier.fillMaxSize(),
         )
 
         MapSearchBar(

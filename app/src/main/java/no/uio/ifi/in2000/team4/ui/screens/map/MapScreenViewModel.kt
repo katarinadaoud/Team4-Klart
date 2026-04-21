@@ -106,9 +106,9 @@ class MapScreenViewModel : ViewModel() {
 
     private val defaultPlace = Place(
         type = "city",
-        name = null,
-        city = null,
-        country = null,
+        name = "Oslo",
+        city = "Oslo",
+        country = "Norge",
         countryCode = "NO",
         coordinates = OSLO,
     )
