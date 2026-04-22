@@ -16,9 +16,9 @@ import no.uio.ifi.in2000.team4.data.alerts.AlertsRepository
 import no.uio.ifi.in2000.team4.data.alerts.models.dtos.Alerts
 import no.uio.ifi.in2000.team4.data.alerts.models.dtos.WeatherAlert
 import no.uio.ifi.in2000.team4.data.geocoding.LocationRepository
+import no.uio.ifi.in2000.team4.data.geocoding.models.Place
 import no.uio.ifi.in2000.team4.data.weather.datasource.WeatherAnimation
 import no.uio.ifi.in2000.team4.data.weather.datasource.WeatherShaderDatasource
-import no.uio.ifi.in2000.team4.data.geocoding.models.Place
 import no.uio.ifi.in2000.team4.data.weather.model.WeatherDataPoint
 import no.uio.ifi.in2000.team4.data.weather.repository.WeatherRepository
 import no.uio.ifi.in2000.team4.ui.utils.location.OSLO
@@ -36,7 +36,7 @@ import java.time.format.DateTimeFormatter
 import java.time.temporal.ChronoUnit
 
 private const val ANIMATION_STEP_COUNT = 12
-const val ANIMATION_INTERVAL_MS = 1000L
+const val ANIMATION_INTERVAL_MS = 1500L
 
 /**
  * All available map layers: WMS weather overlays and the farevarsler polygon layer.

@@ -170,7 +170,6 @@ fun MapScreen(
         if (anim.frames.size < 2) return@LaunchedEffect
 
         val intervalMs = ANIMATION_INTERVAL_MS
-        val stepMs = 16L  // ~60 fps blend updates
 
         while (true) {
             val startTime = withFrameMillis { it }
