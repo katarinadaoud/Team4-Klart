@@ -47,7 +47,6 @@ import no.uio.ifi.in2000.team4.ui.screens.map.shader.updateShaderTexture
 import org.maplibre.android.camera.CameraPosition
 import org.maplibre.android.camera.CameraUpdateFactory
 import org.maplibre.android.maps.MapLibreMap
-import org.maplibre.android.maps.MapLibreMapOptions
 import org.maplibre.android.maps.MapView
 import org.maplibre.android.maps.Style
 import org.maplibre.android.style.expressions.Expression
@@ -217,10 +216,12 @@ fun MapScreen(
                     removeWeatherLayer(style)
                     removeAlertsLayer(style)
                 }
+
                 MapLayer.TEMPERATURE, MapLayer.WIND -> {
                     replaceWeatherLayer(style, wmsLayer!!, null)
                     removeAlertsLayer(style)
                 }
+
                 MapLayer.FAREVARSLER -> {
                     removeWeatherLayer(style)
                     if (alertsGeoJson != null) {
@@ -250,7 +251,7 @@ fun MapScreen(
                             .zoom(uiState.zoom)
                             .build()
 
-                        val styleUrl = "https://api.protomaps.com/styles/v5/light/en.json" +
+                        val styleUrl = "https://api.protomaps.com/styles/v5/white/en.json" +
                                 "?key=${BuildConfig.PROTOMAPS_API_KEY}"
 
                         map.setStyle(Style.Builder().fromUri(styleUrl)) { style ->

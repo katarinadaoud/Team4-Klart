@@ -59,16 +59,18 @@ uniform sampler2D u_nextWeatherTexture;
 uniform float u_t;  // cross-fade blend factor: 0.0 = current, 1.0 = next
 
 vec3 radarColor(float t) {
-    vec3 c0 = vec3(0.53, 0.52, 0.98);
+    vec3 c0 = vec3(0.51, 0.98, 0.99);
     vec3 c1 = vec3(0.20, 0.55, 0.95);
-    vec3 c2 = vec3(0.10, 0.25, 0.85);
-    vec3 c3 = vec3(0.55, 0.15, 0.85);
-    vec3 c4 = vec3(0.90, 0.25, 0.70);
+    vec3 c2 = vec3(0.67, 0.10, 0.85);
+    vec3 c3 = vec3(0.71, 0.33, 1.00);
+    vec3 c4 = vec3(0.1, 0.25, 0.70);
 
-    if (t < 0.18) return mix(c1, c2, 0.45);
-    if (t < 0.35) return mix(c1, c2, (t - 0.25) / 0.25);
-    if (t < 0.63) return mix(c2, c3, (t - 0.50) / 0.25);
-                  return mix(c3, c4, (t - 0.75) / 0.25);
+    if (t < 0.15) return c0;
+    if (t < 0.18) return mix(c0, c1, (t - 0.15) / 0.03);
+    if (t < 0.24) return c1;
+    if (t < 0.36) return mix(c1, c2, (t - 0.24) / 0.12);
+    if (t < 0.68) return mix(c2, c3, (t - 0.36) / 0.32);
+    return mix(c3, c4, (t - 0.68) / 0.32);
 }
 
 // Single-pass gaussian, sigma = 5 px.  Expensive (625 taps) but fine at
@@ -97,8 +99,16 @@ void main() {
     float tB = gaussian(u_nextWeatherTexture, v_texCoord);
     float t  = mix(tA, tB, u_t);
 
-    float alpha = min(smoothstep(0.08, 0.45, t), 0.725);
+    float alpha = min(smoothstep(0.08, 0.2, t), 0.5);
     gl_FragColor = vec4(radarColor(t), alpha);
+
+//    float opacity = 1.0;
+//    float intensity = texture2D(u_weatherTexture, v_texCoord).r;
+//    if(intensity == 0.0) {
+//        opacity = 0.0;
+//    }
+//
+//    gl_FragColor = vec4(intensity, intensity, intensity, opacity);
 }
 )GLSL";
 
@@ -255,11 +265,11 @@ public:
     void createFallbackTexture() {
         GLubyte pixel[] = {0};  // transparent black — no precipitation
         GLuint textures[2] = {textureId, nextTextureId};
-        for (int i = 0; i < 2; i++) {
-            if (textures[i] == 0) {
-                glGenTextures(1, &textures[i]);
+        for (unsigned int &texture: textures) {
+            if (texture == 0) {
+                glGenTextures(1, &texture);
             }
-            glBindTexture(GL_TEXTURE_2D, textures[i]);
+            glBindTexture(GL_TEXTURE_2D, texture);
             glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
             glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
             glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
@@ -407,10 +417,14 @@ Java_no_uio_ifi_in2000_team4_ui_screens_map_shader_WeatherShaderBridge_nativeSet
         LOGE("nativeSetBounds called before layerHost was created");
         return;
     }
-    layerHost->swX = swX; layerHost->swY = swY;
-    layerHost->seX = seX; layerHost->seY = seY;
-    layerHost->neX = neX; layerHost->neY = neY;
-    layerHost->nwX = nwX; layerHost->nwY = nwY;
+    layerHost->swX = swX;
+    layerHost->swY = swY;
+    layerHost->seX = seX;
+    layerHost->seY = seY;
+    layerHost->neX = neX;
+    layerHost->neY = neY;
+    layerHost->nwX = nwX;
+    layerHost->nwY = nwY;
 
     LOGI("nativeSetBounds: SW(%.6f,%.6f) SE(%.6f,%.6f) NE(%.6f,%.6f) NW(%.6f,%.6f)",
          swX, swY, seX, seY, neX, neY, nwX, nwY);
