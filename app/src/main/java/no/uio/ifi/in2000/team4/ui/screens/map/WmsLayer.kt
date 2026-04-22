@@ -18,11 +18,13 @@ enum class WmsLayer(
     ),
 
     TEMPERATURE(
-        layerName = "air_temperature_2m_meps_det_vdiv_2_5km_calculations"
+        layerName = "air_temperature_2m_meps_det_vdiv_2_5km_calculations",
+        styleName = "Blue-red_temperature_gradient"
     ),
 
     WIND(
-        layerName = "wind_10m_vector_meps_det_vdiv_2_5km_calculations"
+        layerName = "wind_10m_vector_meps_det_vdiv_2_5km_calculations",
+        styleName = "wind_barb"
     );
 
     /**
@@ -35,7 +37,7 @@ enum class WmsLayer(
         val timeParam = if (time != null) "&time=$time" else ""
         return "$BASE_URL" +
                 "&layers=$layerName" +
-                "&styles=" +
+                "&styles=$styleName" +
                 timeParam +
                 "&$TILE_PARAMS"
     }
@@ -45,6 +47,6 @@ enum class WmsLayer(
             "https://public-victoria.met.no/wms?service=WMS&version=1.3.0&request=GetMap"
         private const val TILE_PARAMS =
             "format=image/png&transparent=true" +
-                    "&crs=EPSG:3857&width=256&height=256&bbox={bbox-epsg-3857}"
+                    "&crs=EPSG:3857&width=512&height=512&bbox={bbox-epsg-3857}"
     }
 }

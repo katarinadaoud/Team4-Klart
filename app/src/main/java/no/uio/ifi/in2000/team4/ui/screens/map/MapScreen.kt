@@ -20,6 +20,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameMillis
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -36,15 +37,22 @@ import no.uio.ifi.in2000.team4.ui.screens.map.components.LayerSelector
 import no.uio.ifi.in2000.team4.ui.screens.map.components.MapSearchBar
 import no.uio.ifi.in2000.team4.ui.screens.map.components.PlaceWeatherCard
 import no.uio.ifi.in2000.team4.ui.screens.map.components.TimelineScrubber
+import no.uio.ifi.in2000.team4.ui.screens.map.shader.addShaderLayer
+import no.uio.ifi.in2000.team4.ui.screens.map.shader.setShaderVisible
+import no.uio.ifi.in2000.team4.ui.screens.map.shader.swapShaderTextures
+import no.uio.ifi.in2000.team4.ui.screens.map.shader.updateShaderBlendFactor
+import no.uio.ifi.in2000.team4.ui.screens.map.shader.updateShaderBounds
+import no.uio.ifi.in2000.team4.ui.screens.map.shader.updateShaderNextTexture
+import no.uio.ifi.in2000.team4.ui.screens.map.shader.updateShaderTexture
 import org.maplibre.android.camera.CameraPosition
 import org.maplibre.android.camera.CameraUpdateFactory
 import org.maplibre.android.maps.MapLibreMap
-import org.maplibre.android.maps.MapLibreMapOptions
 import org.maplibre.android.maps.MapView
 import org.maplibre.android.maps.Style
 import org.maplibre.android.style.expressions.Expression
 import org.maplibre.android.style.layers.FillLayer
 import org.maplibre.android.style.layers.LineLayer
+import org.maplibre.android.style.layers.Property
 import org.maplibre.android.style.layers.PropertyFactory
 import org.maplibre.android.style.layers.RasterLayer
 import org.maplibre.android.style.sources.GeoJsonSource
@@ -70,6 +78,13 @@ fun MapScreen(
     val mapView = remember { MapView(context) }
     var mapLibreMap by remember { mutableStateOf<MapLibreMap?>(null) }
 
+    // Two async paths need to converge before the shader upload can run:
+    // the MapLibre style finishing loading (so we can addShaderLayer) and
+    // the ViewModel emitting a decoded WeatherAnimation.  Whichever finishes
+    // second wins the race.  This flag lets the texture LaunchedEffect
+    // below key on both events so it re-fires when the layer is attached.
+    var shaderLayerReady by remember { mutableStateOf(false) }
+
     // Lifecycle management for MapView
     DisposableEffect(lifecycleOwner) {
         val observer = LifecycleEventObserver { _, event ->
@@ -91,10 +106,12 @@ fun MapScreen(
 
     val activeLayer = uiState.activeLayer
     val currentTime = uiState.currentTime
+    val currentTimeIndex = uiState.currentTimeIndex
     val alertsGeoJson = uiState.alertsGeoJson
     val showAlerts = uiState.showAlerts
     val wmsLayer = uiState.wmsLayer
     val selectedPlace = uiState.selectedPlace
+    val weatherAnimation = uiState.weatherAnimation
 
     // Animate camera to selected place
     LaunchedEffect(selectedPlace) {
@@ -105,16 +122,110 @@ fun MapScreen(
         )
     }
 
-    // Update layers when selection or time changes
-    LaunchedEffect(activeLayer, currentTime, alertsGeoJson) {
+    // Set shader bounds and upload initial textures when animation data arrives.
+    // When animation is null (temperature, wind, farevarsler), hide the shader
+    // so it doesn't cover the base map or WMS RasterLayer.
+    LaunchedEffect(weatherAnimation, shaderLayerReady) {
+        if (!shaderLayerReady) return@LaunchedEffect
+        val anim = weatherAnimation
+        if (anim == null) {
+            mapView.queueEvent { setShaderVisible(false) }
+            mapLibreMap?.triggerRepaint()
+            return@LaunchedEffect
+        }
+        val first = anim.frames.getOrNull(0) ?: return@LaunchedEffect
+        val second = anim.frames.getOrNull(1) ?: first
+        mapView.queueEvent {
+            setShaderVisible(true)
+            updateShaderBounds(anim.sw, anim.se, anim.ne, anim.nw)
+            updateShaderTexture(first.width, first.height, first.pixels)
+            updateShaderNextTexture(second.width, second.height, second.pixels)
+            updateShaderBlendFactor(0f)
+        }
+        mapLibreMap?.triggerRepaint()
+    }
+
+    // Hard-swap on manual seek (no cross-fade, instant jump).
+    LaunchedEffect(currentTimeIndex, weatherAnimation, shaderLayerReady) {
+        if (!shaderLayerReady) return@LaunchedEffect
+        val anim = weatherAnimation ?: return@LaunchedEffect
+        if (uiState.isPlaying) return@LaunchedEffect  // play loop handles its own uploads
+        val frame = anim.frames.getOrNull(currentTimeIndex) ?: return@LaunchedEffect
+        val next = anim.frames.getOrNull((currentTimeIndex + 1) % anim.frames.size) ?: frame
+        mapView.queueEvent {
+            updateShaderTexture(frame.width, frame.height, frame.pixels)
+            updateShaderNextTexture(next.width, next.height, next.pixels)
+            updateShaderBlendFactor(0f)
+        }
+        mapLibreMap?.triggerRepaint()
+    }
+
+    // Cross-fade animation loop: when playing, smoothly blend u_t from 0→1
+    // over ANIMATION_INTERVAL_MS, then swap textures, advance index, load
+    // the next frame, and repeat.
+    val isPlaying = uiState.isPlaying
+    LaunchedEffect(isPlaying, weatherAnimation, shaderLayerReady) {
+        if (!isPlaying || !shaderLayerReady) return@LaunchedEffect
+        val anim = weatherAnimation ?: return@LaunchedEffect
+        if (anim.frames.size < 2) return@LaunchedEffect
+
+        val intervalMs = ANIMATION_INTERVAL_MS
+
+        while (true) {
+            val startTime = withFrameMillis { it }
+            var elapsed = 0L
+
+            // Animate u_t from 0 → 1
+            while (elapsed < intervalMs) {
+                withFrameMillis { frameTime ->
+                    elapsed = frameTime - startTime
+                    val t = (elapsed.toFloat() / intervalMs).coerceIn(0f, 1f)
+                    mapView.queueEvent { updateShaderBlendFactor(t) }
+                    mapLibreMap?.triggerRepaint()
+                }
+            }
+
+            // Advance to next frame: swap textures and load the upcoming frame
+            val state = viewModel.uiState.value
+            val nextIndex = (state.currentTimeIndex + 1) % anim.frames.size
+            val upcomingIndex = (nextIndex + 1) % anim.frames.size
+            val upcoming = anim.frames[upcomingIndex]
+
+            mapView.queueEvent {
+                swapShaderTextures()
+                updateShaderNextTexture(upcoming.width, upcoming.height, upcoming.pixels)
+            }
+            mapLibreMap?.triggerRepaint()
+
+            viewModel.seekTo(nextIndex)
+        }
+    }
+
+    // Switch map overlays when the active layer changes.
+    // Precipitation: shader handles rendering — no WMS raster needed.
+    // Temperature/Wind: MapLibre RasterLayer with Victoria WMS tiles.
+    //   Time is omitted so Victoria serves the latest available image;
+    //   this avoids the rapid retrigger that cancelled tiles when
+    //   currentTime was a LaunchedEffect key.
+    // Farevarsler: alert polygons only, no weather overlay.
+    LaunchedEffect(activeLayer, alertsGeoJson) {
         mapLibreMap?.style?.let { style ->
-            if (wmsLayer != null) {
-                replaceWeatherLayer(style, wmsLayer, currentTime)
-                removeAlertsLayer(style)
-            } else {
-                removeWeatherLayer(style)
-                if (alertsGeoJson != null) {
-                    updateAlertsLayer(style, alertsGeoJson)
+            when (activeLayer) {
+                MapLayer.PRECIPITATION -> {
+                    removeWeatherLayer(style)
+                    removeAlertsLayer(style)
+                }
+
+                MapLayer.TEMPERATURE, MapLayer.WIND -> {
+                    replaceWeatherLayer(style, wmsLayer!!, null)
+                    removeAlertsLayer(style)
+                }
+
+                MapLayer.FAREVARSLER -> {
+                    removeWeatherLayer(style)
+                    if (alertsGeoJson != null) {
+                        updateAlertsLayer(style, alertsGeoJson)
+                    }
                 }
             }
         }
@@ -129,51 +240,49 @@ fun MapScreen(
 
     Box(modifier = modifier.fillMaxSize()) {
         AndroidView(
-            factory = { context ->
-                MapView(
-                    context,
-                    MapLibreMapOptions.createFromAttributes(context).textureMode(true)
-                ).apply {
-                    post {
-                        getMapAsync { map ->
-                            mapLibreMap = map
+            factory = {
+                mapView.apply {
+                    getMapAsync { map ->
+                        mapLibreMap = map
 
-                            map.cameraPosition = CameraPosition.Builder()
-                                .target(uiState.center)
-                                .zoom(uiState.zoom)
-                                .build()
+                        map.cameraPosition = CameraPosition.Builder()
+                            .target(uiState.center)
+                            .zoom(uiState.zoom)
+                            .build()
 
-                            val styleUrl = "https://api.protomaps.com/styles/v5/light/en.json" +
-                                    "?key=${BuildConfig.PROTOMAPS_API_KEY}"
+                        val styleUrl = "https://api.protomaps.com/styles/v5/white/en.json" +
+                                "?key=${BuildConfig.PROTOMAPS_API_KEY}"
 
-                            map.setStyle(Style.Builder().fromUri(styleUrl)) { style ->
-                                if (wmsLayer != null) {
-                                    addWeatherLayer(style, wmsLayer, currentTime)
-                                } else if (alertsGeoJson != null) {
-                                    updateAlertsLayer(style, alertsGeoJson)
-                                }
+                        map.setStyle(Style.Builder().fromUri(styleUrl)) { style ->
+                            addShaderLayer(style)
+                            shaderLayerReady = true
+
+                            if (wmsLayer != null && activeLayer != MapLayer.PRECIPITATION) {
+                                addWeatherLayer(style, wmsLayer, currentTime)
+                            } else if (alertsGeoJson != null && showAlerts) {
+                                updateAlertsLayer(style, alertsGeoJson)
+                            }
+                        }
+
+                        map.addOnMapClickListener { latLng ->
+                            val screenPoint = map.projection.toScreenLocation(latLng)
+                            val features = map.queryRenderedFeatures(
+                                PointF(screenPoint.x, screenPoint.y),
+                                ALERTS_FILL_LAYER_ID,
+                            )
+                            val alertId = features.firstOrNull()
+                                ?.getStringProperty("alertId")
+
+                            if (alertId != null) {
+                                viewModel.selectAlert(alertId)
                             }
 
-                            map.addOnMapClickListener { latLng ->
-                                val screenPoint = map.projection.toScreenLocation(latLng)
-                                val features = map.queryRenderedFeatures(
-                                    PointF(screenPoint.x, screenPoint.y),
-                                    ALERTS_FILL_LAYER_ID,
-                                )
-                                val alertId = features.firstOrNull()
-                                    ?.getStringProperty("alertId")
-
-                                if (alertId != null) {
-                                    viewModel.selectAlert(alertId)
-                                }
-
-                                alertId != null
-                            }
+                            alertId != null
                         }
                     }
                 }
             },
-            modifier = Modifier.fillMaxSize()
+            modifier = Modifier.fillMaxSize(),
         )
 
         MapSearchBar(
@@ -254,14 +363,15 @@ private fun addWeatherLayer(style: Style, layer: WmsLayer, time: String?) {
     val source = RasterSource(
         WEATHER_SOURCE_ID,
         TileSet("2.1.0", layer.buildUrlTemplate(time)),
-        256
+        512
     )
     style.addSource(source)
 
-    val layer = RasterLayer(WEATHER_LAYER_ID, WEATHER_SOURCE_ID).withProperties(
+    val rasterLayer = RasterLayer(WEATHER_LAYER_ID, WEATHER_SOURCE_ID).withProperties(
         PropertyFactory.rasterOpacity(0.5f),
+        PropertyFactory.rasterResampling(Property.RASTER_RESAMPLING_LINEAR),
     )
-    style.addLayer(layer)
+    style.addLayer(rasterLayer)
 }
 
 private fun removeWeatherLayer(style: Style) {

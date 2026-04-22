@@ -9,6 +9,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import no.uio.ifi.in2000.team4.R
 import no.uio.ifi.in2000.team4.data.alerts.AlertsRepository
@@ -16,6 +17,8 @@ import no.uio.ifi.in2000.team4.data.alerts.models.dtos.Alerts
 import no.uio.ifi.in2000.team4.data.alerts.models.dtos.WeatherAlert
 import no.uio.ifi.in2000.team4.data.geocoding.LocationRepository
 import no.uio.ifi.in2000.team4.data.geocoding.models.Place
+import no.uio.ifi.in2000.team4.data.weather.datasource.WeatherAnimation
+import no.uio.ifi.in2000.team4.data.weather.datasource.WeatherShaderDatasource
 import no.uio.ifi.in2000.team4.data.weather.model.WeatherDataPoint
 import no.uio.ifi.in2000.team4.data.weather.repository.WeatherRepository
 import no.uio.ifi.in2000.team4.ui.utils.location.OSLO
@@ -33,7 +36,7 @@ import java.time.format.DateTimeFormatter
 import java.time.temporal.ChronoUnit
 
 private const val ANIMATION_STEP_COUNT = 12
-private const val ANIMATION_INTERVAL_MS = 1000L
+const val ANIMATION_INTERVAL_MS = 1500L
 
 /**
  * All available map layers: WMS weather overlays and the farevarsler polygon layer.
@@ -61,6 +64,7 @@ data class MapUiState(
     val placeWeather: WeatherDataPoint? = null,
     val placeAlerts: List<WeatherAlert> = emptyList(),
     val isSearching: Boolean = false,
+    val weatherAnimation: WeatherAnimation? = null,
 ) {
     val currentTime: String?
         get() = timeSteps.getOrNull(currentTimeIndex)
@@ -68,7 +72,11 @@ data class MapUiState(
     val currentTimeLabel: String
         get() {
             val iso = currentTime ?: return ""
-            val instant = Instant.parse(iso)
+            // Frame timestamps may omit seconds (e.g. "2026-04-16T01:00Z"),
+            // which j$.time.Instant.parse rejects.  Parse via the more lenient
+            // DateTimeFormatter.ISO_DATE_TIME → ZonedDateTime path instead.
+            val temporal = DateTimeFormatter.ISO_DATE_TIME.parse(iso)
+            val instant = Instant.from(temporal)
             val local = instant.atZone(ZoneOffset.systemDefault())
             return local.format(DateTimeFormatter.ofPattern("HH:mm"))
         }
@@ -94,13 +102,13 @@ class MapScreenViewModel : ViewModel() {
     private val _uiState = MutableStateFlow(MapUiState())
     val uiState: StateFlow<MapUiState> = _uiState.asStateFlow()
 
-    private var animationJob: Job? = null
+    private var textureJob: Job? = null
 
     private val defaultPlace = Place(
         type = "city",
-        name = null,
-        city = null,
-        country = null,
+        name = "Oslo",
+        city = "Oslo",
+        country = "Norge",
         countryCode = "NO",
         coordinates = OSLO,
     )
@@ -109,6 +117,7 @@ class MapScreenViewModel : ViewModel() {
         generateTimeSteps()
         fetchAlerts()
         selectPlace(defaultPlace)
+        fetchWeatherAnimation()
     }
 
     private fun fetchAlerts() {
@@ -146,6 +155,46 @@ class MapScreenViewModel : ViewModel() {
 
     fun selectLayer(layer: MapLayer) {
         _uiState.value = _uiState.value.copy(activeLayer = layer)
+        fetchWeatherAnimation()
+    }
+
+    /**
+     * Downloads all animation frames once, then stores them in state.
+     * Frame cycling (play/pause/seek) only changes [MapUiState.currentTimeIndex]
+     * — it never re-fetches.  The MapScreen observes the index and uploads the
+     * matching frame to the GPU.
+     *
+     * Only precipitation uses the custom shader pipeline (greyscale + blur +
+     * color ramp).  Temperature and wind use MapLibre's native RasterLayer
+     * with Victoria WMS tiles — no shader involved.
+     */
+    private fun fetchWeatherAnimation() {
+        textureJob?.cancel()
+
+        val state = _uiState.value
+
+        // Only precipitation uses the custom shader pipeline
+        if (state.activeLayer != MapLayer.PRECIPITATION) {
+            _uiState.update { it.copy(weatherAnimation = null, currentTimeIndex = 0) }
+            generateTimeSteps()
+            return
+        }
+
+        textureJob = viewModelScope.launch {
+            try {
+                // TODO: replace with WeatherShaderDatasource.fetch(layerId)
+                //  once the API endpoint is live
+                val animation = WeatherShaderDatasource.fetchHardcoded()
+                val frameTimes = animation.frames.map { it.time }
+                _uiState.value = _uiState.value.copy(
+                    weatherAnimation = animation,
+                    timeSteps = frameTimes,
+                    currentTimeIndex = 0,
+                )
+            } catch (e: Exception) {
+                Log.e("MapScreenViewModel", "Failed to load weather animation", e)
+            }
+        }
     }
 
     private var searchJob: Job? = null
@@ -219,28 +268,18 @@ class MapScreenViewModel : ViewModel() {
     }
 
     fun seekTo(index: Int) {
-        val state = _uiState.value
-        val clamped = index.coerceIn(0, state.timeSteps.lastIndex.coerceAtLeast(0))
-        _uiState.value = state.copy(currentTimeIndex = clamped)
-    }
-
-    fun play() {
-        _uiState.value = _uiState.value.copy(isPlaying = true)
-        animationJob?.cancel()
-        animationJob = viewModelScope.launch {
-            while (true) {
-                delay(ANIMATION_INTERVAL_MS)
-                val state = _uiState.value
-                if (!state.isPlaying || state.timeSteps.isEmpty()) break
-                val nextIndex = (state.currentTimeIndex + 1) % state.timeSteps.size
-                _uiState.value = state.copy(currentTimeIndex = nextIndex)
-            }
+        _uiState.update { state ->
+            val clamped = index.coerceIn(0, state.timeSteps.lastIndex.coerceAtLeast(0))
+            state.copy(currentTimeIndex = clamped)
         }
     }
 
+    fun play() {
+        _uiState.update { it.copy(isPlaying = true) }
+    }
+
     fun pause() {
-        animationJob?.cancel()
-        _uiState.value = _uiState.value.copy(isPlaying = false)
+        _uiState.update { it.copy(isPlaying = false) }
     }
 
     private fun generateTimeSteps() {
