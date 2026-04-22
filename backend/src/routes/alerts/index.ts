@@ -22,7 +22,7 @@ const AggregatedQueryParams = z.object({
   offset: z.coerce
     .number()
     .min(0)
-    .max(CONFIG.DAY_SPAN - 1)
+    .max(CONFIG.ALERTS.DAY_SPAN - 1)
     .optional()
     .describe("Number of days from today"),
 });

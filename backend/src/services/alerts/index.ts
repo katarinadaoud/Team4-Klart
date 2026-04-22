@@ -30,7 +30,7 @@ export async function getAlertsForDate(options: GetAlertsOptions) {
 
   return cacheResponse({
     key: `alerts/${file}`,
-    ttlSeconds: CONFIG.ALERT_FILE_TTL,
+    ttlSeconds: CONFIG.ALERTS.ALERT_FILE_TTL,
     executionCtx: options.ctx.executionCtx,
     fetchFn: async () => {
       const alertFile = await options.ctx.bindings.KLART_BUCKET.get(file);

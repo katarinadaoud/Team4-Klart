@@ -1,10 +1,12 @@
 import { Hono } from "hono";
-import alerts from "@/routes/alerts";
 import { updateAlerts } from "./jobs/updateAlerts";
 import { HTTPException } from "hono/http-exception";
 import { logError } from "./utils";
 import { openAPIRouteHandler } from "hono-openapi";
 import { OPENAPI_SPEC_OPTIONS, ScalarDocs } from "./docs";
+
+import alerts from "@/routes/alerts";
+import bakery from "@/routes/bakery";
 
 export type Env = {
   Bindings: {
@@ -14,7 +16,8 @@ export type Env = {
 
 const app = new Hono<Env>();
 
-app.route("/v1", new Hono().route("/alerts", alerts));
+app.route("/v1/alerts", alerts);
+app.route("/v1/bakery", bakery);
 
 app.onError((err, c) => {
   if (err instanceof HTTPException) {
