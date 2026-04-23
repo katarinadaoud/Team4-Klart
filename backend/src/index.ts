@@ -2,15 +2,17 @@ import { Hono } from "hono";
 import { openAPIRouteHandler } from "hono-openapi";
 import { HTTPException } from "hono/http-exception";
 import { OPENAPI_SPEC_OPTIONS, ScalarDocs } from "./docs";
-import { updateAlerts } from "./jobs/updateAlerts";
 import { logError } from "./utils";
 
 import alerts from "@/routes/alerts";
 import bakery from "@/routes/bakery";
+import { updateAlerts } from "./jobs/updateAlerts";
+import { updateShaders } from "./jobs/updateTextures";
 
 export type Env = {
   Bindings: {
     KLART_BUCKET: R2Bucket;
+    KLART_STATIC_BUCKET: R2Bucket;
   };
 };
 
@@ -51,5 +53,6 @@ export default {
     ctx: ExecutionContext,
   ) {
     ctx.waitUntil(updateAlerts(env));
+    ctx.waitUntil(updateShaders(env));
   },
 };

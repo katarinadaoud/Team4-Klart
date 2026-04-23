@@ -1,4 +1,5 @@
-import { format } from "date-fns";
+import { UTCDate } from "@date-fns/utc";
+import { formatISO } from "date-fns";
 import { toBoundingBox } from "./coordinates";
 import { BoundingBox } from "./types";
 
@@ -6,7 +7,7 @@ type WmsImageOptions = {
   layer: string;
   style: string;
 
-  time: Date;
+  time: UTCDate;
   boundingBox: BoundingBox;
 };
 
@@ -23,7 +24,7 @@ export async function wmsImage(options: WmsImageOptions) {
 
     crs: "EPSG:3857",
     bbox: boundingBox.bbox,
-    time: format(options.time, "yyyy-MM-dd'T'HH:mm"),
+    time: formatISO(options.time),
 
     format: "image/png",
     transparent: "false",
@@ -33,6 +34,12 @@ export async function wmsImage(options: WmsImageOptions) {
 
   const response = await fetch(`https://public-victoria.met.no/wms?${params}`);
   const blob = await response.blob();
+
+  if (blob.type !== "image/png") {
+    throw Error(
+      `Request to Victoria failed: ${await blob.text()} (${blob.type})`,
+    );
+  }
 
   return blob.arrayBuffer();
 }

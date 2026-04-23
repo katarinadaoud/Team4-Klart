@@ -42,6 +42,11 @@ export async function updateAlerts(env: Env["Bindings"]) {
           ]),
         ),
       } as Alerts),
+      {
+        httpMetadata: {
+          contentType: "application/json",
+        },
+      },
     );
     console.log(`Stored ${alertsOnDay.length} alerts in ${file}`);
   }
