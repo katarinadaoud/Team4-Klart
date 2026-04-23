@@ -1,5 +1,5 @@
 import { PNG } from "pngjs";
-import { toPacked, type RGB } from "./color";
+import { type RGB } from "./color";
 
 export async function parsePng(buffer: Buffer<ArrayBufferLike>): Promise<PNG> {
   return new Promise((resolve, reject) => {
@@ -51,4 +51,18 @@ export function toRgbArray(image: PNG) {
   }
 
   return rgbImage;
+}
+
+export async function toBuffer(image: PNG) {
+  const chunks: Buffer[] = [];
+  const stream = image.pack();
+
+  stream.on("data", (c) => chunks.push(c));
+
+  await new Promise((resolve, reject) => {
+    stream.on("end", resolve);
+    stream.on("error", reject);
+  });
+
+  return Buffer.concat(chunks);
 }

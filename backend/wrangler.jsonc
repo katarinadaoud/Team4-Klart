@@ -3,6 +3,7 @@
   "name": "klart",
   "main": "src/index.ts",
   "compatibility_date": "2026-04-03",
+  "compatibility_flags": ["nodejs_compat"],
   "upload_source_maps": true,
   "routes": [{ "pattern": "api.klrt.no", "custom_domain": true }],
   "r2_buckets": [
