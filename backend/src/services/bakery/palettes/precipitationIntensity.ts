@@ -11,7 +11,7 @@ const lookup = {
   0x3d0c85: 9,
   0x5f0c85: 10,
   0x820c86: 11,
-  // TODO: Add 12 from wms image
+  0x8a0c49: 12,
 };
 
 const descriptions = {
