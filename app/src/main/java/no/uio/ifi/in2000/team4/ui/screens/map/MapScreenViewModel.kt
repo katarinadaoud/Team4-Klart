@@ -182,9 +182,7 @@ class MapScreenViewModel : ViewModel() {
 
         textureJob = viewModelScope.launch {
             try {
-                // TODO: replace with WeatherShaderDatasource.fetch(layerId)
-                //  once the API endpoint is live
-                val animation = WeatherShaderDatasource.fetchHardcoded()
+                val animation = WeatherShaderDatasource.fetch("precipitation")
                 val frameTimes = animation.frames.map { it.time }
                 _uiState.value = _uiState.value.copy(
                     weatherAnimation = animation,

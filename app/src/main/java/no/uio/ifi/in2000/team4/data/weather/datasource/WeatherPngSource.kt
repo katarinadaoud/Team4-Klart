@@ -29,8 +29,13 @@ data class WeatherFrame(
  */
 @Serializable
 data class WeatherAnimationSource(
-    val id: String,
+    val layer: String,
+    val bounds: Bounds,
+    val frames: List<WeatherFrame>,
+)
+
+@Serializable
+data class Bounds(
     val southWest: LngLat,
     val northEast: LngLat,
-    val frames: List<WeatherFrame>,
 )
