@@ -1,9 +1,9 @@
-import { Alerts, GetAlertsOptions, UniqueAreasMap } from "./types";
+import { CONFIG } from "@/config";
+import { cacheResponse, getAlertsFileName } from "@/utils";
+import invariant from "tiny-invariant";
 import { providers } from "./providers";
 import { GetAlertsContext } from "./providers/types";
-import { cacheResponse, getAlertsFileName } from "@/utils";
-import { CONFIG } from "@/config";
-import invariant from "tiny-invariant";
+import { Alerts, GetAlertsOptions, UniqueAreasMap } from "./types";
 
 export async function getAllAlerts(ctx: GetAlertsContext): Promise<Alerts> {
   const areas: UniqueAreasMap = new Map();

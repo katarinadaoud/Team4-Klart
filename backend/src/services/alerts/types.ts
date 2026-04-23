@@ -1,7 +1,7 @@
-import { z } from "zod";
 import { Env } from "@/index";
 import { UTCDate } from "@date-fns/utc";
 import { Feature, MultiPolygon, Polygon } from "geojson";
+import { z } from "zod";
 
 export type GetAlertsOptions = {
   date: UTCDate;

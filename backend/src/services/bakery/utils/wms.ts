@@ -1,6 +1,6 @@
 import { format } from "date-fns";
-import { BoundingBox } from "./types";
 import { toBoundingBox } from "./coordinates";
+import { BoundingBox } from "./types";
 
 type WmsImageOptions = {
   layer: string;

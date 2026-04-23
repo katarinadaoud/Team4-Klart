@@ -1,9 +1,9 @@
 import { Hono } from "hono";
-import { updateAlerts } from "./jobs/updateAlerts";
-import { HTTPException } from "hono/http-exception";
-import { logError } from "./utils";
 import { openAPIRouteHandler } from "hono-openapi";
+import { HTTPException } from "hono/http-exception";
 import { OPENAPI_SPEC_OPTIONS, ScalarDocs } from "./docs";
+import { updateAlerts } from "./jobs/updateAlerts";
+import { logError } from "./utils";
 
 import alerts from "@/routes/alerts";
 import bakery from "@/routes/bakery";
