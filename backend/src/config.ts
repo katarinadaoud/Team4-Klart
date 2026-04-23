@@ -5,6 +5,7 @@ export const CONFIG = {
   },
 
   BAKERY: {
+    BLUR_RADIUS: 10,
     METADATA_TTL: 900, // 15 minutes,
 
     // Bakery only supports the MEPS area

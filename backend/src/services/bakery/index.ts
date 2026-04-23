@@ -8,7 +8,7 @@ import {
   GetTextureOptions,
   TEXTURE_CONFIGS,
 } from "./types";
-import { parsePng, toBuffer } from "./utils/image";
+import { blur, parsePng } from "./utils/image";
 import { wmsImage } from "./utils/wms";
 
 export async function getTexture(options: GetTextureOptions) {
@@ -22,10 +22,10 @@ export async function getTexture(options: GetTextureOptions) {
     },
   });
 
-  const png = await parsePng(Buffer.from(image));
-  const intensity = applyLUT(png, palette.lookup);
+  const png = await parsePng(image);
+  applyLUT(png, palette.lookup);
 
-  return toBuffer(intensity);
+  return blur(png, CONFIG.BAKERY.BLUR_RADIUS);
 }
 
 export async function getLayerMetadata(options: GetLayerMetadataOptions) {

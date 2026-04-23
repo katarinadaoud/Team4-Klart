@@ -1,9 +1,10 @@
+import { gaussian_blur, PhotonImage } from "@cf-wasm/photon/workerd";
 import { PNG } from "pngjs";
 import { type RGB } from "./color";
 
-export async function parsePng(buffer: Buffer<ArrayBufferLike>): Promise<PNG> {
+export async function parsePng(buffer: ArrayBuffer): Promise<PNG> {
   return new Promise((resolve, reject) => {
-    new PNG({ filterType: 0 }).parse(buffer, (error, data) => {
+    new PNG({ filterType: 0 }).parse(Buffer.from(buffer), (error, data) => {
       if (error) reject(error);
       resolve(data);
     });
@@ -53,16 +54,15 @@ export function toRgbArray(image: PNG) {
   return rgbImage;
 }
 
-export async function toBuffer(image: PNG) {
-  const chunks: Buffer[] = [];
-  const stream = image.pack();
+export async function blur(image: PNG, radius: number) {
+  const photonImage = new PhotonImage(image.data, image.width, image.height);
 
-  stream.on("data", (c) => chunks.push(c));
+  try {
+    gaussian_blur(photonImage, radius);
+    const bytes = photonImage.get_bytes();
 
-  await new Promise((resolve, reject) => {
-    stream.on("end", resolve);
-    stream.on("error", reject);
-  });
-
-  return Buffer.concat(chunks);
+    return Buffer.from(bytes);
+  } finally {
+    photonImage.free();
+  }
 }

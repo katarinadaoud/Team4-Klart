@@ -12,32 +12,32 @@ export async function updateTextures(env: Env["Bindings"]) {
   for (const type of SUPPORTED_TYPES) {
     console.log(`Starting update of textures for ${type}`);
 
-    const frames = await Promise.all(
-      [...Array(12)].map(async (_, offset) => {
-        const time = addHours(now, offset);
+    const frames: any[] = [];
+    for (let offset = 0; offset < 12; offset++) {
+      const time = addHours(now, offset);
+      console.log(`Getting ${type} at ${time}`);
 
-        const image = await getTexture({
-          type: "precipitation",
-          time: time,
-        });
+      const image = await getTexture({
+        type: "precipitation",
+        time: time,
+      });
 
-        const fileName = `bakery/${type}/images/${formatISO(time)}.png`;
-        await env.KLART_STATIC_BUCKET.put(
-          `bakery/${type}/images/${formatISO(time)}.png`,
-          image,
-          {
-            httpMetadata: {
-              contentType: "image/png",
-            },
+      const fileName = `bakery/${type}/images/${formatISO(time)}.png`;
+      await env.KLART_STATIC_BUCKET.put(
+        `bakery/${type}/images/${formatISO(time)}.png`,
+        image,
+        {
+          httpMetadata: {
+            contentType: "image/png",
           },
-        );
+        },
+      );
 
-        return {
-          time: formatISO(time),
-          url: `https://static.klrt.no/${fileName}`,
-        };
-      }),
-    );
+      frames.push({
+        time: formatISO(time),
+        url: `https://static.klrt.no/${fileName}`,
+      });
+    }
 
     const metadata = {
       layer: type,
@@ -59,7 +59,7 @@ export async function updateTextures(env: Env["Bindings"]) {
       JSON.stringify(metadata),
       {
         httpMetadata: {
-          contentType: "image/png",
+          contentType: "application/json",
         },
       },
     );

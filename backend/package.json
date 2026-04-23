@@ -7,6 +7,7 @@
     "cf-typegen": "wrangler types --env-interface CloudflareBindings"
   },
   "dependencies": {
+    "@cf-wasm/photon": "^0.3.4",
     "@date-fns/utc": "^2.1.1",
     "@hono/standard-validator": "^0.2.2",
     "@hono/zod-validator": "^0.7.6",

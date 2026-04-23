@@ -33,13 +33,11 @@ export async function wmsImage(options: WmsImageOptions) {
   });
 
   const response = await fetch(`https://public-victoria.met.no/wms?${params}`);
-  const blob = await response.blob();
 
-  if (blob.type !== "image/png") {
-    throw Error(
-      `Request to Victoria failed: ${await blob.text()} (${blob.type})`,
-    );
+  const contentType = response.headers.get("Content-Type");
+  if (contentType !== "image/png") {
+    throw Error(`Request to Victoria failed (got ${contentType})`);
   }
 
-  return blob.arrayBuffer();
+  return response.arrayBuffer();
 }
