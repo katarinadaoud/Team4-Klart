@@ -5,6 +5,8 @@ export const CONFIG = {
   },
 
   BAKERY: {
+    METADATA_TTL: 900, // 15 minutes,
+
     // Bakery only supports the MEPS area
     SUPPORTED_AREA: {
       TOP_LEFT: [-19.004276, 76.051703],

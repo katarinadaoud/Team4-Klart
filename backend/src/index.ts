@@ -7,7 +7,7 @@ import { logError } from "./utils";
 import alerts from "@/routes/alerts";
 import bakery from "@/routes/bakery";
 import { updateAlerts } from "./jobs/updateAlerts";
-import { updateShaders } from "./jobs/updateTextures";
+import { updateTextures } from "./jobs/updateTextures";
 
 export type Env = {
   Bindings: {
@@ -52,7 +52,6 @@ export default {
     env: Env["Bindings"],
     ctx: ExecutionContext,
   ) {
-    ctx.waitUntil(updateAlerts(env));
-    ctx.waitUntil(updateShaders(env));
+    ctx.waitUntil(Promise.allSettled([updateAlerts(env), updateTextures(env)]));
   },
 };

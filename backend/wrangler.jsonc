@@ -16,7 +16,6 @@
       "binding": "KLART_STATIC_BUCKET",
       "bucket_name": "klart-static",
       "jurisdiction": "eu",
-      "remote": true,
     },
   ],
   "triggers": {

@@ -6,7 +6,7 @@ import { Env } from "..";
 
 const SUPPORTED_TYPES = ["precipitation"] as const;
 
-export async function updateShaders(env: Env["Bindings"]) {
+export async function updateTextures(env: Env["Bindings"]) {
   const now = startOfHour(new UTCDate());
 
   for (const type of SUPPORTED_TYPES) {

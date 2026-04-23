@@ -1,4 +1,5 @@
 import { Env } from "@/index";
+import { getLayerMetadata } from "@/services/bakery";
 import {
   serverError,
   successResponse,
@@ -7,7 +8,6 @@ import {
 import { validator } from "@/utils/validation";
 import { Hono } from "hono";
 import { describeRoute } from "hono-openapi";
-import invariant from "tiny-invariant";
 import { z } from "zod";
 
 const app = new Hono<Env>();
@@ -31,12 +31,14 @@ app.get(
   validator("param", LayerParams),
   async (c) => {
     const layer = c.req.valid("param").id;
-    const metadata = await c.env.KLART_STATIC_BUCKET.get(
-      `bakery/${layer}/metadata.json`,
-    );
-    invariant(metadata, "Metadata is missing");
 
-    return c.json(await metadata.json());
+    return getLayerMetadata({
+      type: layer,
+      ctx: {
+        bindings: c.env,
+        executionCtx: c.executionCtx,
+      },
+    });
   },
 );
 

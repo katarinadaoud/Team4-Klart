@@ -1,14 +1,15 @@
 import { CONFIG } from "@/config";
-import { UTCDate } from "@date-fns/utc";
+import { cacheResponse } from "@/utils";
+import invariant from "tiny-invariant";
 import { palette } from "./palettes/precipitationIntensity";
 import { applyLUT } from "./palettes/utils";
+import {
+  GetLayerMetadataOptions,
+  GetTextureOptions,
+  TEXTURE_CONFIGS,
+} from "./types";
 import { parsePng, toBuffer } from "./utils/image";
 import { wmsImage } from "./utils/wms";
-
-type GetTextureOptions = {
-  type: TextureConfig;
-  time: UTCDate;
-};
 
 export async function getTexture(options: GetTextureOptions) {
   const image = await wmsImage({
@@ -27,11 +28,24 @@ export async function getTexture(options: GetTextureOptions) {
   return toBuffer(intensity);
 }
 
-const TEXTURE_CONFIGS = {
-  precipitation: {
-    layer: "precipitation_amount_1h_meps_det_vdiv_2_5km_calculations",
-    style: "Precipitation_1h",
-  },
-};
+export async function getLayerMetadata(options: GetLayerMetadataOptions) {
+  return cacheResponse({
+    key: `bakery/layer/${options.type}`,
+    ttlSeconds: CONFIG.BAKERY.METADATA_TTL,
+    executionCtx: options.ctx.executionCtx,
+    fetchFn: async () => {
+      const metadataFile = await options.ctx.bindings.KLART_STATIC_BUCKET.get(
+        `bakery/${options.type}/metadata.json`,
+      );
 
-type TextureConfig = keyof typeof TEXTURE_CONFIGS;
+      invariant(
+        metadataFile,
+        "Should not request metadata for an unsupported layer",
+      );
+
+      return new Response(metadataFile.body, {
+        headers: { "Content-Type": "application/json" },
+      });
+    },
+  });
+}
