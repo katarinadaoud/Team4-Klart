@@ -10,6 +10,7 @@ import kotlinx.coroutines.flow.stateIn
 import no.uio.ifi.in2000.team4.data.query.Query
 import no.uio.ifi.in2000.team4.data.query.QueryState
 import no.uio.ifi.in2000.team4.data.weather.model.WeatherSymbolCode
+import no.uio.ifi.in2000.team4.data.weather.model.WindDirection
 import no.uio.ifi.in2000.team4.data.weather.repository.WeatherRepository
 import org.maplibre.android.geometry.LatLng
 import java.time.Instant
@@ -20,7 +21,9 @@ data class DailyForecastSummary(
     val date: LocalDate,
     val minTemp: Double,
     val maxTemp: Double,
-    val symbol: WeatherSymbolCode?
+    val symbol: WeatherSymbolCode?,
+    val windSpeed: Double?,
+    val windDirection: WindDirection?
 )
 
 class LongTermForecastViewModel : ViewModel() {
@@ -36,21 +39,30 @@ class LongTermForecastViewModel : ViewModel() {
         forecastQuery.state.map { state ->
             when (state) {
                 is QueryState.Success -> {
+                    val localZone = ZoneId.systemDefault()
+                    val today = LocalDate.now(localZone)
+
                     val grouped = state.data.groupBy {
-                        Instant.parse(it.time).atZone(ZoneId.systemDefault()).toLocalDate()
+                        Instant.parse(it.time).atZone(localZone).toLocalDate()
                     }
 
-                    val summaries = grouped.map { (date, points) ->
-                        DailyForecastSummary(
-                            date = date,
-                            minTemp = points.minOf { it.temperature },
-                            maxTemp = points.maxOf { it.temperature },
-                            // trenger nok et "offisielt 12-timers" for å få riktig symbol
-                            symbol = points.find {
-                                Instant.parse(it.time).atZone(ZoneId.systemDefault()).hour == 12
-                            }?.weatherSymbol ?: points.firstOrNull()?.weatherSymbol
-                        )
-                    }.take(7)
+                    val summaries = grouped
+                        .filterKeys { date -> date.isAfter(today) }
+                        .map { (date, points) ->
+
+                            val targetPoint = points.find {
+                                Instant.parse(it.time).atZone(localZone).hour == 8
+                            } ?: points.firstOrNull()
+
+                            DailyForecastSummary(
+                                date = date,
+                                minTemp = points.minOf { it.temperature },
+                                maxTemp = points.maxOf { it.temperature },
+                                symbol = targetPoint?.weatherSymbol12h,
+                                windSpeed = targetPoint?.windSpeed,
+                                windDirection = targetPoint?.windDirection
+                            )
+                        }.take(7)
 
                     QueryState.Success(summaries)
                 }

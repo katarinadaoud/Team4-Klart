@@ -53,7 +53,8 @@ class WeatherRepository(
         val temperature = details.airTemperature ?: return null
 
         return WeatherDataPoint(
-            weatherSymbol = extractSymbolCode(entry),
+            weatherSymbol = entry.data.next1Hours?.summary?.symbolCode,
+            weatherSymbol12h = entry.data.next12Hours?.summary?.symbolCode,
             time = entry.time,
             temperature = temperature,
             humidity = details.relativeHumidity,

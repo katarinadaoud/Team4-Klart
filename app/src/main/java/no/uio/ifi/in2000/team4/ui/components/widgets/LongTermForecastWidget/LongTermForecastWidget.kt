@@ -90,9 +90,13 @@ class LongTermForecastWidget : Widget {
     @Composable
     private fun DayRow(day: DailyForecastSummary) {
         Row(
-            modifier = Modifier.fillMaxWidth(),
+
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(vertical = 4.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
+
             Text(
                 text = day.date.dayOfWeek.getDisplayName(TextStyle.FULL, Locale.getDefault())
                     .replaceFirstChar { it.uppercase() },
@@ -106,6 +110,20 @@ class LongTermForecastWidget : Widget {
                 }
             }
 
+            if (day.windSpeed != null) {
+                Text(
+                    text = "${day.windSpeed.toInt()} m/s ${day.windDirection?.name ?: ""}",
+                    modifier = Modifier.weight(1.5f),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center
+                )
+            } else {
+                // If wind data is missing, we keep the spacing consistent
+                Spacer(modifier = Modifier.weight(1.5f))
+            }
+
+            // 4. Min and Max Temperatures
             Text(
                 text = "${day.minTemp.toInt()}° - ${day.maxTemp.toInt()}°",
                 modifier = Modifier.weight(1.5f),

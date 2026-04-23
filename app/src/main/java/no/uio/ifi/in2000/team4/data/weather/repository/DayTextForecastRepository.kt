@@ -28,7 +28,6 @@ class DayTextForecastRepository(
             val props = feature.toTextForecastProperties() ?: return@mapNotNull null
             val startTime = Instant.parse(props.forecastWhen.interval[0])
 
-            // Only keep if it starts within our 24h window
             if (startTime.isAfter(endOfWindow)) return@mapNotNull null
 
             // Check if user is in the area
