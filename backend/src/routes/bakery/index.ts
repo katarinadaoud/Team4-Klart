@@ -1,5 +1,6 @@
 import { Env } from "@/index";
 import { getLayerMetadata } from "@/services/bakery";
+import { LayerMetadataSchema } from "@/services/bakery/types";
 import {
   serverError,
   successResponse,
@@ -20,10 +21,11 @@ app.get(
   "/layer/:id",
   describeRoute({
     tags: ["Bakery"],
-    summary: "Layer",
-    description: "",
+    summary: "Get Layer",
+    description:
+      "Returns shader-ready, intensity-only PNGs baked from Victoria WMS data, time-indexed with geographic bounds for the MEPS area. Enables richer visualizations than standard WMS images allow.",
     responses: {
-      ...successResponse(z.object({})),
+      ...successResponse(LayerMetadataSchema),
       ...serverError,
       ...validationError,
     },
