@@ -37,6 +37,7 @@ import no.uio.ifi.in2000.team4.ui.screens.map.components.LayerSelector
 import no.uio.ifi.in2000.team4.ui.screens.map.components.MapSearchBar
 import no.uio.ifi.in2000.team4.ui.screens.map.components.PlaceWeatherCard
 import no.uio.ifi.in2000.team4.ui.screens.map.components.TimelineScrubber
+import no.uio.ifi.in2000.team4.core.model.toLatLng
 import no.uio.ifi.in2000.team4.ui.screens.map.shader.addShaderLayer
 import no.uio.ifi.in2000.team4.ui.screens.map.shader.setShaderVisible
 import no.uio.ifi.in2000.team4.ui.screens.map.shader.swapShaderTextures
@@ -117,7 +118,7 @@ fun MapScreen(
     LaunchedEffect(selectedPlace) {
         val place = selectedPlace ?: return@LaunchedEffect
         mapLibreMap?.animateCamera(
-            CameraUpdateFactory.newLatLngZoom(place.coordinates, 8.0),
+            CameraUpdateFactory.newLatLngZoom(place.coordinates.toLatLng(), 8.0),
             1000
         )
     }
@@ -232,7 +233,7 @@ fun MapScreen(
         // Re-center on selected place after layer switch
         if (selectedPlace != null) {
             mapLibreMap?.animateCamera(
-                CameraUpdateFactory.newLatLngZoom(selectedPlace.coordinates, 8.0),
+                CameraUpdateFactory.newLatLngZoom(selectedPlace.coordinates.toLatLng(), 8.0),
                 500
             )
         }
@@ -246,7 +247,7 @@ fun MapScreen(
                         mapLibreMap = map
 
                         map.cameraPosition = CameraPosition.Builder()
-                            .target(uiState.center)
+                            .target(uiState.center.toLatLng())
                             .zoom(uiState.zoom)
                             .build()
 

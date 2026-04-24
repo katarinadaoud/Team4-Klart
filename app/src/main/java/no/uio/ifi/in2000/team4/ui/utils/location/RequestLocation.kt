@@ -12,20 +12,20 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.core.content.ContextCompat
 import com.google.android.gms.location.LocationServices
 import com.google.android.gms.location.Priority
-import org.maplibre.android.geometry.LatLng
+import no.uio.ifi.in2000.team4.core.model.Coordinates
 
 @Composable
 fun rememberRequestLocation(
     forceFresh: Boolean = false,
-    onLocation: (LatLng?) -> Unit
+    onLocation: (Coordinates?) -> Unit
 ): () -> Unit {
     val context = LocalContext.current
 
     fun forwardLocation(location: Location) {
         onLocation(
-            LatLng(
-                location.latitude,
-                location.longitude,
+            Coordinates(
+                latitude = location.latitude,
+                longitude = location.longitude,
                 altitude = if (location.hasAltitude()) location.altitude else 0.0
             )
         )

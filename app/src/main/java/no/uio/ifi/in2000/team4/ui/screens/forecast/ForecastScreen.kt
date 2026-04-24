@@ -38,7 +38,7 @@ import no.uio.ifi.in2000.team4.ui.components.placesearch.PlaceSearchModal
 import no.uio.ifi.in2000.team4.ui.screens.forecast.components.CurrentWeatherCard
 import no.uio.ifi.in2000.team4.ui.screens.forecast.components.ForecastCard
 import no.uio.ifi.in2000.team4.ui.theme.Typography
-import no.uio.ifi.in2000.team4.ui.utils.location.limitedPrecision
+import no.uio.ifi.in2000.team4.core.model.reducePrecision
 import no.uio.ifi.in2000.team4.ui.utils.location.rememberRequestLocation
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -55,7 +55,7 @@ fun ForecastScreen(
     val altitudeUnit = stringResource(R.string.unit_meters_above_sea)
     val requestLocation = rememberRequestLocation {
         if (it != null) {
-            val coordinate = it.limitedPrecision(2)
+            val coordinate = it.reducePrecision(2)
             viewModel.updateLocation(
                 name = "${coordinate.latitude}, ${coordinate.longitude} (${coordinate.altitude.roundToInt()} $altitudeUnit)",
                 coordinates = it

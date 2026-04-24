@@ -21,8 +21,8 @@ import no.uio.ifi.in2000.team4.data.weather.datasource.WeatherAnimation
 import no.uio.ifi.in2000.team4.data.weather.datasource.WeatherShaderDatasource
 import no.uio.ifi.in2000.team4.data.weather.model.WeatherDataPoint
 import no.uio.ifi.in2000.team4.data.weather.repository.WeatherRepository
+import no.uio.ifi.in2000.team4.core.model.Coordinates
 import no.uio.ifi.in2000.team4.ui.utils.location.OSLO
-import org.maplibre.android.geometry.LatLng
 import org.maplibre.geojson.FeatureCollection
 import org.maplibre.geojson.MultiPolygon
 import org.maplibre.geojson.Point
@@ -49,7 +49,7 @@ enum class MapLayer(@StringRes val labelRes: Int) {
 }
 
 data class MapUiState(
-    val center: LatLng = OSLO,
+    val center: Coordinates = OSLO,
     val zoom: Double = 8.0,
     val activeLayer: MapLayer = MapLayer.PRECIPITATION,
     val timeSteps: List<String> = emptyList(),
@@ -145,7 +145,7 @@ class MapScreenViewModel : ViewModel() {
         _uiState.value = _uiState.value.copy(selectedAlert = null)
     }
 
-    fun updateCenter(center: LatLng) {
+    fun updateCenter(center: Coordinates) {
         _uiState.value = _uiState.value.copy(center = center)
     }
 
@@ -324,7 +324,7 @@ private const val NEARBY_RADIUS_KM = 50.0
  * Uses MapLibre Turf for point-in-polygon and distance calculations.
  */
 
-private fun findAlertsAtPoint(alerts: Alerts, point: LatLng): List<WeatherAlert> {
+private fun findAlertsAtPoint(alerts: Alerts, point: Coordinates): List<WeatherAlert> {
     val p = Point.fromLngLat(point.longitude, point.latitude)
     val inside = mutableListOf<WeatherAlert>()
     val nearby = mutableListOf<WeatherAlert>()
