@@ -1,3 +1,5 @@
+import { id } from "@/utils";
+import { Feature, Polygon, Position } from "geojson";
 import invariant from "tiny-invariant";
 import {
   Alert,
@@ -9,8 +11,6 @@ import {
   UniqueAreasMap,
 } from "../../types";
 import { CapAlert, CapValue, GeocodeLookup, Info } from "./types";
-import { Feature, Polygon, Position } from "geojson";
-import { id } from "@/utils";
 
 export function toAlert(
   alert: CapAlert,

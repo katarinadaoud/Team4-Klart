@@ -1,20 +1,25 @@
 import { Hono } from "hono";
-import alerts from "@/routes/alerts";
-import { updateAlerts } from "./jobs/updateAlerts";
-import { HTTPException } from "hono/http-exception";
-import { logError } from "./utils";
 import { openAPIRouteHandler } from "hono-openapi";
+import { HTTPException } from "hono/http-exception";
 import { OPENAPI_SPEC_OPTIONS, ScalarDocs } from "./docs";
+import { logError } from "./utils";
+
+import alerts from "@/routes/alerts";
+import bakery from "@/routes/bakery";
+import { updateAlerts } from "./jobs/updateAlerts";
+import { updateTextures } from "./jobs/updateTextures";
 
 export type Env = {
   Bindings: {
     KLART_BUCKET: R2Bucket;
+    KLART_STATIC_BUCKET: R2Bucket;
   };
 };
 
 const app = new Hono<Env>();
 
-app.route("/v1", new Hono().route("/alerts", alerts));
+app.route("/v1/alerts", alerts);
+app.route("/v1/bakery", bakery);
 
 app.onError((err, c) => {
   if (err instanceof HTTPException) {
@@ -47,6 +52,6 @@ export default {
     env: Env["Bindings"],
     ctx: ExecutionContext,
   ) {
-    ctx.waitUntil(updateAlerts(env));
+    ctx.waitUntil(Promise.allSettled([updateAlerts(env), updateTextures(env)]));
   },
 };

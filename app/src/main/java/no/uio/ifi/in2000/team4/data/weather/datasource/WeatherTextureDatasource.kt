@@ -49,13 +49,13 @@ object WeatherTextureDatasource {
      *
      */
     suspend fun fetch(source: WeatherAnimationSource): WeatherAnimation {
-        val sw = source.southWest
-        val se = LngLat(lng = source.northEast.lng, lat = source.southWest.lat)
-        val ne = source.northEast
-        val nw = LngLat(lng = source.southWest.lng, lat = source.northEast.lat)
+        val sw = source.bounds.southWest
+        val se = LngLat(lng = source.bounds.northEast.lng, lat = source.bounds.southWest.lat)
+        val ne = source.bounds.northEast
+        val nw = LngLat(lng = source.bounds.southWest.lng, lat = source.bounds.northEast.lat)
 
-        Log.i(TAG, "source=${source.id} corners SW=$sw SE=$se NE=$ne NW=$nw")
-        Log.i(TAG, "Fetching ${source.frames.size} frames for ${source.id}")
+        Log.i(TAG, "source=${source.layer} corners SW=$sw SE=$se NE=$ne NW=$nw")
+        Log.i(TAG, "Fetching ${source.frames.size} frames for ${source.layer}")
 
         // Download all frames in parallel, then decode off the main thread.
         // BitmapFactory.decodeByteArray and pixel extraction are CPU-bound —
@@ -76,14 +76,19 @@ object WeatherTextureDatasource {
                         bitmap.recycle()
 
                         Log.i(TAG, "Decoded ${width}x${height} for frame time=${frame.time}")
-                        DecodedFrame(time = frame.time, width = width, height = height, pixels = pixels)
+                        DecodedFrame(
+                            time = frame.time,
+                            width = width,
+                            height = height,
+                            pixels = pixels
+                        )
                     }
                 }
             }.awaitAll()
         }
 
         return WeatherAnimation(
-            sourceId = source.id,
+            sourceId = source.layer,
             sw = sw, se = se, ne = ne, nw = nw,
             frames = decoded,
         )

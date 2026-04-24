@@ -22,15 +22,20 @@ data class WeatherFrame(
  *
  * Bounds are shared by every frame — each PNG was rendered from the same
  * WMS bbox in EPSG:3857.  The 4 render corners are derived by
- * [WeatherTextureDatasource] from [southWest] and [northEast].
+ * [WeatherTextureDatasource] from [Bounds.southWest] and [Bounds.northEast].
  *
  * When the API only returns one frame, the animation path degrades
  * gracefully: the shader just holds a single texture with no fading.
  */
 @Serializable
 data class WeatherAnimationSource(
-    val id: String,
+    val layer: String,
+    val bounds: Bounds,
+    val frames: List<WeatherFrame>,
+)
+
+@Serializable
+data class Bounds(
     val southWest: LngLat,
     val northEast: LngLat,
-    val frames: List<WeatherFrame>,
 )

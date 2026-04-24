@@ -1,5 +1,5 @@
-import { validator as v } from "hono-openapi";
 import { ValidationTargets } from "hono";
+import { validator as v } from "hono-openapi";
 import { HTTPException } from "hono/http-exception";
 import { z } from "zod";
 

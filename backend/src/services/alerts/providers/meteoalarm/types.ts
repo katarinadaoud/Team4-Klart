@@ -1,6 +1,5 @@
 import { Feature, MultiPolygon, Polygon } from "geojson";
 import {
-  Alert,
   Category,
   Certainty,
   ResponseType,

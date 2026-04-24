@@ -1,5 +1,5 @@
-import { Alert, UniqueAreasMap } from "../types";
 import { Env } from "@/index";
+import { Alert, UniqueAreasMap } from "../types";
 
 export type GetAlertsContext = Pick<ProviderContext, "env">;
 

@@ -1,9 +1,9 @@
-import { Alerts, GetAlertsOptions, UniqueAreasMap } from "./types";
+import { CONFIG } from "@/config";
+import { cacheResponse, getAlertsFileName } from "@/utils";
+import invariant from "tiny-invariant";
 import { providers } from "./providers";
 import { GetAlertsContext } from "./providers/types";
-import { cacheResponse, getAlertsFileName } from "@/utils";
-import { CONFIG } from "@/config";
-import invariant from "tiny-invariant";
+import { Alerts, GetAlertsOptions, UniqueAreasMap } from "./types";
 
 export async function getAllAlerts(ctx: GetAlertsContext): Promise<Alerts> {
   const areas: UniqueAreasMap = new Map();
@@ -30,7 +30,7 @@ export async function getAlertsForDate(options: GetAlertsOptions) {
 
   return cacheResponse({
     key: `alerts/${file}`,
-    ttlSeconds: CONFIG.ALERT_FILE_TTL,
+    ttlSeconds: CONFIG.ALERTS.ALERT_FILE_TTL,
     executionCtx: options.ctx.executionCtx,
     fetchFn: async () => {
       const alertFile = await options.ctx.bindings.KLART_BUCKET.get(file);

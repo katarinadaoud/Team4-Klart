@@ -14,6 +14,11 @@ export const OPENAPI_SPEC_OPTIONS: Partial<GenerateSpecOptions> = {
         description:
           "Access aggregated weather alerts from multiple providers.\n\nProviders:\n- [MeteoAlarm](https://meteoalarm.org)\n- [Norges vassdrags- og energidirektorat (NVE)](https://nve.no) (coming soon)",
       },
+      {
+        name: "Bakery",
+        description:
+          "Returns shader ready, intensity only PNGs baked from [Victoria WMS](https://public-victoria.met.no/docs) data. These textures allow for more flexible visualization of the data than whats possible with stock WMS images.",
+      },
     ],
     servers: [{ url: "https://api.klrt.no", description: "Production" }],
   },

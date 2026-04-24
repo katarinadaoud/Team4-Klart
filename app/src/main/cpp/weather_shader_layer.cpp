@@ -73,30 +73,9 @@ vec3 radarColor(float t) {
     return mix(c3, c4, (t - 0.68) / 0.32);
 }
 
-// Single-pass gaussian, sigma = 5 px.  Expensive (625 taps) but fine at
-// 1024x1024 with only one quad on screen.
-float gaussian(sampler2D tex, vec2 uv) {
-    vec2 s = 1.0 / vec2(1024.0, 1024.0);
-    float sum = 0.0;
-    float weightSum = 0.0;
-    float sigma = 5.0;
-
-    for (int x = -12; x <= 12; x++) {
-        for (int y = -12; y <= 12; y++) {
-            float fx = float(x);
-            float fy = float(y);
-            float w = exp(-(fx*fx + fy*fy) / (2.0 * sigma * sigma));
-            sum += texture2D(tex, uv + s * vec2(fx, fy)).r * w;
-            weightSum += w;
-        }
-    }
-
-    return sum / weightSum;
-}
-
 void main() {
-    float tA = gaussian(u_weatherTexture, v_texCoord);
-    float tB = gaussian(u_nextWeatherTexture, v_texCoord);
+    float tA = texture2D(u_weatherTexture, v_texCoord).r;
+    float tB = texture2D(u_nextWeatherTexture, v_texCoord).r;
     float t  = mix(tA, tB, u_t);
 
     float alpha = min(smoothstep(0.08, 0.2, t), 0.5);
