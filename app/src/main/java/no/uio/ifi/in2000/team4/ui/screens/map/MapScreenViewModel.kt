@@ -31,7 +31,7 @@ import org.maplibre.turf.TurfConstants
 import org.maplibre.turf.TurfJoins
 import org.maplibre.turf.TurfMeasurement
 import java.time.Instant
-import java.time.ZoneOffset
+import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.temporal.ChronoUnit
 
@@ -72,12 +72,8 @@ data class MapUiState(
     val currentTimeLabel: String
         get() {
             val iso = currentTime ?: return ""
-            // Frame timestamps may omit seconds (e.g. "2026-04-16T01:00Z"),
-            // which j$.time.Instant.parse rejects.  Parse via the more lenient
-            // DateTimeFormatter.ISO_DATE_TIME → ZonedDateTime path instead.
-            val temporal = DateTimeFormatter.ISO_DATE_TIME.parse(iso)
-            val instant = Instant.from(temporal)
-            val local = instant.atZone(ZoneOffset.systemDefault())
+            
+            val local = Instant.parse(iso).atZone(ZoneId.systemDefault())
             return local.format(DateTimeFormatter.ofPattern("HH:mm"))
         }
 
@@ -182,9 +178,7 @@ class MapScreenViewModel : ViewModel() {
 
         textureJob = viewModelScope.launch {
             try {
-                // TODO: replace with WeatherShaderDatasource.fetch(layerId)
-                //  once the API endpoint is live
-                val animation = WeatherShaderDatasource.fetchHardcoded()
+                val animation = WeatherShaderDatasource.fetch("precipitation")
                 val frameTimes = animation.frames.map { it.time }
                 _uiState.value = _uiState.value.copy(
                     weatherAnimation = animation,
