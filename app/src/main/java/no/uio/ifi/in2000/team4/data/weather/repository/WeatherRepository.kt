@@ -48,12 +48,17 @@ class WeatherRepository(
         val interval: List<String>
     )
 
+    suspend fun getForecast(coordinates: LatLng): List<WeatherDataPoint> {
+        return getLocationForecast(coordinates)
+    }
+
     private fun mapEntryToWeatherDataPoint(entry: ForecastEntry): WeatherDataPoint? {
         val details = entry.data.instant.details
         val temperature = details.airTemperature ?: return null
 
         return WeatherDataPoint(
             weatherSymbol = entry.data.next1Hours?.summary?.symbolCode,
+            weatherSymbol6h = entry.data.next6Hours?.summary?.symbolCode, // <-- Map the 6h symbol
             weatherSymbol12h = entry.data.next12Hours?.summary?.symbolCode,
             time = entry.time,
             temperature = temperature,
