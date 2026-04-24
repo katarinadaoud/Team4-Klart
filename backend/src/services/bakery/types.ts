@@ -12,6 +12,10 @@ export const TEXTURE_CONFIGS = {
 
 export type TextureConfig = keyof typeof TEXTURE_CONFIGS;
 
+export const TEXTURE_CONFIG_NAMES = Object.keys(
+  TEXTURE_CONFIGS,
+) as TextureConfig[];
+
 export type GetTextureOptions = {
   type: TextureConfig;
   time: UTCDate;

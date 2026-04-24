@@ -12,8 +12,6 @@ private const val TAG = "WeatherShaderDS"
  * it to [WeatherTextureDatasource] to download and decode all PNG frames.
  */
 object WeatherShaderDatasource {
-
-    // TODO: replace with real API base URL once the endpoint is live
     private const val BASE_URL = "https://api.klrt.no/v1/bakery/layer"
 
     /** Fetch animation metadata from the API, then decode all frames. */

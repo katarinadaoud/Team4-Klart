@@ -1,37 +1,32 @@
 import { CONFIG } from "@/config";
 import { getTexture } from "@/services/bakery";
+import { TEXTURE_CONFIG_NAMES } from "@/services/bakery/types";
 import { UTCDate } from "@date-fns/utc";
 import { addHours, formatISO, startOfHour } from "date-fns";
 import { Env } from "..";
 
-const SUPPORTED_TYPES = ["precipitation"] as const;
-
 export async function updateTextures(env: Env["Bindings"]) {
   const now = startOfHour(new UTCDate());
 
-  for (const type of SUPPORTED_TYPES) {
+  for (const type of TEXTURE_CONFIG_NAMES) {
     console.log(`Starting update of textures for ${type}`);
 
     const frames: any[] = [];
-    for (let offset = 0; offset < 12; offset++) {
+    for (let offset = 0; offset < CONFIG.BAKERY.HOUR_SPAN; offset++) {
       const time = addHours(now, offset);
       console.log(`Getting ${type} at ${time}`);
 
       const image = await getTexture({
-        type: "precipitation",
+        type: type,
         time: time,
       });
 
       const fileName = `bakery/${type}/images/${formatISO(time)}.png`;
-      await env.KLART_STATIC_BUCKET.put(
-        `bakery/${type}/images/${formatISO(time)}.png`,
-        image,
-        {
-          httpMetadata: {
-            contentType: "image/png",
-          },
+      await env.KLART_STATIC_BUCKET.put(fileName, image, {
+        httpMetadata: {
+          contentType: "image/png",
         },
-      );
+      });
 
       frames.push({
         time: formatISO(time),

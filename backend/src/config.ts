@@ -5,6 +5,7 @@ export const CONFIG = {
   },
 
   BAKERY: {
+    HOUR_SPAN: 12,
     BLUR_RADIUS: 10,
     METADATA_TTL: 900, // 15 minutes,
 

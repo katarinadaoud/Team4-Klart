@@ -17,7 +17,7 @@ export const OPENAPI_SPEC_OPTIONS: Partial<GenerateSpecOptions> = {
       {
         name: "Bakery",
         description:
-          "Returns shader ready, intensity only PNGs baked from [Victoria WMS](https://public-victoria.met.no/docs) data.",
+          "Returns shader ready, intensity only PNGs baked from [Victoria WMS](https://public-victoria.met.no/docs) data. These textures allow for more flexible visualization of the data than whats possible with stock WMS images.",
       },
     ],
     servers: [{ url: "https://api.klrt.no", description: "Production" }],

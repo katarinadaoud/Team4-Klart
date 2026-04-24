@@ -25,7 +25,8 @@ export function toBoundingBox(box: BoundingBox) {
   };
 }
 
-// Only accurate for Europe
+// If we support global we need to rethink this a bit.
+// For the MEPS area we get an almost pixel perfect result.
 function getDimensions(box: BoundingBox) {
   const tl = toUTM.forward(box.topLeft);
   const br = toUTM.forward(box.bottomRight);

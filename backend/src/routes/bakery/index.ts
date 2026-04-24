@@ -1,6 +1,9 @@
 import { Env } from "@/index";
 import { getLayerMetadata } from "@/services/bakery";
-import { LayerMetadataSchema } from "@/services/bakery/types";
+import {
+  LayerMetadataSchema,
+  TEXTURE_CONFIG_NAMES,
+} from "@/services/bakery/types";
 import {
   serverError,
   successResponse,
@@ -14,7 +17,7 @@ import { z } from "zod";
 const app = new Hono<Env>();
 
 const LayerParams = z.object({
-  id: z.literal(["precipitation"]),
+  id: z.literal(TEXTURE_CONFIG_NAMES),
 });
 
 app.get(
@@ -23,7 +26,7 @@ app.get(
     tags: ["Bakery"],
     summary: "Get Layer",
     description:
-      "Returns shader-ready, intensity-only PNGs baked from Victoria WMS data, time-indexed with geographic bounds for the MEPS area. Enables richer visualizations than standard WMS images allow.",
+      "Get a time series of intensity PNGs for the requested layer along with anchor points for the image.",
     responses: {
       ...successResponse(LayerMetadataSchema),
       ...serverError,

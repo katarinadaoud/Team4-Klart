@@ -1,4 +1,3 @@
-import type { PNG } from "pngjs";
 import {
   closestMatch,
   fromPacked,
@@ -6,6 +5,10 @@ import {
   type RGB,
 } from "@/services/bakery/utils/color";
 import { parsePng, toRgbArray } from "@/services/bakery/utils/image";
+import type { PNG } from "pngjs";
+
+const RADAR_IMAGE_PATH = "/Users/aronbuzinkay/Downloads/radar-full.png";
+const LEGEND_IMAGE_PATH = "/Users/aronbuzinkay/Downloads/legend.png";
 
 function getImagePalette(image: PNG): RGB[] {
   const palette = new Set<number>();
@@ -17,17 +20,9 @@ function getImagePalette(image: PNG): RGB[] {
   return Array.from(palette).map((color) => fromPacked(color));
 }
 
-const radar = await parsePng(
-  Buffer.from(
-    await Bun.file("/Users/aronbuzinkay/Downloads/radar-full.png").bytes(),
-  ),
-);
+const radar = await parsePng(await Bun.file(RADAR_IMAGE_PATH).arrayBuffer());
 
-const legend = await parsePng(
-  Buffer.from(
-    await Bun.file("/Users/aronbuzinkay/Downloads/legend.png").bytes(),
-  ),
-);
+const legend = await parsePng(await Bun.file(LEGEND_IMAGE_PATH).arrayBuffer());
 
 const radarColors = getImagePalette(radar);
 const legendColors = getImagePalette(legend);

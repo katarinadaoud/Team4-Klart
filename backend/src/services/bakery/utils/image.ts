@@ -5,7 +5,11 @@ import { type RGB } from "./color";
 export async function parsePng(buffer: ArrayBuffer): Promise<PNG> {
   return new Promise((resolve, reject) => {
     new PNG({ filterType: 0 }).parse(Buffer.from(buffer), (error, data) => {
-      if (error) reject(error);
+      if (error) {
+        reject(error);
+        return;
+      }
+
       resolve(data);
     });
   });
