@@ -34,8 +34,8 @@ fun rememberRequestLocation(
     @SuppressLint("MissingPermission")
     fun getLastLocation() {
         LocationServices.getFusedLocationProviderClient(context)
-            .lastLocation.addOnSuccessListener {
-                forwardLocation(it)
+            .lastLocation.addOnSuccessListener { location ->
+                if (location != null) forwardLocation(location) else onLocation(null)
             }
     }
 
@@ -44,8 +44,8 @@ fun rememberRequestLocation(
         LocationServices.getFusedLocationProviderClient(context).getCurrentLocation(
             Priority.PRIORITY_HIGH_ACCURACY,
             null
-        ).addOnSuccessListener {
-            forwardLocation(it)
+        ).addOnSuccessListener { location ->
+            if (location != null) forwardLocation(location) else onLocation(null)
         }
     }
 
