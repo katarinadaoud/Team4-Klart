@@ -3,14 +3,21 @@ package no.uio.ifi.in2000.team4.ui.screens.home
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -21,16 +28,35 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.delay
 import no.uio.ifi.in2000.team4.R
-import no.uio.ifi.in2000.team4.data.weather.model.WeatherDataPoint
+import no.uio.ifi.in2000.team4.data.location.SelectedLocation
+import no.uio.ifi.in2000.team4.ui.components.widgetCards.WidgetInfo
+import no.uio.ifi.in2000.team4.ui.components.widgetCards.WidgetInfoSheet
+import no.uio.ifi.in2000.team4.ui.components.widgetCards.implementations.CurrentWeatherWidgetCard
+
 import org.maplibre.android.geometry.LatLng
 import java.time.Instant
 import java.time.ZoneId
+
+/**
+ * As far as @author has found, there is no suitable way to define a contract
+ * for which elements a Composable must contain, since interface inheritance
+ * should not be used in the UI layer.
+ *
+ * One alternative is to define a contract through a Slot API. However, as I
+ * interpret this pattern, it is better suited for composables that share the
+ * same structural shape, such as news articles,
+ *
+ * In WidgetCardTemplates.kt, I have provided a suggested usage pattern,
+ * but I don’t know if this is the correct way to use it,
+ * since the weather widgets have a somewhat inconsistent design
+ */
 
 @Composable
 fun HomeScreen(
@@ -39,17 +65,37 @@ fun HomeScreen(
 ) {
 
     val uiState by homeScreenViewModel.uiState.collectAsStateWithLifecycle()
+    val drawerState by homeScreenViewModel.drawerState.collectAsStateWithLifecycle()
 
+    // TODO: Reconsider placement.
     when (val state = uiState) {
-        is HomeUiState.Error -> Text("Error accoured") // Todo: Make global error screen/message
+        is HomeUiState.Error -> Text("Error occurred") // Todo: Make global error screen/message
         is HomeUiState.Loading -> LinearProgressIndicator()
         is HomeUiState.Success -> HomeScreenContent(
             data = state.data,
             isRefreshing = state.isRefreshing,
             onUpdateButtonClick = { homeScreenViewModel.refreshAll() },
+            onInfoClick = homeScreenViewModel::showDrawer,
             modifier = modifier
         )
     }
+
+    drawerState?.let { widget ->
+        WidgetInfoSheet(
+            widget = widget,
+            onDismiss = homeScreenViewModel::dismissDrawer,
+        )
+    }
+}
+
+@Composable
+fun HomeScreenContent(
+    data: HomeScreenData,
+    isRefreshing: Boolean,
+    onUpdateButtonClick: () -> Unit,
+    onInfoClick: (WidgetInfo) -> Unit,
+    modifier: Modifier = Modifier
+) {
 
     var currentTime by remember { mutableStateOf(Instant.now()) }
 
@@ -59,75 +105,27 @@ fun HomeScreen(
             currentTime = Instant.now()
         }
     }
-}
-
-@Composable
-fun HomeScreenContent(
-    data: HomeScreenData,
-    isRefreshing: Boolean,
-    onUpdateButtonClick: () -> Unit,
-    modifier: Modifier = Modifier
-) {
 
     Column(modifier = modifier.padding(16.dp)) {
         Button(
-            onClick = { },
+            onClick = onUpdateButtonClick,
             modifier = Modifier.align(Alignment.End)
         ) {
             Text(stringResource(R.string.home_refresh_all))
         }
 
-        CurrentWeatherCardDemo(
-            locationName = "Oslo", // Todo: Tmp. hard coded
-            weather = data.weatherData.currentWeather
+        //
+        // LazyColumn, ved ferdig med å redigere -> leser ny state -> tegner med lazyColumn
+
+        CurrentWeatherWidgetCard(
+            modifier = Modifier,
+            nowcast = data.weatherData.nowcast,
+            currentTime = currentTime,
+            location = data.location,
+            onInfoClick = { onInfoClick(WidgetInfo.CURRENT_WEATHER) }
         )
     }
 
-
-    // Her vises widgets
-}
-
-/* Only for demo/testing purposes */
-@Composable
-fun CurrentWeatherCardDemo(
-    modifier: Modifier = Modifier,
-    locationName: String,
-    weather: WeatherDataPoint?
-) {
-
-    if (weather == null) return // Todo: Change: Only for testing/debugging
-
-    Card(
-        modifier = modifier,
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.primaryContainer
-        ),
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(vertical = 24.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            Text(
-                locationName,
-                style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.onPrimaryContainer
-            )
-            Text(
-                "${weather.temperature.toInt()}°",
-                style = TextStyle(
-                    fontSize = 18.em,
-                ),
-                color = MaterialTheme.colorScheme.primary
-            )
-            Text(
-                weather.weatherSymbol?.let { stringResource(it.displayNameRes()) } ?: stringResource(R.string.weather_symbol_unknown),
-                style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onPrimaryContainer
-            )
-        }
-    }
 }
 
 
@@ -135,7 +133,7 @@ fun CurrentWeatherCardDemo(
 @Composable
 fun TopWidget(
     modifier: Modifier,
-    location: LatLng,
+    location: SelectedLocation,
     currentTime: Instant,
 ) {
 
@@ -163,7 +161,8 @@ fun TopWidget(
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             Text(
-                text = "${"%.4f".format(location.latitude)}°N, ${"%.4f".format(location.longitude)}°E",
+                // TODO: Create extension function to get formatted cooridnates string
+                text = "${"%.4f".format(location.coordinates.latitude)}°N, ${"%.4f".format(location.coordinates.longitude)}°E",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
