@@ -128,8 +128,6 @@ fun ForecastScreen(
                             locationName = displayName,
                             weather = result.data
                         )
-                    } else {
-                        Text(stringResource(R.string.forecast_nowcast_error, displayName))
                     }
                 }
             }

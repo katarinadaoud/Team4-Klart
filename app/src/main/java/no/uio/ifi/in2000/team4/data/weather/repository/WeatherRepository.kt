@@ -16,7 +16,7 @@ class WeatherRepository(
     suspend fun getCurrentWeather(
         coordinates: Coordinates
     ): WeatherDataPoint? {
-        val response = nowcastDataSource.getWeatherData(coordinates)
+        val response = nowcastDataSource.getWeatherData(coordinates) ?: return null
 
         return response.properties.timeseries
             .asSequence()
@@ -28,6 +28,7 @@ class WeatherRepository(
         coordinates: Coordinates
     ): List<WeatherDataPoint> {
         val response = forecastDataSource.getLocationForecastData(coordinates)
+            ?: return emptyList()
 
         return response.properties.timeseries
             .mapNotNull(::mapEntryToWeatherDataPoint)
