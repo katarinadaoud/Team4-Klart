@@ -15,22 +15,8 @@ import javax.inject.Inject
 class WeatherRepository @Inject constructor(
     private val nowcastDataSource: NowcastDataSource /*= NowcastDataSource()*/,
     private val forecastDataSource: ForecastDataSource /* = ForecastDataSource()*/,
-    private val weatherDatasource: WeatherDatasource
 ) {
-
-    // WiP
-    suspend fun getWeatherData(coordinates: LatLng) : WeatherDataBundle {
-        val nowcast = getCurrentWeather(coordinates)
-        val forecast = getLocationForecast(coordinates)
-
-        return WeatherDataBundle(
-            currentWeather = nowcast,
-            forecast = forecast,
-            lastUpdated = Instant.now()
-        )
-    }
-
-    suspend fun getCurrentWeather(
+        suspend fun getCurrentWeather(
         coordinates: LatLng
     ): WeatherDataPoint? {
         val response = nowcastDataSource.getWeatherData(coordinates)
