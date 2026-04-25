@@ -255,8 +255,10 @@ enum class WeatherSymbolCode {
     HEAVYSNOWANDTHUNDER,
 
     @SerialName("fog")
-    FOG;
+    FOG,
 
+    @SerialName("unknown")
+    UNKNOWN;
 
     @StringRes
     fun displayNameRes(): Int = when (this) {
@@ -343,5 +345,7 @@ enum class WeatherSymbolCode {
         SNOWANDTHUNDER -> R.string.weather_symbol_snowandthunder
         HEAVYSNOWANDTHUNDER -> R.string.weather_symbol_heavysnowandthunder
         FOG -> R.string.weather_symbol_fog
+        UNKNOWN -> R.string.weather_symbol_unknown
     }
+
 }
