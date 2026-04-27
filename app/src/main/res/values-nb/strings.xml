@@ -12,6 +12,14 @@
     <!-- Home screen -->
     <string name="home_title">Vær</string>
     <string name="home_refresh_all">Oppdater alle</string>
+    <string name="home_high_low">H: %1$d° · L: %2$d°</string>
+    <string name="home_10_day_forecast">10-DAGERSVARSEL</string>
+    <string name="home_today">I dag</string>
+    <string name="home_wind_speed_short">%.0fm/s</string>
+    <string name="home_sunset">Sol ned</string>
+    <string name="home_sunrise">Sol opp</string>
+    <string name="home_summary_wind">Vind %.0f m/s</string>
+    <string name="home_summary_humidity">Fuktighet %d%%</string>
 
     <!-- Forecast screen -->
     <string name="forecast_title">Værvarsel</string>

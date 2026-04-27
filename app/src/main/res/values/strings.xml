@@ -12,6 +12,14 @@
     <!-- Home screen -->
     <string name="home_title">Weather</string>
     <string name="home_refresh_all">Refresh all</string>
+    <string name="home_high_low">H: %1$d° · L: %2$d°</string>
+    <string name="home_10_day_forecast">10-DAY FORECAST</string>
+    <string name="home_today">Today</string>
+    <string name="home_wind_speed_short">%.0fm/s</string>
+    <string name="home_sunset">Sunset</string>
+    <string name="home_sunrise">Sunrise</string>
+    <string name="home_summary_wind">Wind %.0f m/s</string>
+    <string name="home_summary_humidity">Humidity %d%%</string>
 
     <!-- Forecast screen -->
     <string name="forecast_title">Forecast</string>
