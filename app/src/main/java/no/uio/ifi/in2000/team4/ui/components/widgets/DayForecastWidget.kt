@@ -38,7 +38,7 @@ import no.uio.ifi.in2000.team4.data.weather.model.WeatherSymbolCode
 import no.uio.ifi.in2000.team4.data.weather.repository.WeatherRepository
 import no.uio.ifi.in2000.team4.ui.components.WeatherSymbol
 import no.uio.ifi.in2000.team4.ui.theme.spacing
-import org.maplibre.android.geometry.LatLng
+import no.uio.ifi.in2000.team4.core.model.Coordinates
 import java.time.Duration
 import java.time.Instant
 import java.time.ZoneId
@@ -46,7 +46,7 @@ import java.time.ZoneId
 
 data class DayForecastUiState(
     val referenceTime: Instant = Instant.now(),
-    val location: LatLng = LatLng(0.0, 0.0),
+    val location: Coordinates = Coordinates(0.0, 0.0),
     val forecast: QueryState<List<WeatherDataPoint>> = QueryState.Loading
 )
 
@@ -69,7 +69,7 @@ class DayForecastWidgetViewModel : ViewModel() {
         }
     }
 
-    fun updateLocation(location: LatLng) {
+    fun updateLocation(location: Coordinates) {
         _uiState.update { it.copy(location = location) }
         forecast.refetch()
     }
@@ -88,7 +88,7 @@ class DayForecastWidget : Widget {
     @Composable
     override fun Content(
         modifier: Modifier,
-        location: LatLng,
+        location: Coordinates,
         referenceTime: Instant,
     ) {
         View(modifier, location, referenceTime)
@@ -97,7 +97,7 @@ class DayForecastWidget : Widget {
     @Composable
     fun View(
         modifier: Modifier,
-        location: LatLng,
+        location: Coordinates,
         referenceTime: Instant,
         viewModel: DayForecastWidgetViewModel = viewModel()
     ) {
@@ -207,7 +207,7 @@ class DayForecastWidget : Widget {
         }
     }
 
-    override fun detail(location: LatLng, referenceTime: Instant): DetailConfig {
+    override fun detail(location: Coordinates, referenceTime: Instant): DetailConfig {
         return DetailConfig.None
     }
 }

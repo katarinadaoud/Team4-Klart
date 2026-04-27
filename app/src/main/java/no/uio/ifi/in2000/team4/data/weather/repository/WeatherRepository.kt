@@ -6,7 +6,7 @@ import no.uio.ifi.in2000.team4.data.weather.dto.ForecastEntry
 import no.uio.ifi.in2000.team4.data.weather.model.WeatherDataPoint
 import no.uio.ifi.in2000.team4.data.weather.model.WeatherSymbolCode
 import no.uio.ifi.in2000.team4.data.weather.model.WindDirection
-import org.maplibre.android.geometry.LatLng
+import no.uio.ifi.in2000.team4.core.model.Coordinates
 
 class WeatherRepository(
     private val nowcastDataSource: NowcastDataSource = NowcastDataSource(),
@@ -14,9 +14,9 @@ class WeatherRepository(
 ) {
 
     suspend fun getCurrentWeather(
-        coordinates: LatLng
+        coordinates: Coordinates
     ): WeatherDataPoint? {
-        val response = nowcastDataSource.getWeatherData(coordinates)
+        val response = nowcastDataSource.getWeatherData(coordinates) ?: return null
 
         return response.properties.timeseries
             .asSequence()
@@ -25,9 +25,10 @@ class WeatherRepository(
     }
 
     suspend fun getLocationForecast(
-        coordinates: LatLng
+        coordinates: Coordinates
     ): List<WeatherDataPoint> {
         val response = forecastDataSource.getLocationForecastData(coordinates)
+            ?: return emptyList()
 
         return response.properties.timeseries
             .mapNotNull(::mapEntryToWeatherDataPoint)

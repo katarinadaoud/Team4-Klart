@@ -1,6 +1,6 @@
 package no.uio.ifi.in2000.team4.data.geocoding.models
 
-import org.maplibre.android.geometry.LatLng
+import no.uio.ifi.in2000.team4.core.model.Coordinates
 
 data class Place(
     val osmKey: String? = null,
@@ -16,7 +16,7 @@ data class Place(
     val countryCode: String? = null,
     val locality: String? = null, // This can perhaps be omitted?
 
-    val coordinates: LatLng,
+    val coordinates: Coordinates,
     val extent: List<Double>? = null // This can perhaps be omitted?
 )
 

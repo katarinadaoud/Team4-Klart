@@ -6,23 +6,23 @@ import io.ktor.client.request.parameter
 import io.ktor.http.HttpStatusCode
 import no.uio.ifi.in2000.team4.data.geocoding.dto.PhotonResponseDto
 import no.uio.ifi.in2000.team4.data.network.KtorClient.client
-import org.maplibre.android.geometry.LatLng
+import no.uio.ifi.in2000.team4.core.model.Coordinates
 
 interface PhotonDatasourceInterface {
     suspend fun searchAddress(
         address: String,
-        locationBias: LatLng? = null
+        locationBias: Coordinates? = null
     ): PhotonResponseDto
 
     suspend fun reverseGeocode(
-        coordinates: LatLng
+        coordinates: Coordinates
     ): PhotonResponseDto
 }
 
 class PhotonDatasource : PhotonDatasourceInterface {
     override suspend fun searchAddress(
         address: String,
-        locationBias: LatLng?
+        locationBias: Coordinates?
     ): PhotonResponseDto {
 
         val baseUrl = "https://photon.komoot.io/api/"
@@ -47,7 +47,7 @@ class PhotonDatasource : PhotonDatasourceInterface {
     }
 
     override suspend fun reverseGeocode(
-        coordinates: LatLng
+        coordinates: Coordinates
     ): PhotonResponseDto {
 
         val baseUrl = "https://photon.komoot.io/reverse"

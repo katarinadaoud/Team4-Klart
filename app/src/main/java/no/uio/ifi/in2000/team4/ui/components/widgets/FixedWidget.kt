@@ -28,14 +28,14 @@ import no.uio.ifi.in2000.team4.data.geocoding.LocationRepository
 import no.uio.ifi.in2000.team4.data.geocoding.models.Place
 import no.uio.ifi.in2000.team4.data.query.Query
 import no.uio.ifi.in2000.team4.data.query.QueryState
-import org.maplibre.android.geometry.LatLng
+import no.uio.ifi.in2000.team4.core.model.Coordinates
 import java.time.Instant
 import java.time.ZoneId
 
 
 data class DemoUiState(
     val referenceTime: Instant = Instant.now(),
-    val location: LatLng = LatLng(0.0, 0.0),
+    val location: Coordinates = Coordinates(0.0, 0.0),
     val place: QueryState<Place?> = QueryState.Loading
 )
 
@@ -58,7 +58,7 @@ class FixedWidgetViewModel : ViewModel() {
         }
     }
 
-    fun updateLocation(location: LatLng) {
+    fun updateLocation(location: Coordinates) {
         _uiState.update { it.copy(location = location) }
         place.refetch()
     }
@@ -76,7 +76,7 @@ class FixedWidget : Widget {
     @Composable
     override fun Content(
         modifier: Modifier,
-        location: LatLng,
+        location: Coordinates,
         referenceTime: Instant
     ) {
         View(modifier, location, referenceTime)
@@ -85,7 +85,7 @@ class FixedWidget : Widget {
     @Composable
     private fun View(
         modifier: Modifier,
-        location: LatLng,
+        location: Coordinates,
         referenceTime: Instant,
         viewModel: FixedWidgetViewModel = viewModel()
     ) {
@@ -130,7 +130,7 @@ class FixedWidget : Widget {
     @Composable
     private fun PlaceLine(
         placeState: QueryState<Place?>,
-        fallbackLocation: LatLng
+        fallbackLocation: Coordinates
     ) {
         val placeName = when (placeState) {
             is QueryState.Success -> placeState.data?.let { place ->
@@ -153,7 +153,7 @@ class FixedWidget : Widget {
         )
     }
 
-    override fun detail(location: LatLng, referenceTime: Instant): DetailConfig {
+    override fun detail(location: Coordinates, referenceTime: Instant): DetailConfig {
         val local = referenceTime.atZone(ZoneId.systemDefault())
 
         return DetailConfig.Drawer(
