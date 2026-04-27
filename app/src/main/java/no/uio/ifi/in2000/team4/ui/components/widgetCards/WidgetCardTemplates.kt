@@ -20,8 +20,10 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import no.uio.ifi.in2000.team4.R
 import no.uio.ifi.in2000.team4.ui.utils.formatting.toTimeHourMinuteString
 import java.time.Instant
 
@@ -91,7 +93,7 @@ fun WidgetCardUpdatedAt(
     modifier: Modifier = Modifier
 ) {
     Text(
-        text = "Oppdatert ${updatedAt.toTimeHourMinuteString()}", // Text and formatting should de replaced with R.string
+        text = stringResource(R.string.last_updated, updatedAt.toTimeHourMinuteString()),
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = modifier,
