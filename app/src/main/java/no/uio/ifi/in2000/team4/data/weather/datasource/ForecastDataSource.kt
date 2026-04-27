@@ -15,7 +15,7 @@ class ForecastDataSource {
     suspend fun getLocationForecastData(coordinates: Coordinates): ForecastResponseDto? {
         val reducedPrecision = coordinates.reducePrecision(4)
 
-        val response: HttpResponse = client.get("https://api.met.no/weatherapi/locationforecast/2.0/compact") {
+        val response: HttpResponse = client.get("https://in2000.api.met.no/weatherapi/locationforecast/2.0/compact") {
             parameter("lat", reducedPrecision.latitude)
             parameter("lon", reducedPrecision.longitude)
 
