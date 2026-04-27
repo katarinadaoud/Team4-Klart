@@ -67,9 +67,9 @@ fun HomeScreen(
     val uiState by homeScreenViewModel.uiState.collectAsStateWithLifecycle()
     val drawerState by homeScreenViewModel.drawerState.collectAsStateWithLifecycle()
 
-    // TODO: Reconsider placement.
+    // Note: Reconsider placement.
     when (val state = uiState) {
-        is HomeUiState.Error -> Text("Error occurred") // Todo: Make global error screen/message
+        is HomeUiState.Error -> Text("Error occurred") // Perhaps make global error screen/message
         is HomeUiState.Loading -> LinearProgressIndicator()
         is HomeUiState.Success -> HomeScreenContent(
             data = state.data,
@@ -114,9 +114,6 @@ fun HomeScreenContent(
             Text(stringResource(R.string.home_refresh_all))
         }
 
-        //
-        // LazyColumn, ved ferdig med å redigere -> leser ny state -> tegner med lazyColumn
-
         CurrentWeatherWidgetCard(
             modifier = Modifier,
             nowcast = data.weatherData.nowcast,
@@ -125,10 +122,7 @@ fun HomeScreenContent(
             onInfoClick = { onInfoClick(WidgetInfo.CURRENT_WEATHER) }
         )
     }
-
 }
-
-
 
 @Composable
 fun TopWidget(
@@ -161,7 +155,6 @@ fun TopWidget(
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             Text(
-                // TODO: Create extension function to get formatted cooridnates string
                 text = "${"%.4f".format(location.coordinates.latitude)}°N, ${"%.4f".format(location.coordinates.longitude)}°E",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
