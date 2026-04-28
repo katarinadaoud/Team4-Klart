@@ -1,5 +1,6 @@
 package no.uio.ifi.in2000.team4.data.geocoding
 
+import no.uio.ifi.in2000.team4.core.model.Coordinates
 import no.uio.ifi.in2000.team4.data.geocoding.dto.PhotonFeatureDto
 import no.uio.ifi.in2000.team4.data.geocoding.models.Place
 import org.maplibre.android.geometry.LatLng
@@ -55,6 +56,6 @@ class LocationRepository(
         )
     }
 
-    private fun setCoordinates(coordinates: List<Double>): LatLng =
-        LatLng(coordinates[1], coordinates[0])
+    private fun setCoordinates(coordinates: List<Double>): Coordinates =
+        Coordinates(coordinates[1], coordinates[0])
 }

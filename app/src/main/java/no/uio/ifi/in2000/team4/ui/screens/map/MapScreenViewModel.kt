@@ -11,6 +11,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import no.uio.ifi.in2000.team4.R
+import no.uio.ifi.in2000.team4.core.model.Coordinates
 import no.uio.ifi.in2000.team4.data.alerts.AlertsRepository
 import no.uio.ifi.in2000.team4.data.alerts.models.CountryCode
 import no.uio.ifi.in2000.team4.data.alerts.models.WeatherAlert
@@ -46,7 +47,7 @@ enum class MapLayer(@StringRes val labelRes: Int) {
 }
 
 data class MapUiState(
-    val center: LatLng = OSLO,
+    val center: Coordinates = OSLO,
     val zoom: Double = 5.0,
     val activeLayer: MapLayer = MapLayer.PRECIPITATION,
     val timeSteps: List<String> = emptyList(),
@@ -138,9 +139,9 @@ class MapScreenViewModel @Inject constructor(
         _uiState.value = _uiState.value.copy(selectedAlert = null)
     }
 
-    fun updateCenter(center: LatLng) {
-        _uiState.value = _uiState.value.copy(center = center)
-    }
+//    fun updateCenter(center: LatLng) {
+//        _uiState.value = _uiState.value.copy(center = center)
+//    }
 
     fun updateZoom(zoom: Double) {
         _uiState.value = _uiState.value.copy(zoom = zoom)
@@ -180,7 +181,7 @@ class MapScreenViewModel @Inject constructor(
     fun selectPlace(place: Place) {
         val matchingAlerts = findAlertsAtPoint(
             _uiState.value.alerts.values.toList(),
-            place.coordinates,
+            LatLng(0.0, 0.0),
         )
 
         _uiState.value = _uiState.value.copy(

@@ -6,7 +6,6 @@ import no.uio.ifi.in2000.team4.data.weather.mapper.toDomain
 import no.uio.ifi.in2000.team4.data.weather.model.Nowcast
 import no.uio.ifi.in2000.team4.data.weather.model.WeatherDataBundle
 import no.uio.ifi.in2000.team4.data.weather.model.WeatherDataPoint
-import org.maplibre.android.geometry.LatLng
 import javax.inject.Inject
 
 class NowcastRepository @Inject constructor(
@@ -32,6 +31,6 @@ class NowcastRepository @Inject constructor(
         return responseDto.toDomain()
     }
 
-    private suspend fun getForecast(coordinates: LatLng): List<WeatherDataPoint> =
+    private suspend fun getForecast(coordinates: Coordinates): List<WeatherDataPoint> =
         forecastRepository.getLocationForecast(coordinates)
 }

@@ -7,15 +7,15 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import no.uio.ifi.in2000.team4.core.model.Coordinates
 import no.uio.ifi.in2000.team4.data.query.Query
 import no.uio.ifi.in2000.team4.data.weather.repository.WeatherRepository
 import no.uio.ifi.in2000.team4.ui.utils.location.OSLO
-import org.maplibre.android.geometry.LatLng
 import javax.inject.Inject
 
 data class LocationState(
     val locationName: String? = null,
-    val location: LatLng = OSLO,
+    val location: Coordinates = OSLO,
 )
 
 @HiltViewModel
@@ -35,7 +35,7 @@ class ForecastScreenViewModel @Inject constructor(
             viewModelScope
         )
 
-    fun updateLocation(name: String, coordinates: LatLng) {
+    fun updateLocation(name: String, coordinates: Coordinates) {
         _locationState.update {
             it.copy(
                 location = coordinates,

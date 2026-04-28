@@ -16,6 +16,7 @@ material3 = "1.4.0"
 navigationCompose = "2.9.7"
 ktor = "3.4.2"
 maplibre = "13.0.1"
+resaca = "5.0.1"
 secretsPlugin = "2.0.1"
 playServicesLocation = "21.3.0"
 kotlinxCoroutinesPlayServices = "1.10.2"
@@ -63,6 +64,8 @@ kotlinx-datetime = { module = "org.jetbrains.kotlinx:kotlinx-datetime", version.
 hilt-android = { module = "com.google.dagger:hilt-android", version.ref = "hilt" }
 hilt-android-compiler = { module = "com.google.dagger:hilt-android-compiler", version.ref = "hilt" }
 androidx-hilt-navigation-compose = { module = "androidx.hilt:hilt-navigation-compose", version.ref = "hiltNavigationCompose" }
+resaca = { module = "io.github.sebaslogen:resaca", version.ref = "resaca" }
+resacahilt = { module = "io.github.sebaslogen:resacahilt", version.ref = "resaca" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }

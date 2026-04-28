@@ -3,21 +3,11 @@ package no.uio.ifi.in2000.team4.ui.screens.home
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.RowScope
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -27,20 +17,15 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.em
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.delay
 import no.uio.ifi.in2000.team4.R
 import no.uio.ifi.in2000.team4.data.location.SelectedLocation
 import no.uio.ifi.in2000.team4.ui.components.widgetCards.WidgetInfo
-import no.uio.ifi.in2000.team4.ui.components.widgetCards.WidgetInfoSheet
 import no.uio.ifi.in2000.team4.ui.components.widgetCards.implementations.CurrentWeatherWidgetCard
-
-import org.maplibre.android.geometry.LatLng
+import no.uio.ifi.in2000.team4.ui.utils.location.OSLO
+import no.uio.ifi.in2000.team4.ui.widgets.Widget
 import java.time.Instant
 import java.time.ZoneId
 
@@ -63,27 +48,12 @@ fun HomeScreen(
     modifier: Modifier = Modifier,
     homeScreenViewModel: HomeScreenViewModel = hiltViewModel()
 ) {
-
-    val uiState by homeScreenViewModel.uiState.collectAsStateWithLifecycle()
-    val drawerState by homeScreenViewModel.drawerState.collectAsStateWithLifecycle()
-
-    // Note: Reconsider placement.
-    when (val state = uiState) {
-        is HomeUiState.Error -> Text("Error occurred") // Perhaps make global error screen/message
-        is HomeUiState.Loading -> LinearProgressIndicator()
-        is HomeUiState.Success -> HomeScreenContent(
-            data = state.data,
-            isRefreshing = state.isRefreshing,
-            onUpdateButtonClick = { homeScreenViewModel.refreshAll() },
-            onInfoClick = homeScreenViewModel::showDrawer,
-            modifier = modifier
-        )
-    }
-
-    drawerState?.let { widget ->
-        WidgetInfoSheet(
-            widget = widget,
-            onDismiss = homeScreenViewModel::dismissDrawer,
+    Column {
+        Widget.DayForecast.content(
+            Modifier,
+            "test",
+            OSLO,
+            Instant.now()
         )
     }
 }

@@ -30,6 +30,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import no.uio.ifi.in2000.team4.R
+import no.uio.ifi.in2000.team4.core.model.reducePrecision
 import no.uio.ifi.in2000.team4.data.geocoding.models.toAddress
 import no.uio.ifi.in2000.team4.data.query.QueryState
 import no.uio.ifi.in2000.team4.ui.components.placesearch.PlaceSearchModal
@@ -37,11 +38,8 @@ import no.uio.ifi.in2000.team4.ui.screens.forecast.components.CurrentWeatherCard
 import no.uio.ifi.in2000.team4.ui.screens.forecast.components.ForecastCard
 import no.uio.ifi.in2000.team4.ui.theme.Typography
 import no.uio.ifi.in2000.team4.ui.utils.location.rememberRequestLocation
-import no.uio.ifi.in2000.team4.ui.utils.location.limitedPrecision
-import no.uio.ifi.in2000.team4.ui.utils.location.rememberRequestLocation
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
-import java.util.Locale
 import kotlin.math.roundToInt
 
 @Composable
@@ -54,7 +52,7 @@ fun ForecastScreen(
     val altitudeUnit = stringResource(R.string.unit_meters_above_sea)
     val requestLocation = rememberRequestLocation {
         if (it != null) {
-            val coordinate = it.limitedPrecision(2)
+            val coordinate = it.reducePrecision(2)
             viewModel.updateLocation(
                 name = "${coordinate.latitude}, ${coordinate.longitude} (${coordinate.altitude.roundToInt()} $altitudeUnit)",
                 coordinates = it
@@ -98,10 +96,16 @@ fun ForecastScreen(
                 IconButton(onClick = {
                     placeSearchActive = true
                 }) {
-                    Icon(imageVector = Icons.Filled.Search, contentDescription = stringResource(R.string.cd_search_locations))
+                    Icon(
+                        imageVector = Icons.Filled.Search,
+                        contentDescription = stringResource(R.string.cd_search_locations)
+                    )
                 }
                 IconButton(onClick = requestLocation) {
-                    Icon(imageVector = Icons.Filled.MyLocation, contentDescription = stringResource(R.string.cd_my_location))
+                    Icon(
+                        imageVector = Icons.Filled.MyLocation,
+                        contentDescription = stringResource(R.string.cd_my_location)
+                    )
                 }
             }
         }

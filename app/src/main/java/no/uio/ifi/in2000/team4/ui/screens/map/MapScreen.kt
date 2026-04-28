@@ -30,6 +30,7 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.viewmodel.compose.viewModel
 import no.uio.ifi.in2000.team4.BuildConfig
+import no.uio.ifi.in2000.team4.core.model.Coordinates
 import no.uio.ifi.in2000.team4.ui.screens.alerts.components.WeatherAlertCard
 import no.uio.ifi.in2000.team4.ui.screens.alerts.components.WeatherAlertCardVariant
 import no.uio.ifi.in2000.team4.ui.screens.map.components.LayerSelector
@@ -37,9 +38,6 @@ import no.uio.ifi.in2000.team4.ui.screens.map.components.MapSearchBar
 import no.uio.ifi.in2000.team4.ui.screens.map.components.PlaceWeatherCard
 import no.uio.ifi.in2000.team4.ui.screens.map.components.TimelineScrubber
 import no.uio.ifi.in2000.team4.ui.utils.location.OSLO
-import org.maplibre.android.camera.CameraPosition
-import org.maplibre.android.camera.CameraUpdateFactory
-import org.maplibre.android.geometry.LatLng
 import org.maplibre.android.maps.MapLibreMap
 import org.maplibre.android.maps.MapView
 import org.maplibre.android.maps.Style
@@ -62,7 +60,7 @@ private const val ALERTS_LINE_LAYER_ID = "alerts-line"
 @Composable
 fun MapScreen(
     modifier: Modifier = Modifier,
-    initialCenter: LatLng = OSLO,
+    initialCenter: Coordinates = OSLO,
     viewModel: MapScreenViewModel = viewModel()
 ) {
     val uiState by viewModel.uiState.collectAsState()
@@ -101,10 +99,10 @@ fun MapScreen(
     // Animate camera to selected place
     LaunchedEffect(selectedPlace) {
         val place = selectedPlace ?: return@LaunchedEffect
-        mapLibreMap?.animateCamera(
-            CameraUpdateFactory.newLatLngZoom(place.coordinates, 12.0),
-            1000
-        )
+//        mapLibreMap?.animateCamera(
+//            CameraUpdateFactory.newLatLngZoom(place.coordinates, 12.0),
+//            1000
+//        )
     }
 
     // Update layers when selection or time changes
@@ -122,10 +120,10 @@ fun MapScreen(
         }
         // Re-center on selected place after layer switch
         if (selectedPlace != null) {
-            mapLibreMap?.animateCamera(
-                CameraUpdateFactory.newLatLngZoom(selectedPlace.coordinates, 12.0),
-                500
-            )
+//            mapLibreMap?.animateCamera(
+//                CameraUpdateFactory.newLatLngZoom(selectedPlace.coordinates, 12.0),
+//                500
+//            )
         }
     }
 
@@ -136,10 +134,10 @@ fun MapScreen(
                     getMapAsync { map ->
                         mapLibreMap = map
 
-                        map.cameraPosition = CameraPosition.Builder()
-                            .target(uiState.center)
-                            .zoom(uiState.zoom)
-                            .build()
+//                        map.cameraPosition = CameraPosition.Builder()
+//                            .target(uiState.center)
+//                            .zoom(uiState.zoom)
+//                            .build()
 
                         val styleUrl = "https://api.protomaps.com/styles/v5/light/en.json" +
                                 "?key=${BuildConfig.PROTOMAPS_API_KEY}"

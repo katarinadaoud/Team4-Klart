@@ -1,23 +1,20 @@
 package no.uio.ifi.in2000.team4.data.weather.repository
 
+import no.uio.ifi.in2000.team4.core.model.Coordinates
 import no.uio.ifi.in2000.team4.data.weather.datasource.ForecastDataSource
 import no.uio.ifi.in2000.team4.data.weather.datasource.NowcastDataSource
-import no.uio.ifi.in2000.team4.data.weather.datasource.WeatherDatasource
 import no.uio.ifi.in2000.team4.data.weather.dto.ForecastEntry
-import no.uio.ifi.in2000.team4.data.weather.model.WeatherDataBundle
 import no.uio.ifi.in2000.team4.data.weather.model.WeatherDataPoint
 import no.uio.ifi.in2000.team4.data.weather.model.WeatherSymbolCode
 import no.uio.ifi.in2000.team4.data.weather.model.WindDirection
-import org.maplibre.android.geometry.LatLng
-import java.time.Instant
 import javax.inject.Inject
 
 class WeatherRepository @Inject constructor(
-    private val nowcastDataSource: NowcastDataSource /*= NowcastDataSource()*/,
-    private val forecastDataSource: ForecastDataSource /* = ForecastDataSource()*/,
+    private val nowcastDataSource: NowcastDataSource, /*= NowcastDataSource()*/
+    private val forecastDataSource: ForecastDataSource, /* = ForecastDataSource()*/
 ) {
-        suspend fun getCurrentWeather(
-        coordinates: LatLng
+    suspend fun getCurrentWeather(
+        coordinates: Coordinates
     ): WeatherDataPoint? {
         val response = nowcastDataSource.getWeatherData(coordinates)
 
@@ -28,7 +25,7 @@ class WeatherRepository @Inject constructor(
     }
 
     suspend fun getLocationForecast(
-        coordinates: LatLng
+        coordinates: Coordinates
     ): List<WeatherDataPoint> {
         val response = forecastDataSource.getLocationForecastData(coordinates)
 

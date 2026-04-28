@@ -78,6 +78,8 @@ dependencies {
     implementation(libs.androidx.room.ktx)
     implementation(libs.androidx.compose.runtime)
     implementation(libs.kotlinx.datetime)
+    implementation(libs.resaca)
+    implementation(libs.resacahilt)
 
     // Hilt
     implementation(libs.androidx.hilt.navigation.compose)

@@ -48,7 +48,7 @@ class DayForecastViewModel @Inject constructor(
         nowcast.refetch()
     }
 
-    fun updateReferenceTime(time: Instant) {
+    fun updatetime(time: Instant) {
         _uiState.update { it.copy(time = time) }
         nowcast.refetch()
     }
