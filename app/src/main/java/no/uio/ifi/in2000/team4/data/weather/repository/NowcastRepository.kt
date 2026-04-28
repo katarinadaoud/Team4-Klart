@@ -1,5 +1,6 @@
 package no.uio.ifi.in2000.team4.data.weather.repository
 
+import no.uio.ifi.in2000.team4.core.model.Coordinates
 import no.uio.ifi.in2000.team4.data.weather.datasource.WeatherDatasource
 import no.uio.ifi.in2000.team4.data.weather.mapper.toDomain
 import no.uio.ifi.in2000.team4.data.weather.model.Nowcast
@@ -16,7 +17,7 @@ class NowcastRepository @Inject constructor(
     // To save time on architectural choices, this repository currently
     // acts as an orchestrator. This needs to be changed.
 
-    suspend fun getWeather(coordinates: LatLng): WeatherDataBundle {
+    suspend fun getWeather(coordinates: Coordinates): WeatherDataBundle {
         val nowcast = getNowcast(coordinates)
 //        val forecast = getForecast(coordinates)
         return WeatherDataBundle(
@@ -25,7 +26,7 @@ class NowcastRepository @Inject constructor(
         )
     }
 
-    private suspend fun getNowcast(coordinates: LatLng): Nowcast? {
+    private suspend fun getNowcast(coordinates: Coordinates): Nowcast? {
         val responseDto = weatherDatasource.getNowcast(coordinates)
 
         return responseDto.toDomain()
