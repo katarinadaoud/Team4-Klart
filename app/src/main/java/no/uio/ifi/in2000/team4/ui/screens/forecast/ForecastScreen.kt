@@ -27,8 +27,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
 import no.uio.ifi.in2000.team4.R
 import no.uio.ifi.in2000.team4.core.model.reducePrecision
 import no.uio.ifi.in2000.team4.data.geocoding.models.toAddress
@@ -45,7 +45,7 @@ import kotlin.math.roundToInt
 @Composable
 fun ForecastScreen(
     modifier: Modifier = Modifier,
-    viewModel: ForecastScreenViewModel = viewModel()
+    viewModel: ForecastScreenViewModel = hiltViewModel()
 ) {
     var placeSearchActive by remember { mutableStateOf(false) }
 
