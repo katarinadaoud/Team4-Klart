@@ -2,6 +2,7 @@ package no.uio.ifi.in2000.team4.data.weather.repository
 
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
+import no.uio.ifi.in2000.team4.core.model.Coordinates
 import no.uio.ifi.in2000.team4.data.weather.datasource.ForecastDataSource
 import no.uio.ifi.in2000.team4.data.weather.datasource.NowcastDataSource
 import no.uio.ifi.in2000.team4.data.weather.dto.ForecastEntry
@@ -18,9 +19,9 @@ class WeatherRepository(
 ) {
 
     suspend fun getCurrentWeather(
-        coordinates: LatLng
+        coordinates: Coordinates
     ): WeatherDataPoint? {
-        val response = nowcastDataSource.getWeatherData(coordinates)
+        val response = nowcastDataSource.getWeatherData(coordinates) ?: return null
 
         return response.properties.timeseries
             .asSequence()
@@ -29,9 +30,10 @@ class WeatherRepository(
     }
 
     suspend fun getLocationForecast(
-        coordinates: LatLng
+        coordinates: Coordinates
     ): List<WeatherDataPoint> {
         val response = forecastDataSource.getLocationForecastData(coordinates)
+            ?: return emptyList()
 
         return response.properties.timeseries
             .mapNotNull(::mapEntryToWeatherDataPoint)

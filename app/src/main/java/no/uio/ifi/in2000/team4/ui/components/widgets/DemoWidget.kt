@@ -13,7 +13,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import no.uio.ifi.in2000.team4.R
-import org.maplibre.android.geometry.LatLng
+import no.uio.ifi.in2000.team4.core.model.Coordinates
 import java.time.Instant
 import java.time.ZoneId
 
@@ -35,7 +35,7 @@ class DemoWidget : Widget {
     @Composable
     override fun Content(
         modifier: Modifier,
-        location: LatLng,
+        location: Coordinates,
         referenceTime: Instant
     ) {
         val local = referenceTime.atZone(ZoneId.systemDefault())
@@ -70,7 +70,7 @@ class DemoWidget : Widget {
         }
     }
 
-    override fun detail(location: LatLng, referenceTime: Instant): DetailConfig {
+    override fun detail(location: Coordinates, referenceTime: Instant): DetailConfig {
         val local = referenceTime.atZone(ZoneId.systemDefault())
 
         return DetailConfig.Drawer(

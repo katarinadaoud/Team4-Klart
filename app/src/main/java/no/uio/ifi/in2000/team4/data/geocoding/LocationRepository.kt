@@ -2,11 +2,11 @@ package no.uio.ifi.in2000.team4.data.geocoding
 
 import no.uio.ifi.in2000.team4.data.geocoding.dto.PhotonFeatureDto
 import no.uio.ifi.in2000.team4.data.geocoding.models.Place
-import org.maplibre.android.geometry.LatLng
+import no.uio.ifi.in2000.team4.core.model.Coordinates
 
 interface LocationRepositoryInterface {
     suspend fun searchLocations(location: String): List<Place>
-    suspend fun reverseGeocode(location: LatLng): Place?
+    suspend fun reverseGeocode(location: Coordinates): Place?
 }
 
 class LocationRepository(
@@ -23,7 +23,7 @@ class LocationRepository(
         return places
     }
 
-    override suspend fun reverseGeocode(location: LatLng): Place? {
+    override suspend fun reverseGeocode(location: Coordinates): Place? {
         val photonResponses = photonDatasource.reverseGeocode(location)
 
         val place = photonResponses.features
@@ -55,6 +55,6 @@ class LocationRepository(
         )
     }
 
-    private fun setCoordinates(coordinates: List<Double>): LatLng =
-        LatLng(coordinates[1], coordinates[0])
+    private fun setCoordinates(coordinates: List<Double>): Coordinates =
+        Coordinates(coordinates[1], coordinates[0])
 }

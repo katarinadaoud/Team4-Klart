@@ -9,11 +9,11 @@ import kotlinx.coroutines.flow.update
 import no.uio.ifi.in2000.team4.data.query.Query
 import no.uio.ifi.in2000.team4.data.weather.repository.WeatherRepository
 import no.uio.ifi.in2000.team4.ui.utils.location.OSLO
-import org.maplibre.android.geometry.LatLng
+import no.uio.ifi.in2000.team4.core.model.Coordinates
 
 data class LocationState(
     val locationName: String? = null,
-    val location: LatLng = OSLO,
+    val location: Coordinates = OSLO,
 )
 
 
@@ -31,7 +31,7 @@ class ForecastScreenViewModel : ViewModel() {
             viewModelScope
         )
 
-    fun updateLocation(name: String, coordinates: LatLng) {
+    fun updateLocation(name: String, coordinates: Coordinates) {
         _locationState.update {
             it.copy(
                 location = coordinates,

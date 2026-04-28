@@ -13,7 +13,7 @@ export async function updateAlerts(env: Env["Bindings"]) {
   console.log(`Alerts: ${allAlerts.alerts.length}`);
 
   const today = startOfDay(new UTCDate());
-  for (let offset = 0; offset < CONFIG.DAY_SPAN; offset++) {
+  for (let offset = 0; offset < CONFIG.ALERTS.DAY_SPAN; offset++) {
     const day = offset === 0 ? new UTCDate() : addDays(today, offset);
 
     const areaIds = new Set<string>();
@@ -42,6 +42,11 @@ export async function updateAlerts(env: Env["Bindings"]) {
           ]),
         ),
       } as Alerts),
+      {
+        httpMetadata: {
+          contentType: "application/json",
+        },
+      },
     );
     console.log(`Stored ${alertsOnDay.length} alerts in ${file}`);
   }

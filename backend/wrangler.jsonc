@@ -3,12 +3,18 @@
   "name": "klart",
   "main": "src/index.ts",
   "compatibility_date": "2026-04-03",
+  "compatibility_flags": ["nodejs_compat"],
   "upload_source_maps": true,
   "routes": [{ "pattern": "api.klrt.no", "custom_domain": true }],
   "r2_buckets": [
     {
       "binding": "KLART_BUCKET",
       "bucket_name": "klart",
+      "jurisdiction": "eu",
+    },
+    {
+      "binding": "KLART_STATIC_BUCKET",
+      "bucket_name": "klart-static",
       "jurisdiction": "eu",
     },
   ],

@@ -2,7 +2,7 @@ type: http_request
 model: http_request
 id: rq_89yYUcrb4h
 createdAt: 2026-04-04T18:43:43.581659
-updatedAt: 2026-04-14T23:19:59.316259
+updatedAt: 2026-04-23T19:14:45.309528
 workspaceId: wk_wX5gD3mcAa
 folderId: fl_S7rEW7ytHa
 authentication: {}
@@ -13,7 +13,7 @@ description: ''
 headers: []
 method: GET
 name: Get Alerts
-sortPriority: -1775328141044.998
+sortPriority: 0.0
 url: https://api.klrt.no/v1/alerts/aggregated
 urlParameters:
 - enabled: true

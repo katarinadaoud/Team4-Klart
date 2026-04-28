@@ -1,20 +1,18 @@
-import { Hono } from "hono";
+import { CONFIG } from "@/config";
 import { Env } from "@/index";
 import { getAlertsForDate } from "@/services/alerts";
-import { UTCDate } from "@date-fns/utc";
-import { addDays } from "date-fns";
-import { z } from "zod";
-import { CONFIG } from "@/config";
-import { describeRoute, resolver } from "hono-openapi";
 import { AlertsSchema } from "@/services/alerts/types";
-import { validator } from "@/utils/validation";
 import {
   serverError,
   successResponse,
   validationError,
 } from "@/utils/response";
-import invariant from "tiny-invariant";
-import { getAlertsFileName } from "@/utils";
+import { validator } from "@/utils/validation";
+import { UTCDate } from "@date-fns/utc";
+import { addDays } from "date-fns";
+import { Hono } from "hono";
+import { describeRoute } from "hono-openapi";
+import { z } from "zod";
 
 const app = new Hono<Env>();
 
@@ -22,7 +20,7 @@ const AggregatedQueryParams = z.object({
   offset: z.coerce
     .number()
     .min(0)
-    .max(CONFIG.DAY_SPAN - 1)
+    .max(CONFIG.ALERTS.DAY_SPAN - 1)
     .optional()
     .describe("Number of days from today"),
 });

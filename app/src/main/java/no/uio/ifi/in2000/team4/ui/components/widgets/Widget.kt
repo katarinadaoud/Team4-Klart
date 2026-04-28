@@ -2,7 +2,7 @@ package no.uio.ifi.in2000.team4.ui.components.widgets
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import org.maplibre.android.geometry.LatLng
+import no.uio.ifi.in2000.team4.core.model.Coordinates
 import java.time.Instant
 
 enum class WidgetSize {
@@ -20,12 +20,12 @@ interface Widget {
     @Composable
     fun Content(
         modifier: Modifier = Modifier,
-        location: LatLng,
+        location: Coordinates,
         referenceTime: Instant
     )
 
     // The widget's composable when clicked for a detailed view
-    fun detail(location: LatLng, referenceTime: Instant): DetailConfig {
+    fun detail(location: Coordinates, referenceTime: Instant): DetailConfig {
         return DetailConfig.None
     }
 }
