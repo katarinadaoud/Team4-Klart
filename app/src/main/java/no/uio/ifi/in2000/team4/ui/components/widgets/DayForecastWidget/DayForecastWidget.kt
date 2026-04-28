@@ -28,11 +28,11 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import no.uio.ifi.in2000.team4.R
+import no.uio.ifi.in2000.team4.core.model.Coordinates
 import no.uio.ifi.in2000.team4.data.query.QueryState
 import no.uio.ifi.in2000.team4.data.weather.model.WeatherSymbolCode
 import no.uio.ifi.in2000.team4.ui.components.WeatherSymbol
 import no.uio.ifi.in2000.team4.ui.theme.spacing
-import org.maplibre.android.geometry.LatLng
 import java.time.Instant
 
 @Composable
@@ -51,7 +51,7 @@ class DayForecastWidget : Widget {
     @Composable
     override fun Content(
         modifier: Modifier,
-        location: LatLng,
+        location: Coordinates,
         referenceTime: Instant,
     ) {
         View(modifier, location, referenceTime)
@@ -60,7 +60,7 @@ class DayForecastWidget : Widget {
     @Composable
     fun View(
         modifier: Modifier,
-        location: LatLng,
+        location: Coordinates,
         referenceTime: Instant,
         viewModel: DayForecastWidgetViewModel = viewModel()
     ) {

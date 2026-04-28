@@ -10,13 +10,13 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import no.uio.ifi.in2000.team4.R
+import no.uio.ifi.in2000.team4.core.model.Coordinates
 import no.uio.ifi.in2000.team4.data.query.Query
 import no.uio.ifi.in2000.team4.data.query.QueryState
 import no.uio.ifi.in2000.team4.data.weather.model.WeatherDataPoint
 import no.uio.ifi.in2000.team4.data.weather.repository.SunEvent
 import no.uio.ifi.in2000.team4.data.weather.repository.SunpositionRepository
 import no.uio.ifi.in2000.team4.data.weather.repository.WeatherRepository
-import org.maplibre.android.geometry.LatLng
 import java.time.Instant
 import java.time.ZoneId
 
@@ -40,7 +40,7 @@ data class TimelineCellModel(
 
 data class DayForecastUiState(
     val referenceTime: Instant = Instant.now(),
-    val location: LatLng = LatLng(0.0, 0.0)
+    val location: Coordinates = Coordinates(0.0, 0.0)
 )
 
 // --- VIEWMODEL ---
@@ -133,7 +133,7 @@ class DayForecastWidgetViewModel : ViewModel() {
         return (weatherItems + sunTimelineItems).sortedBy { it.id }
     }
 
-    fun updateParams(newLocation: LatLng, newTime: Instant) {
+    fun updateParams(newLocation: Coordinates, newTime: Instant) {
         val currentState = _uiState.value
         if (currentState.location != newLocation || currentState.referenceTime != newTime) {
             _uiState.update { it.copy(location = newLocation, referenceTime = newTime) }

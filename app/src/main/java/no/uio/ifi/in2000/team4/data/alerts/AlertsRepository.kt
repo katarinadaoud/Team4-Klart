@@ -1,8 +1,8 @@
 package no.uio.ifi.in2000.team4.data.alerts
 
+import no.uio.ifi.in2000.team4.core.model.Coordinates
 import no.uio.ifi.in2000.team4.data.alerts.models.dtos.Alerts
 import no.uio.ifi.in2000.team4.data.alerts.models.dtos.WeatherAlert
-import org.maplibre.android.geometry.LatLng
 import org.maplibre.geojson.MultiPolygon
 import org.maplibre.geojson.Point
 import org.maplibre.geojson.Polygon
@@ -16,7 +16,7 @@ class AlertsRepository {
     }
 
     // Same thing as we do with textalerts
-    suspend fun getAlertsForLocation(location: LatLng): List<WeatherAlert> {
+    suspend fun getAlertsForLocation(location: Coordinates): List<WeatherAlert> {
         val alertsResponse = getAlerts()
         val point = Point.fromLngLat(location.longitude, location.latitude)
 

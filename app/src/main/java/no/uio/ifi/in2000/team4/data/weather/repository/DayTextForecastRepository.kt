@@ -3,10 +3,10 @@ package no.uio.ifi.in2000.team4.data.weather.repository
 import android.util.Log
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
+import no.uio.ifi.in2000.team4.core.model.Coordinates
 import no.uio.ifi.in2000.team4.data.weather.datasource.TextForecastDataSource
 import no.uio.ifi.in2000.team4.data.weather.model.TextForecast
 import no.uio.ifi.in2000.team4.data.weather.model.Timespan
-import org.maplibre.android.geometry.LatLng
 import org.maplibre.geojson.MultiPolygon
 import org.maplibre.geojson.Point
 import org.maplibre.geojson.Polygon
@@ -19,7 +19,7 @@ class DayTextForecastRepository(
     private val dataSource: TextForecastDataSource = TextForecastDataSource()
 ) {
     suspend fun getForecastForNext24Hours(
-        location: LatLng,
+        location: Coordinates,
         referenceTime: Instant
     ): List<TextForecast> {
         val response = try {

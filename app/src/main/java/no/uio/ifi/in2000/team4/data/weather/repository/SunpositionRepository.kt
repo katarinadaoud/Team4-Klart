@@ -1,8 +1,8 @@
 package no.uio.ifi.in2000.team4.data.weather.repository
 
+import no.uio.ifi.in2000.team4.core.model.Coordinates
 import no.uio.ifi.in2000.team4.data.weather.datasource.SunriseDataSource
 import no.uio.ifi.in2000.team4.data.weather.model.SunMovement
-import org.maplibre.android.geometry.LatLng
 import java.time.Duration
 import java.time.Instant
 import java.time.LocalDate
@@ -18,7 +18,7 @@ sealed interface SunEvent {
 class SunpositionRepository(
     private val sunriseDataSource: SunriseDataSource = SunriseDataSource()
 ) {
-    suspend fun getSunMovement(coordinates: LatLng): SunMovement {
+    suspend fun getSunMovement(coordinates: Coordinates): SunMovement {
         // Fetch Today
         val todayResponse = sunriseDataSource.getSunriseData(coordinates, LocalDate.now())
         val todayProps = todayResponse.properties
@@ -41,7 +41,7 @@ class SunpositionRepository(
     }
 
     suspend fun getSunEventsFor24Hours(
-        coordinates: LatLng,
+        coordinates: Coordinates,
         referenceTime: Instant
     ): List<SunEvent> {
         val todayResponse = sunriseDataSource.getSunriseData(coordinates, LocalDate.now())

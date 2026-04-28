@@ -19,9 +19,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import no.uio.ifi.in2000.team4.R
+import no.uio.ifi.in2000.team4.core.model.Coordinates
 import no.uio.ifi.in2000.team4.data.query.QueryState
 import no.uio.ifi.in2000.team4.ui.theme.spacing
-import org.maplibre.android.geometry.LatLng
 import java.time.Instant
 
 class FixedWidget : Widget {
@@ -30,14 +30,14 @@ class FixedWidget : Widget {
     override val size = WidgetSize.OneByOne
 
     @Composable
-    override fun Content(modifier: Modifier, location: LatLng, referenceTime: Instant) {
+    override fun Content(modifier: Modifier, location: Coordinates, referenceTime: Instant) {
         View(modifier, location, referenceTime)
     }
 
     @Composable
     private fun View(
         modifier: Modifier,
-        location: LatLng,
+        location: Coordinates,
         referenceTime: Instant,
         viewModel: FixedWidgetViewModel = viewModel(key = id)
     ) {
@@ -99,7 +99,7 @@ class FixedWidget : Widget {
         }
     }
 
-    override fun detail(location: LatLng, referenceTime: Instant): DetailConfig {
+    override fun detail(location: Coordinates, referenceTime: Instant): DetailConfig {
         return DetailConfig.None
     }
 }

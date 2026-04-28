@@ -9,10 +9,10 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
+import no.uio.ifi.in2000.team4.core.model.Coordinates
 import no.uio.ifi.in2000.team4.data.query.Query
 import no.uio.ifi.in2000.team4.data.query.QueryState
 import no.uio.ifi.in2000.team4.data.weather.repository.DayTextForecastRepository
-import org.maplibre.android.geometry.LatLng
 import java.time.Instant
 
 data class TextForecastUiModel(
@@ -21,7 +21,7 @@ data class TextForecastUiModel(
 )
 
 data class TextForecastUiState(
-    val location: LatLng = LatLng(0.0, 0.0),
+    val location: Coordinates = Coordinates(0.0, 0.0),
     val referenceTime: Instant = Instant.now()
 )
 
@@ -65,7 +65,7 @@ class TextForecastViewModel : ViewModel() {
         initialValue = QueryState.Loading as QueryState<List<TextForecastUiModel>>
     )
 
-    fun updateParams(newLocation: LatLng, newTime: Instant) {
+    fun updateParams(newLocation: Coordinates, newTime: Instant) {
         val current = _uiState.value
         if (current.location != newLocation || current.referenceTime != newTime) {
             _uiState.update { it.copy(location = newLocation, referenceTime = newTime) }

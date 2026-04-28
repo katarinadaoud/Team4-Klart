@@ -28,11 +28,11 @@ import androidx.core.graphics.toColorInt
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import no.uio.ifi.in2000.team4.R
+import no.uio.ifi.in2000.team4.core.model.Coordinates
 import no.uio.ifi.in2000.team4.data.query.QueryState
 import no.uio.ifi.in2000.team4.ui.screens.alerts.components.WeatherAlertCard
 import no.uio.ifi.in2000.team4.ui.screens.alerts.components.WeatherAlertCardVariant
 import no.uio.ifi.in2000.team4.ui.theme.spacing
-import org.maplibre.android.geometry.LatLng
 import java.time.Instant
 
 class AlertsWidget : Widget {
@@ -41,14 +41,14 @@ class AlertsWidget : Widget {
     override val size = WidgetSize.TwoByOne
 
     @Composable
-    override fun Content(modifier: Modifier, location: LatLng, referenceTime: Instant) {
+    override fun Content(modifier: Modifier, location: Coordinates, referenceTime: Instant) {
         View(modifier, location, referenceTime)
     }
 
     @Composable
     private fun View(
         modifier: Modifier,
-        location: LatLng,
+        location: Coordinates,
         referenceTime: Instant,
         viewModel: AlertsWidgetViewModel = viewModel(key = id)
     ) {
@@ -123,7 +123,7 @@ class AlertsWidget : Widget {
     }
 
     // Connects the Drawer to display full details!
-    override fun detail(location: LatLng, referenceTime: Instant): DetailConfig {
+    override fun detail(location: Coordinates, referenceTime: Instant): DetailConfig {
         return DetailConfig.Drawer(
             onDismiss = { },
             content = { modifier ->

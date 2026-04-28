@@ -7,12 +7,12 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import no.uio.ifi.in2000.team4.core.model.Coordinates
 import no.uio.ifi.in2000.team4.data.query.Query
 import no.uio.ifi.in2000.team4.data.query.QueryState
 import no.uio.ifi.in2000.team4.data.weather.model.WeatherSymbolCode
 import no.uio.ifi.in2000.team4.data.weather.model.WindDirection
 import no.uio.ifi.in2000.team4.data.weather.repository.WeatherRepository
-import org.maplibre.android.geometry.LatLng
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
@@ -28,7 +28,7 @@ data class DailyForecastSummary(
 
 class LongTermForecastViewModel : ViewModel() {
     private val repository = WeatherRepository()
-    private val _location = MutableStateFlow(LatLng(0.0, 0.0))
+    private val _location = MutableStateFlow(Coordinates(0.0, 0.0))
 
     val forecastQuery = Query(
         function = { repository.getLocationForecast(_location.value) },
@@ -71,7 +71,7 @@ class LongTermForecastViewModel : ViewModel() {
             }
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), QueryState.Loading)
 
-    fun updateLocation(location: LatLng) {
+    fun updateLocation(location: Coordinates) {
         if (_location.value != location) {
             _location.value = location
             forecastQuery.refetch()

@@ -32,9 +32,9 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import no.uio.ifi.in2000.team4.R
+import no.uio.ifi.in2000.team4.core.model.Coordinates
 import no.uio.ifi.in2000.team4.data.query.QueryState
 import no.uio.ifi.in2000.team4.ui.theme.spacing
-import org.maplibre.android.geometry.LatLng
 import java.time.Instant
 
 class SunUpAndDownWidget : Widget {
@@ -45,7 +45,7 @@ class SunUpAndDownWidget : Widget {
     @Composable
     override fun Content(
         modifier: Modifier,
-        location: LatLng,
+        location: Coordinates,
         referenceTime: Instant,
     ) {
         View(modifier, location, referenceTime)
@@ -54,7 +54,7 @@ class SunUpAndDownWidget : Widget {
     @Composable
     fun View(
         modifier: Modifier,
-        location: LatLng,
+        location: Coordinates,
         referenceTime: Instant,
         viewModel: SunUpAndDownViewModel = viewModel(key = id)
     ) {
@@ -135,7 +135,7 @@ class SunUpAndDownWidget : Widget {
     }
 
     // 2. Restored the Drawer detail view
-    override fun detail(location: LatLng, referenceTime: Instant): DetailConfig {
+    override fun detail(location: Coordinates, referenceTime: Instant): DetailConfig {
         return DetailConfig.Drawer(
             onDismiss = { },
             content = { modifier ->

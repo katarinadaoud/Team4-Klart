@@ -23,12 +23,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import no.uio.ifi.in2000.team4.core.model.Coordinates
 import no.uio.ifi.in2000.team4.data.weather.model.WeatherSymbolCode
 import no.uio.ifi.in2000.team4.ui.components.WeatherSymbol
 import no.uio.ifi.in2000.team4.ui.components.widgets.Widget
 import no.uio.ifi.in2000.team4.ui.components.widgets.WidgetSize
 import no.uio.ifi.in2000.team4.ui.theme.spacing
-import org.maplibre.android.geometry.LatLng
 import java.time.Instant
 
 class CompactDayForecastWidget : Widget {
@@ -39,7 +39,7 @@ class CompactDayForecastWidget : Widget {
     @Composable
     override fun Content(
         modifier: Modifier,
-        location: LatLng,
+        location: Coordinates,
         referenceTime: Instant
     ) {
         // Delegate to a private View method that injects the ViewModel
@@ -49,7 +49,7 @@ class CompactDayForecastWidget : Widget {
     @Composable
     private fun View(
         modifier: Modifier,
-        location: LatLng,
+        location: Coordinates,
         viewModel: CompactDayForecastViewModel = viewModel(key = id)
     ) {
         val uiState by viewModel.uiState.collectAsState()

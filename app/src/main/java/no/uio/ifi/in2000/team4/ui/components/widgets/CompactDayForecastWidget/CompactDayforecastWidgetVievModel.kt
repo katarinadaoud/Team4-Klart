@@ -8,8 +8,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import no.uio.ifi.in2000.team4.core.model.Coordinates
 import no.uio.ifi.in2000.team4.data.weather.repository.WeatherRepository
-import org.maplibre.android.geometry.LatLng
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -36,7 +36,7 @@ class CompactDayForecastViewModel(
 
     private val hourFormatter = DateTimeFormatter.ofPattern("HH")
 
-    fun loadForecast(location: LatLng) {
+    fun loadForecast(location: Coordinates) {
         viewModelScope.launch {
             _uiState.value = CompactDayForecastUiState(isLoading = true)
             try {

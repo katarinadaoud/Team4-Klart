@@ -25,10 +25,10 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import no.uio.ifi.in2000.team4.R
+import no.uio.ifi.in2000.team4.core.model.Coordinates
 import no.uio.ifi.in2000.team4.data.query.QueryState
 import no.uio.ifi.in2000.team4.ui.components.WeatherSymbol
 import no.uio.ifi.in2000.team4.ui.theme.spacing
-import org.maplibre.android.geometry.LatLng
 import java.time.Instant
 import java.time.format.TextStyle
 import java.util.Locale
@@ -39,7 +39,7 @@ class LongTermForecastWidget : Widget {
     override val size = WidgetSize.TwoByTwo
 
     @Composable
-    override fun Content(modifier: Modifier, location: LatLng, referenceTime: Instant) {
+    override fun Content(modifier: Modifier, location: Coordinates, referenceTime: Instant) {
         val viewModel: LongTermForecastViewModel = viewModel(key = id)
         val state by viewModel.dailyForecast.collectAsStateWithLifecycle()
 
