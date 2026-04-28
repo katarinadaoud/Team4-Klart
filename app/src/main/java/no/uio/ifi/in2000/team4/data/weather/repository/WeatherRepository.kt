@@ -9,7 +9,6 @@ import no.uio.ifi.in2000.team4.data.weather.dto.ForecastEntry
 import no.uio.ifi.in2000.team4.data.weather.model.WeatherDataPoint
 import no.uio.ifi.in2000.team4.data.weather.model.WeatherSymbolCode
 import no.uio.ifi.in2000.team4.data.weather.model.WindDirection
-import org.maplibre.android.geometry.LatLng
 import java.time.Duration
 import java.time.Instant
 
@@ -50,7 +49,7 @@ class WeatherRepository(
         val interval: List<String>
     )
 
-    suspend fun getForecast(coordinates: LatLng): List<WeatherDataPoint> {
+    suspend fun getForecast(coordinates: Coordinates): List<WeatherDataPoint> {
         return getLocationForecast(coordinates)
     }
 
@@ -77,10 +76,11 @@ class WeatherRepository(
     }
 
     suspend fun get24HourForecast(
-        coordinates: LatLng,
+        coordinates: Coordinates,
         referenceTime: Instant
     ): List<WeatherDataPoint> {
         val response = forecastDataSource.getLocationForecastData(coordinates)
+            ?: return emptyList()
         val endOfWindow = referenceTime.plus(Duration.ofHours(24))
 
         return response.properties.timeseries
