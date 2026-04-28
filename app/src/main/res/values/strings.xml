@@ -92,47 +92,56 @@
     <string name="awareness_level_severe">Severe</string>
     <string name="awareness_level_extreme">Extreme</string>
 
+    <!-- Astronomy events -->
+    <string name="astronomy_sunrise">Sunrise</string>
+    <string name="astronomy_sunset">Sunset</string>
+    <string name="text_forecast_title">Forecast for next 24 hours</string>
+
     <!-- Country names -->
-    <string name="country_all">Alle</string>
-    <string name="country_norway">Norge</string>
+    <!-- Country names -->
+    <string name="country_all">All</string>
+    <string name="country_norway">Norway</string>
     <string name="country_andorra">Andorra</string>
-    <string name="country_austria">Østerrike</string>
-    <string name="country_belgium">Belgia</string>
-    <string name="country_bosnia_and_herzegovina">Bosnia-Hercegovina</string>
+    <string name="country_austria">Austria</string>
+    <string name="country_belgium">Belgium</string>
+    <string name="country_bosnia_and_herzegovina">Bosnia and Herzegovina</string>
     <string name="country_bulgaria">Bulgaria</string>
-    <string name="country_croatia">Kroatia</string>
-    <string name="country_cyprus">Kypros</string>
-    <string name="country_czechia">Tsjekkia</string>
-    <string name="country_denmark">Danmark</string>
-    <string name="country_estonia">Estland</string>
+    <string name="country_croatia">Croatia</string>
+    <string name="country_cyprus">Cyprus</string>
+    <string name="country_czechia">Czechia</string>
+    <string name="country_denmark">Denmark</string>
+    <string name="country_estonia">Estonia</string>
     <string name="country_finland">Finland</string>
-    <string name="country_france">Frankrike</string>
-    <string name="country_germany">Tyskland</string>
-    <string name="country_greece">Hellas</string>
-    <string name="country_hungary">Ungarn</string>
-    <string name="country_iceland">Island</string>
-    <string name="country_ireland">Irland</string>
+    <string name="country_france">France</string>
+    <string name="country_germany">Germany</string>
+    <string name="country_greece">Greece</string>
+    <string name="country_hungary">Hungary</string>
+    <string name="country_iceland">Iceland</string>
+    <string name="country_ireland">Ireland</string>
     <string name="country_israel">Israel</string>
-    <string name="country_italy">Italia</string>
+    <string name="country_italy">Italy</string>
     <string name="country_latvia">Latvia</string>
-    <string name="country_lithuania">Litauen</string>
+    <string name="country_lithuania">Lithuania</string>
     <string name="country_luxembourg">Luxembourg</string>
     <string name="country_malta">Malta</string>
     <string name="country_moldova">Moldova</string>
     <string name="country_montenegro">Montenegro</string>
-    <string name="country_netherlands">Nederland</string>
-    <string name="country_north_macedonia">Nord-Makedonia</string>
-    <string name="country_poland">Polen</string>
+    <string name="country_netherlands">Netherlands</string>
+    <string name="country_north_macedonia">North Macedonia</string>
+    <string name="country_poland">Poland</string>
     <string name="country_portugal">Portugal</string>
     <string name="country_romania">Romania</string>
     <string name="country_serbia">Serbia</string>
     <string name="country_slovakia">Slovakia</string>
     <string name="country_slovenia">Slovenia</string>
-    <string name="country_spain">Spania</string>
-    <string name="country_sweden">Sverige</string>
-    <string name="country_switzerland">Sveits</string>
-    <string name="country_ukraine">Ukraina</string>
-    <string name="country_united_kingdom">Storbritannia</string>
+    <string name="country_spain">Spain</string>
+    <string name="country_sweden">Sweden</string>
+    <string name="country_switzerland">Switzerland</string>
+    <string name="country_ukraine">Ukraine</string>
+    <string name="country_united_kingdom">United Kingdom</string>
+
+    <string name="no_forecast_for_area">No detailed forecast available for this area.</string>
+
 
     <!-- Weather symbol display names -->
     <string name="weather_symbol_clearsky_day">Clear sky</string>

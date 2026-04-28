@@ -1,37 +1,16 @@
 package no.uio.ifi.in2000.team4.data.alerts.models.dtos
 
-import kotlinx.serialization.KSerializer
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
-import kotlinx.serialization.descriptors.PrimitiveKind
-import kotlinx.serialization.descriptors.PrimitiveSerialDescriptor
-import kotlinx.serialization.descriptors.SerialDescriptor
-import kotlinx.serialization.encoding.Decoder
-import kotlinx.serialization.encoding.Encoder
-import kotlinx.serialization.json.JsonDecoder
 import no.uio.ifi.in2000.team4.data.alerts.models.AwarenessLevel
 import no.uio.ifi.in2000.team4.data.alerts.models.AwarenessType
-import org.maplibre.geojson.Feature
+import no.uio.ifi.in2000.team4.data.geojson.SerializableFeature
 
 @Serializable
 data class Alerts(
     val alerts: List<WeatherAlert>,
-    val areas: Map<String, @Serializable(with = FeatureSerializer::class) Feature>
+    val areas: Map<String, SerializableFeature>
 )
-
-object FeatureSerializer : KSerializer<Feature> {
-    override val descriptor: SerialDescriptor =
-        PrimitiveSerialDescriptor("org.maplibre.geojson.Feature", PrimitiveKind.STRING)
-
-    override fun serialize(encoder: Encoder, value: Feature) {
-        encoder.encodeString(value.toJson())
-    }
-
-    override fun deserialize(decoder: Decoder): Feature {
-        val jsonDecoder = decoder as JsonDecoder
-        return Feature.fromJson(jsonDecoder.decodeJsonElement().toString())
-    }
-}
 
 @Serializable
 data class Timespan(

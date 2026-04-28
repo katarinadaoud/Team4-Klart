@@ -13,6 +13,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -38,6 +39,7 @@ fun HomeScreen(
     val time by viewModel.time.collectAsStateWithLifecycle()
     val location by viewModel.location.collectAsStateWithLifecycle()
     var activeDetail by remember { mutableStateOf<DetailConfig?>(null) }
+    val sheetState = rememberModalBottomSheetState()
 
     LazyColumn(
         modifier = modifier.padding(horizontal = MaterialTheme.spacing.screenHorizontal),
@@ -59,13 +61,14 @@ fun HomeScreen(
         }
 
         items(viewModel.widgets) { widget ->
-            val config = widget.detail(location, time)
-
             Surface(
                 modifier = Modifier.fillMaxWidth(),
                 shape = MaterialTheme.shapes.medium,
                 color = MaterialTheme.colorScheme.surfaceContainerLow,
-                onClick = { activeDetail = config }
+                // Trigger the detail config ONLY when clicked
+                onClick = {
+                    activeDetail = widget.detail(location, time)
+                }
             ) {
                 widget.Content(
                     modifier = Modifier.padding(MaterialTheme.spacing.cardPadding),
@@ -99,6 +102,16 @@ fun HomeScreen(
             Button(onClick = { viewModel.refreshAll() }) {
                 Text(stringResource(R.string.home_refresh_all))
             }
+        }
+    }
+    val currentDetail = activeDetail
+    if (currentDetail is DetailConfig.Drawer) {
+        ModalBottomSheet(
+            onDismissRequest = { activeDetail = null },
+            sheetState = sheetState // Use the sheetState from the top of the function
+        ) {
+            // Fix: Call content() directly on the local currentDetail variable
+            currentDetail.content(Modifier.fillMaxWidth())
         }
     }
 }

@@ -42,7 +42,6 @@ import no.uio.ifi.in2000.team4.core.model.reducePrecision
 import no.uio.ifi.in2000.team4.ui.utils.location.rememberRequestLocation
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
-import java.util.Locale
 import kotlin.math.roundToInt
 
 @Composable
@@ -104,10 +103,16 @@ fun ForecastScreen(
                 IconButton(onClick = {
                     placeSearchActive = true
                 }) {
-                    Icon(imageVector = Icons.Filled.Search, contentDescription = stringResource(R.string.cd_search_locations))
+                    Icon(
+                        imageVector = Icons.Filled.Search,
+                        contentDescription = stringResource(R.string.cd_search_locations)
+                    )
                 }
                 IconButton(onClick = requestLocation) {
-                    Icon(imageVector = Icons.Filled.MyLocation, contentDescription = stringResource(R.string.cd_my_location))
+                    Icon(
+                        imageVector = Icons.Filled.MyLocation,
+                        contentDescription = stringResource(R.string.cd_my_location)
+                    )
                 }
             }
         }
