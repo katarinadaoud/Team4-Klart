@@ -12,9 +12,9 @@ import no.uio.ifi.in2000.team4.data.geocoding.LocationRepository
 import no.uio.ifi.in2000.team4.data.query.Query
 import no.uio.ifi.in2000.team4.data.query.QueryState
 import no.uio.ifi.in2000.team4.data.weather.datasource.SunTimes
-import no.uio.ifi.in2000.team4.data.weather.datasource.SunriseDatasource
 import no.uio.ifi.in2000.team4.data.weather.model.WeatherDataPoint
 import no.uio.ifi.in2000.team4.data.weather.model.WeatherSymbolCode
+import no.uio.ifi.in2000.team4.data.weather.repository.SunriseRepository
 import no.uio.ifi.in2000.team4.data.weather.repository.WeatherRepository
 import no.uio.ifi.in2000.team4.ui.utils.location.OSLO
 import java.time.Instant
@@ -59,7 +59,7 @@ data class DailyForecast(
 class HomeScreenViewModel : ViewModel() {
     private val weatherRepository = WeatherRepository()
     private val locationRepository = LocationRepository()
-    private val sunriseDatasource = SunriseDatasource()
+    private val sunriseRepository = SunriseRepository()
 
     private val _location = MutableStateFlow(OSLO)
     val location: StateFlow<Coordinates> = _location.asStateFlow()
@@ -83,7 +83,7 @@ class HomeScreenViewModel : ViewModel() {
     )
 
     private val sunriseQuery = Query(
-        function = { sunriseDatasource.getSunTimes(_location.value) },
+        function = { sunriseRepository.getSunTimes(_location.value) },
         viewModelScope
     )
 

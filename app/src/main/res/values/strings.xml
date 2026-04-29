@@ -64,6 +64,14 @@
     <string name="cd_select_country">Select country</string>
     <string name="cd_navbar_icon">%s icon</string>
 
+    <!-- Accessibility (TalkBack) descriptions for HomeScreen cards -->
+    <string name="cd_hourly_now">Now, %1$d degrees, %2$s</string>
+    <string name="cd_hourly_hour">%1$s o\'clock, %2$d degrees, %3$s</string>
+    <string name="cd_sunrise_at">Sunrise at %1$s</string>
+    <string name="cd_sunset_at">Sunset at %1$s</string>
+    <string name="cd_daily_forecast">%1$s, low %2$d, high %3$d degrees, wind %4$.0f meters per second, %5$s</string>
+    <string name="cd_daily_forecast_no_wind">%1$s, low %2$d, high %3$d degrees, %4$s</string>
+
     <!-- Query states (shared) -->
     <string name="state_loading">Loading</string>
     <string name="state_error">Error</string>

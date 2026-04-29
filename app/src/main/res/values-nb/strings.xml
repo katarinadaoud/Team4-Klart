@@ -64,6 +64,14 @@
     <string name="cd_select_country">Velg land</string>
     <string name="cd_navbar_icon">%s-ikon</string>
 
+    <!-- Accessibility (TalkBack) descriptions for HomeScreen cards -->
+    <string name="cd_hourly_now">Nå, %1$d grader, %2$s</string>
+    <string name="cd_hourly_hour">Klokken %1$s, %2$d grader, %3$s</string>
+    <string name="cd_sunrise_at">Soloppgang klokken %1$s</string>
+    <string name="cd_sunset_at">Solnedgang klokken %1$s</string>
+    <string name="cd_daily_forecast">%1$s, lav %2$d, høy %3$d grader, vind %4$.0f meter per sekund, %5$s</string>
+    <string name="cd_daily_forecast_no_wind">%1$s, lav %2$d, høy %3$d grader, %4$s</string>
+
     <!-- Query states (shared) -->
     <string name="state_loading">Laster</string>
     <string name="state_error">Feil</string>

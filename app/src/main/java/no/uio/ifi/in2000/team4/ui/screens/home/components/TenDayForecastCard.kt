@@ -1,0 +1,309 @@
+package no.uio.ifi.in2000.team4.ui.screens.home.components
+
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Air
+import androidx.compose.material.icons.filled.CalendarMonth
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import no.uio.ifi.in2000.team4.R
+import no.uio.ifi.in2000.team4.ui.components.WeatherSymbol
+import no.uio.ifi.in2000.team4.ui.screens.home.DailyForecast
+import java.time.LocalDate
+import java.time.format.TextStyle as JavaTextStyle
+import java.util.Locale
+
+private val CardBackground = Color(0xFF0F5A98)
+private val TextWhite = Color.White
+private val TextWhite70 = Color(0xB3FFFFFF)
+private val TextWhite50 = Color(0x80FFFFFF)
+private val DividerColor = Color(0x1CFFFFFF)
+
+private val BarGradientColors = listOf(
+    Color(0xFF06E2D0), // teal
+    Color(0xFFFFD900)  // yellow
+)
+
+@Composable
+internal fun TenDayForecastCard(
+    dailyForecast: List<DailyForecast>,
+    modifier: Modifier = Modifier
+) {
+    val displayDays = dailyForecast.take(10)
+    val globalLow = displayDays.minOfOrNull { it.lowTemp } ?: 0
+    val globalHigh = displayDays.maxOfOrNull { it.highTemp } ?: 1
+
+    Surface(
+        modifier = modifier,
+        shape = RoundedCornerShape(20.dp),
+        color = CardBackground
+    ) {
+        Column {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 4.dp)
+            ) {
+                Icon(
+                    imageVector = Icons.Filled.CalendarMonth,
+                    contentDescription = null,
+                    tint = TextWhite70,
+                    modifier = Modifier.size(14.dp)
+                )
+                Text(
+                    text = stringResource(R.string.home_10_day_forecast),
+                    style = TextStyle(
+                        fontSize = 13.sp,
+                        fontWeight = FontWeight.Medium,
+                        color = TextWhite70,
+                        letterSpacing = 0.5.sp
+                    )
+                )
+            }
+
+            HorizontalDivider(color = DividerColor, thickness = 0.5.dp)
+
+            displayDays.forEachIndexed { index, daily ->
+                DailyForecastRow(
+                    daily = daily,
+                    isToday = daily.date == LocalDate.now(),
+                    globalLow = globalLow,
+                    globalHigh = globalHigh,
+                    modifier = Modifier.padding(horizontal = 16.dp)
+                )
+                if (index < displayDays.lastIndex) {
+                    HorizontalDivider(color = DividerColor, thickness = 0.5.dp)
+                }
+            }
+
+            Spacer(Modifier.height(8.dp))
+        }
+    }
+}
+
+@Composable
+private fun DailyForecastRow(
+    daily: DailyForecast,
+    isToday: Boolean,
+    globalLow: Int,
+    globalHigh: Int,
+    modifier: Modifier = Modifier
+) {
+    val locale = Locale.getDefault()
+    val dayLabel = if (isToday) {
+        stringResource(R.string.home_today)
+    } else {
+        daily.date.dayOfWeek.getDisplayName(JavaTextStyle.SHORT, locale)
+            .replaceFirstChar { it.uppercase() } + "."
+    }
+    val dayLabelAccessible = if (isToday) {
+        stringResource(R.string.home_today)
+    } else {
+        daily.date.dayOfWeek.getDisplayName(JavaTextStyle.FULL, locale)
+            .replaceFirstChar { it.uppercase() }
+    }
+    val symbolName = daily.weatherSymbol
+        ?.let { stringResource(it.displayNameRes()) }
+        ?: stringResource(R.string.weather_symbol_unknown)
+    val rowDescription = if (daily.windSpeed != null) {
+        stringResource(
+            R.string.cd_daily_forecast,
+            dayLabelAccessible,
+            daily.lowTemp,
+            daily.highTemp,
+            daily.windSpeed,
+            symbolName
+        )
+    } else {
+        stringResource(
+            R.string.cd_daily_forecast_no_wind,
+            dayLabelAccessible,
+            daily.lowTemp,
+            daily.highTemp,
+            symbolName
+        )
+    }
+
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(vertical = 10.dp)
+            .semantics(mergeDescendants = true) {
+                contentDescription = rowDescription
+            },
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(
+            text = dayLabel,
+            style = TextStyle(
+                fontSize = 16.sp,
+                fontWeight = FontWeight.Medium,
+                color = TextWhite
+            ),
+            modifier = Modifier.width(52.dp)
+        )
+
+        if (daily.weatherSymbol != null) {
+            WeatherSymbol(
+                modifier = Modifier.size(28.dp),
+                symbol = daily.weatherSymbol
+            )
+        } else {
+            Spacer(Modifier.size(28.dp))
+        }
+
+        Spacer(Modifier.width(8.dp))
+
+        if (daily.windSpeed != null) {
+            Icon(
+                imageVector = Icons.Filled.Air,
+                contentDescription = null,
+                tint = TextWhite50,
+                modifier = Modifier.size(14.dp)
+            )
+            Text(
+                text = stringResource(R.string.home_wind_speed_short, daily.windSpeed),
+                style = TextStyle(fontSize = 13.sp, color = TextWhite50),
+                modifier = Modifier.width(48.dp)
+            )
+        } else {
+            Spacer(Modifier.width(62.dp))
+        }
+
+        Spacer(Modifier.weight(1f))
+
+        Text(
+            text = "${daily.lowTemp}°",
+            style = TextStyle(fontSize = 16.sp, color = TextWhite50),
+            textAlign = TextAlign.End,
+            modifier = Modifier.width(30.dp)
+        )
+
+        Spacer(Modifier.width(6.dp))
+
+        TemperatureBar(
+            lowTemp = daily.lowTemp,
+            highTemp = daily.highTemp,
+            globalLow = globalLow,
+            globalHigh = globalHigh,
+            modifier = Modifier
+                .width(80.dp)
+                .height(6.dp)
+        )
+
+        Spacer(Modifier.width(6.dp))
+
+        Text(
+            text = "${daily.highTemp}°",
+            style = TextStyle(
+                fontSize = 16.sp,
+                fontWeight = FontWeight.Medium,
+                color = TextWhite
+            ),
+            textAlign = TextAlign.End,
+            modifier = Modifier.width(30.dp)
+        )
+    }
+}
+
+@Composable
+private fun TemperatureBar(
+    lowTemp: Int,
+    highTemp: Int,
+    globalLow: Int,
+    globalHigh: Int,
+    modifier: Modifier = Modifier
+) {
+    val range = (globalHigh - globalLow).coerceAtLeast(1)
+
+    Canvas(modifier = modifier) {
+        val w = size.width
+        val h = size.height
+        val cornerRadius = h / 2f
+
+        // Track background
+        drawRoundRect(
+            color = Color.White.copy(alpha = 0.15f),
+            cornerRadius = androidx.compose.ui.geometry.CornerRadius(cornerRadius),
+            size = size
+        )
+
+        // Filled range
+        val startFraction = (lowTemp - globalLow).toFloat() / range
+        val endFraction = (highTemp - globalLow).toFloat() / range
+        val barStart = w * startFraction
+        val barEnd = w * endFraction
+        val barWidth = (barEnd - barStart).coerceAtLeast(h)
+
+        drawRoundRect(
+            brush = Brush.horizontalGradient(
+                colors = BarGradientColors,
+                startX = 0f,
+                endX = w
+            ),
+            topLeft = Offset(barStart, 0f),
+            size = Size(barWidth, h),
+            cornerRadius = androidx.compose.ui.geometry.CornerRadius(cornerRadius)
+        )
+
+        // Circle marker at current high position
+        val markerX = barEnd.coerceIn(cornerRadius, w - cornerRadius)
+        drawCircle(
+            color = Color.White,
+            radius = h * 0.55f,
+            center = Offset(markerX, h / 2f)
+        )
+        // Use the gradient color at the marker position for the inner fill
+        val markerFraction = (markerX / w).coerceIn(0f, 1f)
+        val markerColor = interpolateGradientColor(BarGradientColors, markerFraction)
+        drawCircle(
+            color = markerColor,
+            radius = h * 0.35f,
+            center = Offset(markerX, h / 2f)
+        )
+    }
+}
+
+private fun interpolateGradientColor(colors: List<Color>, fraction: Float): Color {
+    if (colors.size < 2) return colors.firstOrNull() ?: Color.Transparent
+    val scaledFraction = fraction * (colors.size - 1)
+    val index = scaledFraction.toInt().coerceIn(0, colors.size - 2)
+    val localFraction = scaledFraction - index
+    return lerp(colors[index], colors[index + 1], localFraction)
+}
+
+private fun lerp(a: Color, b: Color, t: Float): Color {
+    return Color(
+        red = a.red + (b.red - a.red) * t,
+        green = a.green + (b.green - a.green) * t,
+        blue = a.blue + (b.blue - a.blue) * t,
+        alpha = a.alpha + (b.alpha - a.alpha) * t
+    )
+}
