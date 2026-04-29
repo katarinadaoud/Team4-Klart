@@ -56,17 +56,7 @@ import no.uio.ifi.in2000.team4.data.weather.model.WeatherSymbolCode
 import no.uio.ifi.in2000.team4.ui.components.WeatherSymbol
 import no.uio.ifi.in2000.team4.ui.components.placesearch.PlaceSearchModal
 import no.uio.ifi.in2000.team4.ui.screens.home.components.TenDayForecastCard
-
-private val GradientTop = Color(0xFF0579CB)
-private val GradientMidTop = Color(0xFF1C7CBB)
-private val GradientMidBottom = Color(0xFF60AFED)
-private val GradientBottom = Color(0xFF76BCF3)
-
-private val CardBackground = Color(0xFF0F5A98)
-private val TextWhite = Color.White
-private val TextWhite70 = Color(0xB3FFFFFF)
-private val DividerColor = Color(0x1CFFFFFF)
-private val SunYellow = Color(0xFFFFCC00)
+import no.uio.ifi.in2000.team4.ui.theme.AppTheme
 
 @Composable
 fun HomeScreen(
@@ -91,19 +81,14 @@ fun HomeScreen(
             .fillMaxSize()
             .background(
                 Brush.verticalGradient(
-                    colors = listOf(
-                        GradientTop,
-                        GradientMidTop,
-                        GradientMidBottom,
-                        GradientBottom
-                    )
+                    colors = AppTheme.weather.skyGradient
                 )
             )
     ) {
         if (uiState.isLoading && uiState.currentTemp == null) {
             CircularProgressIndicator(
                 modifier = Modifier.align(Alignment.Center),
-                color = TextWhite
+                color = AppTheme.weather.onCard
             )
         } else {
             LazyColumn(
@@ -164,7 +149,7 @@ private fun CitySelector(
     Surface(
         onClick = onClick,
         shape = RoundedCornerShape(20.dp),
-        color = CardBackground
+        color = AppTheme.weather.cardBackground
     ) {
         Row(
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
@@ -176,13 +161,13 @@ private fun CitySelector(
                 style = TextStyle(
                     fontSize = 16.sp,
                     fontWeight = FontWeight.SemiBold,
-                    color = TextWhite
+                    color = AppTheme.weather.onCard
                 )
             )
             Icon(
                 imageVector = Icons.Filled.KeyboardArrowDown,
                 contentDescription = stringResource(R.string.cd_search_locations),
-                tint = TextWhite,
+                tint = AppTheme.weather.onCard,
                 modifier = Modifier.size(20.dp)
             )
         }
@@ -205,7 +190,7 @@ private fun CurrentWeatherHeader(
             style = TextStyle(
                 fontSize = 96.sp,
                 fontWeight = FontWeight.Thin,
-                color = TextWhite
+                color = AppTheme.weather.onCard
             )
         )
 
@@ -215,7 +200,7 @@ private fun CurrentWeatherHeader(
                 style = TextStyle(
                     fontSize = 18.sp,
                     fontWeight = FontWeight.Medium,
-                    color = TextWhite
+                    color = AppTheme.weather.onCard
                 )
             )
         }
@@ -225,7 +210,7 @@ private fun CurrentWeatherHeader(
                 text = stringResource(R.string.home_high_low, highTemp, lowTemp),
                 style = TextStyle(
                     fontSize = 16.sp,
-                    color = TextWhite70
+                    color = AppTheme.weather.onCardMuted
                 )
             )
         }
@@ -256,7 +241,7 @@ private fun SummaryAndHourlyCard(
     Surface(
         modifier = modifier,
         shape = RoundedCornerShape(20.dp),
-        color = CardBackground
+        color = AppTheme.weather.cardBackground
     ) {
         Column {
             Text(
@@ -264,12 +249,12 @@ private fun SummaryAndHourlyCard(
                 modifier = Modifier.padding(16.dp),
                 style = TextStyle(
                     fontSize = 14.sp,
-                    color = TextWhite,
+                    color = AppTheme.weather.onCard,
                     lineHeight = 20.sp
                 )
             )
 
-            HorizontalDivider(color = DividerColor, thickness = 0.5.dp)
+            HorizontalDivider(color = AppTheme.weather.divider, thickness = 0.5.dp)
 
             LazyRow(
                 contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
@@ -353,7 +338,7 @@ private fun HourlyWeatherCell(
     ) {
         Text(
             text = hour,
-            style = TextStyle(fontSize = 14.sp, color = TextWhite70),
+            style = TextStyle(fontSize = 14.sp, color = AppTheme.weather.onCardMuted),
             textAlign = TextAlign.Center
         )
         if (weatherSymbol != null) {
@@ -367,7 +352,7 @@ private fun HourlyWeatherCell(
             style = TextStyle(
                 fontSize = 16.sp,
                 fontWeight = FontWeight.Medium,
-                color = TextWhite
+                color = AppTheme.weather.onCard
             ),
             textAlign = TextAlign.Center
         )
@@ -392,7 +377,7 @@ private fun SunEventCell(
     ) {
         Text(
             text = label,
-            style = TextStyle(fontSize = 14.sp, color = TextWhite70),
+            style = TextStyle(fontSize = 14.sp, color = AppTheme.weather.onCardMuted),
             textAlign = TextAlign.Center
         )
         SunsetIcon(
@@ -404,7 +389,7 @@ private fun SunEventCell(
             style = TextStyle(
                 fontSize = 12.sp,
                 fontWeight = FontWeight.Medium,
-                color = TextWhite70
+                color = AppTheme.weather.onCardMuted
             ),
             textAlign = TextAlign.Center
         )
@@ -416,6 +401,8 @@ private fun SunsetIcon(
     isSunset: Boolean,
     modifier: Modifier = Modifier
 ) {
+    val sunColor = AppTheme.weather.sunYellow
+    val arrowColor = AppTheme.weather.onCard
     Canvas(modifier = modifier) {
         val w = size.width
         val h = size.height
@@ -425,7 +412,7 @@ private fun SunsetIcon(
 
         // Sun half-circle
         drawArc(
-            color = SunYellow,
+            color = sunColor,
             startAngle = 180f,
             sweepAngle = 180f,
             useCenter = true,
@@ -435,7 +422,7 @@ private fun SunsetIcon(
 
         // Horizon line
         drawLine(
-            color = SunYellow,
+            color = sunColor,
             start = Offset(w * 0.15f, sunCenterY),
             end = Offset(w * 0.85f, sunCenterY),
             strokeWidth = 1.5f
@@ -452,7 +439,7 @@ private fun SunsetIcon(
             val ex = sunCenterX + (rayStart + rayLength) * kotlin.math.cos(rad).toFloat()
             val ey = sunCenterY + (rayStart + rayLength) * kotlin.math.sin(rad).toFloat()
             drawLine(
-                color = SunYellow,
+                color = sunColor,
                 start = Offset(sx, sy),
                 end = Offset(ex, ey),
                 strokeWidth = 1.5f,
@@ -461,7 +448,6 @@ private fun SunsetIcon(
         }
 
         // Arrow
-        val arrowColor = Color.White
         val arrowCenterX = sunCenterX
         if (isSunset) {
             // Down arrow replacing the top-center ray

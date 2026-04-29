@@ -83,7 +83,13 @@ class HomeScreenViewModel : ViewModel() {
     )
 
     private val sunriseQuery = Query(
-        function = { sunriseRepository.getSunTimes(_location.value) },
+        function = {
+            val today = LocalDate.now()
+            sunriseRepository.getSunTimesRange(
+                _location.value,
+                listOf(today, today.plusDays(1))
+            )
+        },
         viewModelScope
     )
 
@@ -170,6 +176,7 @@ class HomeScreenViewModel : ViewModel() {
         }
 
         val sunTimes = (sunriseQuery.state.value as? QueryState.Success)?.data
+            ?: emptyList()
         val hourlyItems = buildHourlyItems(next24h, zone, sunTimes)
 
         val daily = forecast
@@ -210,7 +217,7 @@ class HomeScreenViewModel : ViewModel() {
     private fun buildHourlyItems(
         hourlyData: List<WeatherDataPoint>,
         zone: ZoneId,
-        sunTimes: SunTimes?
+        sunTimes: List<SunTimes>
     ): List<HourlyItem> {
         val items = mutableListOf<HourlyItem>()
 
@@ -256,30 +263,31 @@ class HomeScreenViewModel : ViewModel() {
     private fun buildSunEvents(
         hourlyData: List<WeatherDataPoint>,
         zone: ZoneId,
-        sunTimes: SunTimes?
+        sunTimes: List<SunTimes>
     ): List<Pair<Instant, HourlyItem>> {
-        if (sunTimes == null) return emptyList()
-
-        val events = mutableListOf<Pair<Instant, HourlyItem>>()
+        if (sunTimes.isEmpty()) return emptyList()
 
         val firstInstant = hourlyData.firstOrNull()?.let { Instant.parse(it.time) }
             ?: return emptyList()
         val lastInstant = hourlyData.lastOrNull()?.let { Instant.parse(it.time) }
             ?: return emptyList()
 
-        sunTimes.sunrise?.let { sunrise ->
-            val instant = sunrise.toInstant()
-            if (instant.isAfter(firstInstant) && instant.isBefore(lastInstant)) {
-                val timeStr = "%d:%02d".format(sunrise.hour, sunrise.minute)
-                events.add(instant to HourlyItem.Sunrise(timeStr))
-            }
-        }
+        val events = mutableListOf<Pair<Instant, HourlyItem>>()
 
-        sunTimes.sunset?.let { sunset ->
-            val instant = sunset.toInstant()
-            if (instant.isAfter(firstInstant) && instant.isBefore(lastInstant)) {
-                val timeStr = "%d:%02d".format(sunset.hour, sunset.minute)
-                events.add(instant to HourlyItem.Sunset(timeStr))
+        sunTimes.forEach { day ->
+            day.sunrise?.let { sunrise ->
+                val instant = sunrise.toInstant()
+                if (instant.isAfter(firstInstant) && instant.isBefore(lastInstant)) {
+                    val timeStr = "%d:%02d".format(sunrise.hour, sunrise.minute)
+                    events.add(instant to HourlyItem.Sunrise(timeStr))
+                }
+            }
+            day.sunset?.let { sunset ->
+                val instant = sunset.toInstant()
+                if (instant.isAfter(firstInstant) && instant.isBefore(lastInstant)) {
+                    val timeStr = "%d:%02d".format(sunset.hour, sunset.minute)
+                    events.add(instant to HourlyItem.Sunset(timeStr))
+                }
             }
         }
 

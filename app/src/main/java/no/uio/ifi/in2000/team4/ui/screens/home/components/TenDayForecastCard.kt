@@ -36,20 +36,10 @@ import androidx.compose.ui.unit.sp
 import no.uio.ifi.in2000.team4.R
 import no.uio.ifi.in2000.team4.ui.components.WeatherSymbol
 import no.uio.ifi.in2000.team4.ui.screens.home.DailyForecast
+import no.uio.ifi.in2000.team4.ui.theme.AppTheme
 import java.time.LocalDate
 import java.time.format.TextStyle as JavaTextStyle
 import java.util.Locale
-
-private val CardBackground = Color(0xFF0F5A98)
-private val TextWhite = Color.White
-private val TextWhite70 = Color(0xB3FFFFFF)
-private val TextWhite50 = Color(0x80FFFFFF)
-private val DividerColor = Color(0x1CFFFFFF)
-
-private val BarGradientColors = listOf(
-    Color(0xFF06E2D0), // teal
-    Color(0xFFFFD900)  // yellow
-)
 
 @Composable
 internal fun TenDayForecastCard(
@@ -63,7 +53,7 @@ internal fun TenDayForecastCard(
     Surface(
         modifier = modifier,
         shape = RoundedCornerShape(20.dp),
-        color = CardBackground
+        color = AppTheme.weather.cardBackground
     ) {
         Column {
             Row(
@@ -74,7 +64,7 @@ internal fun TenDayForecastCard(
                 Icon(
                     imageVector = Icons.Filled.CalendarMonth,
                     contentDescription = null,
-                    tint = TextWhite70,
+                    tint = AppTheme.weather.onCardMuted,
                     modifier = Modifier.size(14.dp)
                 )
                 Text(
@@ -82,13 +72,13 @@ internal fun TenDayForecastCard(
                     style = TextStyle(
                         fontSize = 13.sp,
                         fontWeight = FontWeight.Medium,
-                        color = TextWhite70,
+                        color = AppTheme.weather.onCardMuted,
                         letterSpacing = 0.5.sp
                     )
                 )
             }
 
-            HorizontalDivider(color = DividerColor, thickness = 0.5.dp)
+            HorizontalDivider(color = AppTheme.weather.divider, thickness = 0.5.dp)
 
             displayDays.forEachIndexed { index, daily ->
                 DailyForecastRow(
@@ -99,7 +89,7 @@ internal fun TenDayForecastCard(
                     modifier = Modifier.padding(horizontal = 16.dp)
                 )
                 if (index < displayDays.lastIndex) {
-                    HorizontalDivider(color = DividerColor, thickness = 0.5.dp)
+                    HorizontalDivider(color = AppTheme.weather.divider, thickness = 0.5.dp)
                 }
             }
 
@@ -165,7 +155,7 @@ private fun DailyForecastRow(
             style = TextStyle(
                 fontSize = 16.sp,
                 fontWeight = FontWeight.Medium,
-                color = TextWhite
+                color = AppTheme.weather.onCard
             ),
             modifier = Modifier.width(52.dp)
         )
@@ -185,12 +175,12 @@ private fun DailyForecastRow(
             Icon(
                 imageVector = Icons.Filled.Air,
                 contentDescription = null,
-                tint = TextWhite50,
+                tint = AppTheme.weather.onCard.copy(alpha = 0.5f),
                 modifier = Modifier.size(14.dp)
             )
             Text(
                 text = stringResource(R.string.home_wind_speed_short, daily.windSpeed),
-                style = TextStyle(fontSize = 13.sp, color = TextWhite50),
+                style = TextStyle(fontSize = 13.sp, color = AppTheme.weather.onCard.copy(alpha = 0.5f)),
                 modifier = Modifier.width(48.dp)
             )
         } else {
@@ -201,7 +191,7 @@ private fun DailyForecastRow(
 
         Text(
             text = "${daily.lowTemp}°",
-            style = TextStyle(fontSize = 16.sp, color = TextWhite50),
+            style = TextStyle(fontSize = 16.sp, color = AppTheme.weather.onCard.copy(alpha = 0.5f)),
             textAlign = TextAlign.End,
             modifier = Modifier.width(30.dp)
         )
@@ -225,7 +215,7 @@ private fun DailyForecastRow(
             style = TextStyle(
                 fontSize = 16.sp,
                 fontWeight = FontWeight.Medium,
-                color = TextWhite
+                color = AppTheme.weather.onCard
             ),
             textAlign = TextAlign.End,
             modifier = Modifier.width(30.dp)
@@ -242,6 +232,8 @@ private fun TemperatureBar(
     modifier: Modifier = Modifier
 ) {
     val range = (globalHigh - globalLow).coerceAtLeast(1)
+    val gradientColors = AppTheme.weather.tempBarGradient
+    val onCard = AppTheme.weather.onCard
 
     Canvas(modifier = modifier) {
         val w = size.width
@@ -250,7 +242,7 @@ private fun TemperatureBar(
 
         // Track background
         drawRoundRect(
-            color = Color.White.copy(alpha = 0.15f),
+            color = onCard.copy(alpha = 0.15f),
             cornerRadius = androidx.compose.ui.geometry.CornerRadius(cornerRadius),
             size = size
         )
@@ -264,7 +256,7 @@ private fun TemperatureBar(
 
         drawRoundRect(
             brush = Brush.horizontalGradient(
-                colors = BarGradientColors,
+                colors = gradientColors,
                 startX = 0f,
                 endX = w
             ),
@@ -276,13 +268,13 @@ private fun TemperatureBar(
         // Circle marker at current high position
         val markerX = barEnd.coerceIn(cornerRadius, w - cornerRadius)
         drawCircle(
-            color = Color.White,
+            color = onCard,
             radius = h * 0.55f,
             center = Offset(markerX, h / 2f)
         )
         // Use the gradient color at the marker position for the inner fill
         val markerFraction = (markerX / w).coerceIn(0f, 1f)
-        val markerColor = interpolateGradientColor(BarGradientColors, markerFraction)
+        val markerColor = interpolateGradientColor(gradientColors, markerFraction)
         drawCircle(
             color = markerColor,
             radius = h * 0.35f,
