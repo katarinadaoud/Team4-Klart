@@ -2,7 +2,7 @@ type: http_request
 model: http_request
 id: rq_dEXJvA4PsP
 createdAt: 2026-03-13T14:05:44.426082
-updatedAt: 2026-03-14T23:30:02.943585
+updatedAt: 2026-04-29T00:34:49.723957
 workspaceId: wk_wX5gD3mcAa
 folderId: fl_MdgWmTgtbA
 authentication: {}
@@ -10,11 +10,19 @@ authenticationType: null
 body: {}
 bodyType: null
 description: ''
-headers: []
+headers:
+- enabled: true
+  name: User-Agent
+  value: IN2000 Team4
+  id: iJ4yjfw7Qt
+- enabled: true
+  name: ''
+  value: ''
+  id: DH2UFYC0TB
 method: GET
 name: Nowcast
 sortPriority: 0.0
-url: https://api.met.no/weatherapi/nowcast/2.0/complete.json
+url: https://in2000.api.met.no/weatherapi/nowcast/2.0/complete
 urlParameters:
 - enabled: true
   name: lat
