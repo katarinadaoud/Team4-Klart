@@ -15,7 +15,7 @@ class NowcastDataSource @Inject constructor(
 
 ) {
 
-    suspend fun getWeatherData(coordinates: Coordinates): ForecastResponseDto {
+    suspend fun getWeatherData(coordinates: Coordinates): ForecastResponseDto? {
         val reducedPrecision = coordinates.reducePrecision(4)
 
         val response: HttpResponse = client.get("https://in2000.api.met.no/weatherapi/nowcast/2.0/complete") {

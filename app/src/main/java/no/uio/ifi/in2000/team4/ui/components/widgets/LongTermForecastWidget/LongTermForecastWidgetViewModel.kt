@@ -10,6 +10,8 @@ import kotlinx.coroutines.flow.stateIn
 import no.uio.ifi.in2000.team4.core.model.Coordinates
 import no.uio.ifi.in2000.team4.data.query.Query
 import no.uio.ifi.in2000.team4.data.query.QueryState
+import no.uio.ifi.in2000.team4.data.weather.datasource.ForecastDataSource
+import no.uio.ifi.in2000.team4.data.weather.datasource.NowcastDataSource
 import no.uio.ifi.in2000.team4.data.weather.model.WeatherSymbolCode
 import no.uio.ifi.in2000.team4.data.weather.model.WindDirection
 import no.uio.ifi.in2000.team4.data.weather.repository.WeatherRepository
@@ -27,7 +29,10 @@ data class DailyForecastSummary(
 )
 
 class LongTermForecastViewModel : ViewModel() {
-    private val repository = WeatherRepository()
+    private val repository = WeatherRepository(
+        nowcastDataSource = NowcastDataSource(), // Tmp. solution until weather classes are refactored
+        forecastDataSource = ForecastDataSource()
+    )
     private val _location = MutableStateFlow(Coordinates(0.0, 0.0))
 
     val forecastQuery = Query(

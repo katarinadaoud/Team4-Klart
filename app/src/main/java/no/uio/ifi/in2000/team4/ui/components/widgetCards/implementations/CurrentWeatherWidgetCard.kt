@@ -10,7 +10,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.em
-import no.uio.ifi.in2000.team4.data.location.SelectedLocation
+import no.uio.ifi.in2000.team4.core.model.Location
 import no.uio.ifi.in2000.team4.data.weather.model.Nowcast
 import no.uio.ifi.in2000.team4.ui.components.widgetCards.WidgetCardAction
 import no.uio.ifi.in2000.team4.ui.components.widgetCards.WidgetCardTemplate
@@ -21,7 +21,7 @@ import java.time.Instant
 @Composable
 fun CurrentWeatherWidgetCard(
     modifier: Modifier = Modifier,
-    location: SelectedLocation,
+    location: Location,
     nowcast: Nowcast?,
     onInfoClick: () -> Unit,
     currentTime: Instant

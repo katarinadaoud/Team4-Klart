@@ -13,6 +13,8 @@ import no.uio.ifi.in2000.team4.R
 import no.uio.ifi.in2000.team4.core.model.Coordinates
 import no.uio.ifi.in2000.team4.data.query.Query
 import no.uio.ifi.in2000.team4.data.query.QueryState
+import no.uio.ifi.in2000.team4.data.weather.datasource.ForecastDataSource
+import no.uio.ifi.in2000.team4.data.weather.datasource.NowcastDataSource
 import no.uio.ifi.in2000.team4.data.weather.model.WeatherDataPoint
 import no.uio.ifi.in2000.team4.data.weather.repository.SunEvent
 import no.uio.ifi.in2000.team4.data.weather.repository.SunpositionRepository
@@ -46,7 +48,10 @@ data class DayForecastUiState(
 // --- VIEWMODEL ---
 
 class DayForecastWidgetViewModel : ViewModel() {
-    private val weatherRepository = WeatherRepository()
+    private val weatherRepository = WeatherRepository(
+        nowcastDataSource = NowcastDataSource(), // Tmp. solution until weather classes are refactored
+        forecastDataSource = ForecastDataSource()
+    )
     private val sunpositionRepository = SunpositionRepository()
 
     private val _uiState = MutableStateFlow(DayForecastUiState())
