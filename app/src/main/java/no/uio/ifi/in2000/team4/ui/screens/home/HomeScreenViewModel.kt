@@ -10,8 +10,12 @@ import no.uio.ifi.in2000.team4.ui.components.widgets.WidgetRegistry
 import no.uio.ifi.in2000.team4.ui.utils.location.OSLO
 import no.uio.ifi.in2000.team4.core.model.Coordinates
 import java.time.Instant
+import javax.inject.Inject
 
-class HomeScreenViewModel : ViewModel() {
+@HiltViewModel
+class HomeScreenViewModel @Inject constructor(
+
+) : ViewModel() {
     private val _location = MutableStateFlow(OSLO)
     val location: StateFlow<Coordinates> = _location.asStateFlow()
 
