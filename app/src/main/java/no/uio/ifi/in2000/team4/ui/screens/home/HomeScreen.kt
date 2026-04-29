@@ -22,8 +22,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
 import no.uio.ifi.in2000.team4.R
 import no.uio.ifi.in2000.team4.ui.components.widgets.DetailConfig
 import no.uio.ifi.in2000.team4.ui.theme.Typography
@@ -34,7 +34,7 @@ import no.uio.ifi.in2000.team4.ui.theme.spacing
 @Composable
 fun HomeScreen(
     modifier: Modifier = Modifier,
-    viewModel: HomeScreenViewModel = viewModel()
+    viewModel: HomeScreenViewModel = hiltViewModel()
 ) {
     val time by viewModel.time.collectAsStateWithLifecycle()
     val location by viewModel.location.collectAsStateWithLifecycle()

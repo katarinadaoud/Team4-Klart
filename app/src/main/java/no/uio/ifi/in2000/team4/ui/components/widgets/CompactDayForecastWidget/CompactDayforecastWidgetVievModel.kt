@@ -9,6 +9,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import no.uio.ifi.in2000.team4.core.model.Coordinates
+import no.uio.ifi.in2000.team4.data.weather.datasource.ForecastDataSource
+import no.uio.ifi.in2000.team4.data.weather.datasource.NowcastDataSource
 import no.uio.ifi.in2000.team4.data.weather.repository.WeatherRepository
 import java.time.Instant
 import java.time.ZoneId
@@ -28,7 +30,10 @@ data class CompactDayForecastUiState(
 )
 
 class CompactDayForecastViewModel(
-    private val weatherRepository: WeatherRepository = WeatherRepository()
+    private val weatherRepository: WeatherRepository = WeatherRepository(
+        nowcastDataSource = NowcastDataSource(), // Tmp. solution until weather classes are refactored
+        forecastDataSource = ForecastDataSource()
+    )
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(CompactDayForecastUiState())

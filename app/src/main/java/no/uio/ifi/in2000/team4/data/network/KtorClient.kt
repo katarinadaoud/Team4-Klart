@@ -19,7 +19,10 @@ import org.maplibre.geojson.Feature
 import org.maplibre.geojson.FeatureCollection
 
 val PermissiveJson = Json {
+    prettyPrint = true
+    isLenient = true
     ignoreUnknownKeys = true
+    coerceInputValues = true
     serializersModule = SerializersModule {
         contextual(Feature::class, FeatureSerializer)
         contextual(FeatureCollection::class, FeatureCollectionSerializer)

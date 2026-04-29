@@ -11,10 +11,11 @@ import no.uio.ifi.in2000.team4.data.weather.model.WeatherSymbolCode
 import no.uio.ifi.in2000.team4.data.weather.model.WindDirection
 import java.time.Duration
 import java.time.Instant
+import javax.inject.Inject
 
-class WeatherRepository(
-    private val nowcastDataSource: NowcastDataSource = NowcastDataSource(),
-    private val forecastDataSource: ForecastDataSource = ForecastDataSource()
+class WeatherRepository @Inject constructor(
+    private val nowcastDataSource: NowcastDataSource, /*= NowcastDataSource()*/
+    private val forecastDataSource: ForecastDataSource, /* = ForecastDataSource()*/
 ) {
 
     suspend fun getCurrentWeather(
@@ -38,6 +39,7 @@ class WeatherRepository(
             .mapNotNull(::mapEntryToWeatherDataPoint)
     }
 
+    // note to anderfm. Reconsider placement in INT-173
     @Serializable
     data class Tmp(
         @SerialName("when")

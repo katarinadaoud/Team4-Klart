@@ -223,4 +223,5 @@
     <string name="weather_symbol_heavysnowandthunder">Kraftig snø og torden</string>
     <string name="weather_symbol_fog">Tåke</string>
     <string name="default_location_name">Oslo</string>
+    <string name="last_updated">Oppdatert: %1$s</string>
 </resources>

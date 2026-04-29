@@ -8,10 +8,12 @@ import no.uio.ifi.in2000.team4.core.model.Coordinates
 import no.uio.ifi.in2000.team4.core.model.reducePrecision
 import no.uio.ifi.in2000.team4.data.network.KtorClient.client
 import no.uio.ifi.in2000.team4.data.weather.dto.ForecastResponseDto
+import javax.inject.Inject
 import kotlin.math.roundToInt
 
-class ForecastDataSource {
+class ForecastDataSource @Inject constructor(
 
+){
     suspend fun getLocationForecastData(coordinates: Coordinates): ForecastResponseDto? {
         val reducedPrecision = coordinates.reducePrecision(4)
 
