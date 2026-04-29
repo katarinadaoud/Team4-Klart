@@ -3,10 +3,12 @@ package no.uio.ifi.in2000.team4.data.weather.repository
 import no.uio.ifi.in2000.team4.data.weather.datasource.ForecastDataSource
 import no.uio.ifi.in2000.team4.data.weather.datasource.NowcastDataSource
 import no.uio.ifi.in2000.team4.data.weather.dto.ForecastEntry
+import no.uio.ifi.in2000.team4.data.weather.model.PrecipitationPoint
 import no.uio.ifi.in2000.team4.data.weather.model.WeatherDataPoint
 import no.uio.ifi.in2000.team4.data.weather.model.WeatherSymbolCode
 import no.uio.ifi.in2000.team4.data.weather.model.WindDirection
 import no.uio.ifi.in2000.team4.core.model.Coordinates
+import java.time.Instant
 
 class WeatherRepository(
     private val nowcastDataSource: NowcastDataSource = NowcastDataSource(),
@@ -22,6 +24,20 @@ class WeatherRepository(
             .asSequence()
             .mapNotNull(::mapEntryToWeatherDataPoint)
             .firstOrNull { it.weatherSymbol != null }
+    }
+
+    suspend fun getNowcastPrecipitation(
+        coordinates: Coordinates
+    ): List<PrecipitationPoint> {
+        val response = nowcastDataSource.getWeatherData(coordinates) ?: return emptyList()
+
+        return response.properties.timeseries.mapNotNull { entry ->
+            val rate = entry.data.instant.details.precipitationRate ?: return@mapNotNull null
+            PrecipitationPoint(
+                time = Instant.parse(entry.time),
+                rate = rate
+            )
+        }
     }
 
     suspend fun getLocationForecast(

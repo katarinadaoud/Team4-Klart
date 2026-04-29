@@ -12,6 +12,7 @@ import no.uio.ifi.in2000.team4.data.geocoding.LocationRepository
 import no.uio.ifi.in2000.team4.data.query.Query
 import no.uio.ifi.in2000.team4.data.query.QueryState
 import no.uio.ifi.in2000.team4.data.weather.datasource.SunTimes
+import no.uio.ifi.in2000.team4.data.weather.model.PrecipitationPoint
 import no.uio.ifi.in2000.team4.data.weather.model.WeatherDataPoint
 import no.uio.ifi.in2000.team4.data.weather.model.WeatherSymbolCode
 import no.uio.ifi.in2000.team4.data.weather.repository.SunriseRepository
@@ -32,6 +33,7 @@ data class HomeUiState(
     val lowTemp: Int? = null,
     val hourlyItems: List<HourlyItem> = emptyList(),
     val dailyForecast: List<DailyForecast> = emptyList(),
+    val precipitationNowcast: List<PrecipitationPoint> = emptyList(),
     val isLoading: Boolean = true,
     val error: String? = null
 )
@@ -90,6 +92,11 @@ class HomeScreenViewModel : ViewModel() {
                 listOf(today, today.plusDays(1))
             )
         },
+        viewModelScope
+    )
+
+    private val precipitationQuery = Query(
+        function = { weatherRepository.getNowcastPrecipitation(_location.value) },
         viewModelScope
     )
 
@@ -154,6 +161,14 @@ class HomeScreenViewModel : ViewModel() {
                         }
                     }
                     else -> {}
+                }
+            }
+        }
+
+        viewModelScope.launch {
+            precipitationQuery.state.collect { state ->
+                if (state is QueryState.Success) {
+                    _uiState.update { it.copy(precipitationNowcast = state.data) }
                 }
             }
         }
@@ -301,6 +316,7 @@ class HomeScreenViewModel : ViewModel() {
         currentWeatherQuery.refetch()
         forecastQuery.refetch()
         sunriseQuery.refetch()
+        precipitationQuery.refetch()
     }
 
     fun refresh() {
@@ -308,5 +324,6 @@ class HomeScreenViewModel : ViewModel() {
         forecastQuery.refetch()
         placeQuery.refetch()
         sunriseQuery.refetch()
+        precipitationQuery.refetch()
     }
 }

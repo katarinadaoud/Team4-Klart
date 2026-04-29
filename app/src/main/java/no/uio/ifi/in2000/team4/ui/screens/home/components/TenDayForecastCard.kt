@@ -1,7 +1,9 @@
 package no.uio.ifi.in2000.team4.ui.screens.home.components
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -22,10 +24,17 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Outline
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
@@ -33,6 +42,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.zIndex
 import no.uio.ifi.in2000.team4.R
 import no.uio.ifi.in2000.team4.ui.components.WeatherSymbol
 import no.uio.ifi.in2000.team4.ui.screens.home.DailyForecast
@@ -41,59 +51,129 @@ import java.time.LocalDate
 import java.time.format.TextStyle as JavaTextStyle
 import java.util.Locale
 
+private class TenDayStickyCardShape(
+    private val topInsetPx: Float,
+    private val cornerRadius: androidx.compose.ui.unit.Dp = 18.dp,
+) : Shape {
+    override fun createOutline(
+        size: Size,
+        layoutDirection: LayoutDirection,
+        density: Density,
+    ): Outline {
+        val r = with(density) { cornerRadius.toPx() }
+        val w = size.width
+        val h = size.height
+        val topY = topInsetPx.coerceIn(0f, (h - 2f * r).coerceAtLeast(0f))
+        val path = Path().apply {
+            moveTo(r, topY)
+            lineTo(w - r, topY)
+            arcTo(
+                rect = Rect(w - 2f * r, topY, w, topY + 2f * r),
+                startAngleDegrees = 270f,
+                sweepAngleDegrees = 90f,
+                forceMoveTo = false,
+            )
+            lineTo(w, h - r)
+            arcTo(
+                rect = Rect(w - 2f * r, h - 2f * r, w, h),
+                startAngleDegrees = 0f,
+                sweepAngleDegrees = 90f,
+                forceMoveTo = false,
+            )
+            lineTo(r, h)
+            arcTo(
+                rect = Rect(0f, h - 2f * r, 2f * r, h),
+                startAngleDegrees = 90f,
+                sweepAngleDegrees = 90f,
+                forceMoveTo = false,
+            )
+            lineTo(0f, topY + r)
+            arcTo(
+                rect = Rect(0f, topY, 2f * r, topY + 2f * r),
+                startAngleDegrees = 180f,
+                sweepAngleDegrees = 90f,
+                forceMoveTo = false,
+            )
+            close()
+        }
+        return Outline.Generic(path)
+    }
+}
+
 @Composable
 internal fun TenDayForecastCard(
     dailyForecast: List<DailyForecast>,
+    headerPushPx: Float = 0f,
     modifier: Modifier = Modifier
 ) {
     val displayDays = dailyForecast.take(10)
     val globalLow = displayDays.minOfOrNull { it.lowTemp } ?: 0
     val globalHigh = displayDays.maxOfOrNull { it.highTemp } ?: 1
 
+    val headerHeight = 45.dp
     Surface(
         modifier = modifier,
-        shape = RoundedCornerShape(20.dp),
+        shape = TenDayStickyCardShape(topInsetPx = headerPushPx),
         color = AppTheme.weather.cardBackground
     ) {
-        Column {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
-                modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 4.dp)
+        Box(modifier = Modifier.fillMaxWidth()) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = headerHeight)
+                    .background(AppTheme.weather.cardBackground)
             ) {
-                Icon(
-                    imageVector = Icons.Filled.CalendarMonth,
-                    contentDescription = null,
-                    tint = AppTheme.weather.onCardMuted,
-                    modifier = Modifier.size(14.dp)
-                )
-                Text(
-                    text = stringResource(R.string.home_10_day_forecast),
-                    style = TextStyle(
-                        fontSize = 13.sp,
-                        fontWeight = FontWeight.Medium,
-                        color = AppTheme.weather.onCardMuted,
-                        letterSpacing = 0.5.sp
+                displayDays.forEachIndexed { index, daily ->
+                    DailyForecastRow(
+                        daily = daily,
+                        isToday = daily.date == LocalDate.now(),
+                        globalLow = globalLow,
+                        globalHigh = globalHigh,
+                        modifier = Modifier.padding(horizontal = 16.dp)
                     )
-                )
-            }
-
-            HorizontalDivider(color = AppTheme.weather.divider, thickness = 0.5.dp)
-
-            displayDays.forEachIndexed { index, daily ->
-                DailyForecastRow(
-                    daily = daily,
-                    isToday = daily.date == LocalDate.now(),
-                    globalLow = globalLow,
-                    globalHigh = globalHigh,
-                    modifier = Modifier.padding(horizontal = 16.dp)
-                )
-                if (index < displayDays.lastIndex) {
-                    HorizontalDivider(color = AppTheme.weather.divider, thickness = 0.5.dp)
+                    if (index < displayDays.lastIndex) {
+                        HorizontalDivider(color = AppTheme.weather.divider, thickness = 0.5.dp)
+                    }
                 }
+
+                Spacer(Modifier.height(8.dp))
             }
 
-            Spacer(Modifier.height(8.dp))
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .graphicsLayer { translationY = headerPushPx }
+                    .background(AppTheme.weather.cardBackground)
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    modifier = Modifier.padding(
+                        start = 16.dp,
+                        end = 16.dp,
+                        top = 16.dp,
+                        bottom = 12.dp
+                    )
+                ) {
+                    Icon(
+                        imageVector = Icons.Filled.CalendarMonth,
+                        contentDescription = null,
+                        tint = AppTheme.weather.onCardMuted,
+                        modifier = Modifier.size(14.dp)
+                    )
+                    Text(
+                        text = stringResource(R.string.home_10_day_forecast),
+                        style = TextStyle(
+                            fontSize = 13.sp,
+                            fontWeight = FontWeight.Medium,
+                            color = AppTheme.weather.onCardMuted,
+                            letterSpacing = 0.5.sp
+                        )
+                    )
+                }
+
+                HorizontalDivider(color = AppTheme.weather.divider, thickness = 0.5.dp)
+            }
         }
     }
 }

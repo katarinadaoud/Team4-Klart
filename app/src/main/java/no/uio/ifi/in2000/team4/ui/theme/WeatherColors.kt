@@ -15,6 +15,7 @@ private val Blue950 = Color(0xFF062E4F)
 private val SunYellow500 = Color(0xFFFFCC00)
 private val Teal400 = Color(0xFF06E2D0)
 private val Yellow400 = Color(0xFFFFD900)
+private val Indigo400 = Color(0xFF5B6BFB)
 
 private val White = Color(0xFFFFFFFF)
 private val White70 = Color(0xB3FFFFFF)
@@ -29,6 +30,7 @@ data class WeatherColors(
     val skyGradient: List<Color>,
     val sunYellow: Color,
     val tempBarGradient: List<Color>,
+    val precipitationFill: Color,
 )
 
 internal val LightWeatherColors = WeatherColors(
@@ -39,6 +41,7 @@ internal val LightWeatherColors = WeatherColors(
     skyGradient = listOf(Blue600, Blue500, Blue300, Blue200),
     sunYellow = SunYellow500,
     tempBarGradient = listOf(Teal400, Yellow400),
+    precipitationFill = Indigo400,
 )
 
 // TODO: finalize dark palette with design before enabling dark mode in Team4Theme.
@@ -50,6 +53,7 @@ internal val DarkWeatherColors = WeatherColors(
     skyGradient = listOf(Blue950, Blue950, Blue950, Blue950),
     sunYellow = SunYellow500,
     tempBarGradient = listOf(Teal400, Yellow400),
+    precipitationFill = Indigo400,
 )
 
 val LocalWeatherColors = staticCompositionLocalOf<WeatherColors> {
