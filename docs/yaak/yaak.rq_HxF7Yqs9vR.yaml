@@ -1,0 +1,26 @@
+type: http_request
+model: http_request
+id: rq_HxF7Yqs9vR
+createdAt: 2026-04-13T22:54:57.060938
+updatedAt: 2026-04-13T22:57:12.358436
+workspaceId: wk_wX5gD3mcAa
+folderId: fl_q8Jd5DKydj
+authentication: {}
+authenticationType: null
+body: {}
+bodyType: null
+description: ''
+headers: []
+method: GET
+name: List Locations Copy
+sortPriority: 1000.001
+url: https://api.meteogate.eu/warnings/collections/warnings/locations/ALL
+urlParameters:
+- enabled: true
+  name: datetime
+  value: 2026-04-13T00:00:00Z/2026-04-13T23:59:00Z
+  id: RCIfgQZFHe
+- enabled: true
+  name: ''
+  value: ''
+  id: 9SNb907YRV

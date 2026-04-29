@@ -1,8 +1,8 @@
 package no.uio.ifi.in2000.team4.data.geocoding
 
-import no.uio.ifi.in2000.team4.core.model.Coordinates
 import no.uio.ifi.in2000.team4.data.geocoding.dto.PhotonFeatureDto
 import no.uio.ifi.in2000.team4.data.geocoding.models.Place
+import no.uio.ifi.in2000.team4.core.model.Coordinates
 
 interface LocationRepositoryInterface {
     suspend fun searchLocations(location: String): List<Place>

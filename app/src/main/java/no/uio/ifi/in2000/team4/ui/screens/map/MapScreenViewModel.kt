@@ -9,31 +9,35 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import no.uio.ifi.in2000.team4.R
 import no.uio.ifi.in2000.team4.data.alerts.AlertsRepository
-import no.uio.ifi.in2000.team4.data.alerts.models.CountryCode
-import no.uio.ifi.in2000.team4.data.alerts.models.WeatherAlert
+import no.uio.ifi.in2000.team4.data.alerts.models.dtos.Alerts
+import no.uio.ifi.in2000.team4.data.alerts.models.dtos.WeatherAlert
 import no.uio.ifi.in2000.team4.data.geocoding.LocationRepository
 import no.uio.ifi.in2000.team4.data.geocoding.models.Place
+import no.uio.ifi.in2000.team4.data.weather.datasource.WeatherAnimation
+import no.uio.ifi.in2000.team4.data.weather.datasource.WeatherShaderDatasource
 import no.uio.ifi.in2000.team4.data.weather.model.WeatherDataPoint
 import no.uio.ifi.in2000.team4.data.weather.repository.WeatherRepository
+import no.uio.ifi.in2000.team4.core.model.Coordinates
 import no.uio.ifi.in2000.team4.ui.utils.location.OSLO
-import org.maplibre.android.geometry.LatLng
 import org.maplibre.geojson.FeatureCollection
+import org.maplibre.geojson.MultiPolygon
 import org.maplibre.geojson.Point
 import org.maplibre.geojson.Polygon
 import org.maplibre.turf.TurfConstants
 import org.maplibre.turf.TurfJoins
 import org.maplibre.turf.TurfMeasurement
 import java.time.Instant
-import java.time.ZoneOffset
+import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.temporal.ChronoUnit
 import javax.inject.Inject
 
 private const val ANIMATION_STEP_COUNT = 12
-private const val ANIMATION_INTERVAL_MS = 1000L
+const val ANIMATION_INTERVAL_MS = 1500L
 
 /**
  * All available map layers: WMS weather overlays and the farevarsler polygon layer.
@@ -46,14 +50,14 @@ enum class MapLayer(@StringRes val labelRes: Int) {
 }
 
 data class MapUiState(
-    val center: LatLng = OSLO,
-    val zoom: Double = 5.0,
+    val center: Coordinates = OSLO,
+    val zoom: Double = 8.0,
     val activeLayer: MapLayer = MapLayer.PRECIPITATION,
     val timeSteps: List<String> = emptyList(),
     val currentTimeIndex: Int = 0,
     val isPlaying: Boolean = false,
     val alertsGeoJson: String? = null,
-    val alerts: Map<String, WeatherAlert> = emptyMap(),
+    val alerts: Alerts = Alerts(alerts = emptyList(), areas = emptyMap()),
     val selectedAlert: WeatherAlert? = null,
     val searchQuery: String = "",
     val searchResults: List<Place> = emptyList(),
@@ -61,6 +65,7 @@ data class MapUiState(
     val placeWeather: WeatherDataPoint? = null,
     val placeAlerts: List<WeatherAlert> = emptyList(),
     val isSearching: Boolean = false,
+    val weatherAnimation: WeatherAnimation? = null,
 ) {
     val currentTime: String?
         get() = timeSteps.getOrNull(currentTimeIndex)
@@ -68,8 +73,8 @@ data class MapUiState(
     val currentTimeLabel: String
         get() {
             val iso = currentTime ?: return ""
-            val instant = Instant.parse(iso)
-            val local = instant.atZone(ZoneOffset.systemDefault())
+            
+            val local = Instant.parse(iso).atZone(ZoneId.systemDefault())
             return local.format(DateTimeFormatter.ofPattern("HH:mm"))
         }
 
@@ -96,13 +101,13 @@ class MapScreenViewModel @Inject constructor(
     private val _uiState = MutableStateFlow(MapUiState())
     val uiState: StateFlow<MapUiState> = _uiState.asStateFlow()
 
-    private var animationJob: Job? = null
+    private var textureJob: Job? = null
 
     private val defaultPlace = Place(
         type = "city",
-        name = null,
-        city = null,
-        country = null,
+        name = "Oslo",
+        city = "Oslo",
+        country = "Norge",
         countryCode = "NO",
         coordinates = OSLO,
     )
@@ -111,17 +116,18 @@ class MapScreenViewModel @Inject constructor(
         generateTimeSteps()
         fetchAlerts()
         selectPlace(defaultPlace)
+        fetchWeatherAnimation()
     }
 
     private fun fetchAlerts() {
         viewModelScope.launch {
             try {
-                val alerts = alertsRepository.getAlerts(CountryCode.NORWAY)
+                val alerts = alertsRepository.getAlerts()
                 val geoJson = buildAlertsGeoJson(alerts)
-                val alertsById = alerts.associateBy { it.id }
+
                 _uiState.value = _uiState.value.copy(
                     alertsGeoJson = geoJson,
-                    alerts = alertsById,
+                    alerts = alerts,
                 )
             } catch (e: Exception) {
                 Log.e("MapScreenViewModel", "Failed to fetch alerts", e)
@@ -130,7 +136,7 @@ class MapScreenViewModel @Inject constructor(
     }
 
     fun selectAlert(alertId: String) {
-        val alert = _uiState.value.alerts[alertId] ?: return
+        val alert = _uiState.value.alerts.alerts.find { it.identifier == alertId }
         _uiState.value = _uiState.value.copy(selectedAlert = alert)
     }
 
@@ -138,7 +144,7 @@ class MapScreenViewModel @Inject constructor(
         _uiState.value = _uiState.value.copy(selectedAlert = null)
     }
 
-    fun updateCenter(center: LatLng) {
+    fun updateCenter(center: Coordinates) {
         _uiState.value = _uiState.value.copy(center = center)
     }
 
@@ -148,6 +154,44 @@ class MapScreenViewModel @Inject constructor(
 
     fun selectLayer(layer: MapLayer) {
         _uiState.value = _uiState.value.copy(activeLayer = layer)
+        fetchWeatherAnimation()
+    }
+
+    /**
+     * Downloads all animation frames once, then stores them in state.
+     * Frame cycling (play/pause/seek) only changes [MapUiState.currentTimeIndex]
+     * — it never re-fetches.  The MapScreen observes the index and uploads the
+     * matching frame to the GPU.
+     *
+     * Only precipitation uses the custom shader pipeline (greyscale + blur +
+     * color ramp).  Temperature and wind use MapLibre's native RasterLayer
+     * with Victoria WMS tiles — no shader involved.
+     */
+    private fun fetchWeatherAnimation() {
+        textureJob?.cancel()
+
+        val state = _uiState.value
+
+        // Only precipitation uses the custom shader pipeline
+        if (state.activeLayer != MapLayer.PRECIPITATION) {
+            _uiState.update { it.copy(weatherAnimation = null, currentTimeIndex = 0) }
+            generateTimeSteps()
+            return
+        }
+
+        textureJob = viewModelScope.launch {
+            try {
+                val animation = WeatherShaderDatasource.fetch("precipitation")
+                val frameTimes = animation.frames.map { it.time }
+                _uiState.value = _uiState.value.copy(
+                    weatherAnimation = animation,
+                    timeSteps = frameTimes,
+                    currentTimeIndex = 0,
+                )
+            } catch (e: Exception) {
+                Log.e("MapScreenViewModel", "Failed to load weather animation", e)
+            }
+        }
     }
 
     private var searchJob: Job? = null
@@ -179,7 +223,7 @@ class MapScreenViewModel @Inject constructor(
 
     fun selectPlace(place: Place) {
         val matchingAlerts = findAlertsAtPoint(
-            _uiState.value.alerts.values.toList(),
+            _uiState.value.alerts,
             place.coordinates,
         )
 
@@ -188,7 +232,7 @@ class MapScreenViewModel @Inject constructor(
             searchQuery = place.name ?: "",
             searchResults = emptyList(),
             center = place.coordinates,
-            zoom = 12.0,
+            zoom = 8.0,
             placeAlerts = matchingAlerts,
         )
 
@@ -221,28 +265,18 @@ class MapScreenViewModel @Inject constructor(
     }
 
     fun seekTo(index: Int) {
-        val state = _uiState.value
-        val clamped = index.coerceIn(0, state.timeSteps.lastIndex.coerceAtLeast(0))
-        _uiState.value = state.copy(currentTimeIndex = clamped)
-    }
-
-    fun play() {
-        _uiState.value = _uiState.value.copy(isPlaying = true)
-        animationJob?.cancel()
-        animationJob = viewModelScope.launch {
-            while (true) {
-                delay(ANIMATION_INTERVAL_MS)
-                val state = _uiState.value
-                if (!state.isPlaying || state.timeSteps.isEmpty()) break
-                val nextIndex = (state.currentTimeIndex + 1) % state.timeSteps.size
-                _uiState.value = state.copy(currentTimeIndex = nextIndex)
-            }
+        _uiState.update { state ->
+            val clamped = index.coerceIn(0, state.timeSteps.lastIndex.coerceAtLeast(0))
+            state.copy(currentTimeIndex = clamped)
         }
     }
 
+    fun play() {
+        _uiState.update { it.copy(isPlaying = true) }
+    }
+
     fun pause() {
-        animationJob?.cancel()
-        _uiState.value = _uiState.value.copy(isPlaying = false)
+        _uiState.update { it.copy(isPlaying = false) }
     }
 
     private fun generateTimeSteps() {
@@ -259,20 +293,24 @@ class MapScreenViewModel @Inject constructor(
  * can render. Each feature carries `color` and `title` properties so
  * the fill layer can be styled per awareness type.
  */
-private fun buildAlertsGeoJson(alerts: List<WeatherAlert>): String {
-    val features = alerts.map { alert ->
-        val feature = alert.area
+private fun buildAlertsGeoJson(alerts: Alerts): String {
+    val allFeatures = alerts.alerts.flatMap { alert ->
+        alert.areas.flatMap { area ->
+            area.ids.map {
+                val feature = alerts.areas[it] ?: throw Error("Invariant")
 
-        // Add styling properties to the existing Feature
-        feature.addStringProperty("alertId", alert.id)
-        feature.addStringProperty("color", alert.level.color)
-        feature.addStringProperty("title", alert.title)
-        feature.addNumberProperty("levelCode", alert.level.code)
+                // Add styling properties to the existing Feature
+                feature.addStringProperty("alertId", alert.identifier)
+                feature.addStringProperty("color", alert.level.color)
+                feature.addStringProperty("title", alert.title.short)
+                feature.addNumberProperty("levelCode", alert.level.code)
 
-        feature
+                feature
+            }
+        }
     }
 
-    return FeatureCollection.fromFeatures(features).toJson()
+    return FeatureCollection.fromFeatures(allFeatures).toJson()
 }
 
 private const val NEARBY_RADIUS_KM = 50.0
@@ -282,24 +320,36 @@ private const val NEARBY_RADIUS_KM = 50.0
  * the point, then nearby alerts within [NEARBY_RADIUS_KM] km.
  * Uses MapLibre Turf for point-in-polygon and distance calculations.
  */
-private fun findAlertsAtPoint(alerts: List<WeatherAlert>, point: LatLng): List<WeatherAlert> {
+
+private fun findAlertsAtPoint(alerts: Alerts, point: Coordinates): List<WeatherAlert> {
     val p = Point.fromLngLat(point.longitude, point.latitude)
     val inside = mutableListOf<WeatherAlert>()
     val nearby = mutableListOf<WeatherAlert>()
 
-    for (alert in alerts) {
-        val geometry = alert.area.geometry() ?: continue
-        if (geometry !is Polygon) continue
+    for (alert in alerts.alerts) {
+        for (area in alert.areas) {
+            for (id in area.ids) {
+                val geometry = alerts.areas[id]?.geometry() ?: continue
 
-        if (TurfJoins.inside(p, geometry)) {
-            inside.add(alert)
-        } else {
-            val ring = geometry.coordinates().firstOrNull() ?: continue
-            val minDist = ring.minOf { vertex ->
-                TurfMeasurement.distance(p, vertex, TurfConstants.UNIT_KILOMETERS)
-            }
-            if (minDist < NEARBY_RADIUS_KM) {
-                nearby.add(alert)
+                val polygons = when (geometry) {
+                    is Polygon -> listOf(geometry)
+                    is MultiPolygon -> geometry.polygons()
+                    else -> continue
+                }
+                if (polygons.any { TurfJoins.inside(p, it) }) {
+                    inside.add(alert)
+                } else {
+                    val minDist = polygons.minOf { polygon ->
+                        val ring =
+                            polygon.coordinates().firstOrNull() ?: return@minOf Double.MAX_VALUE
+                        ring.minOf { vertex ->
+                            TurfMeasurement.distance(p, vertex, TurfConstants.UNIT_KILOMETERS)
+                        }
+                    }
+                    if (minDist < NEARBY_RADIUS_KM) {
+                        nearby.add(alert)
+                    }
+                }
             }
         }
     }

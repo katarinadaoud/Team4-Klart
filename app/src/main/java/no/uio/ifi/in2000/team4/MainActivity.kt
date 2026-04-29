@@ -5,6 +5,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import dagger.hilt.android.AndroidEntryPoint
+import no.uio.ifi.in2000.team4.ui.screens.map.shader.WeatherShaderBridge
 import no.uio.ifi.in2000.team4.ui.theme.Team4Theme
 import org.maplibre.android.MapLibre
 
@@ -12,7 +13,8 @@ import org.maplibre.android.MapLibre
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-
+        MapLibre.getInstance(this)
+        WeatherShaderBridge.loadLibrary()
         enableEdgeToEdge()
         setContent {
             Team4Theme {

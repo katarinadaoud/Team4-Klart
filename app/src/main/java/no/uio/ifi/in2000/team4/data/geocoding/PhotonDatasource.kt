@@ -4,9 +4,9 @@ import io.ktor.client.call.body
 import io.ktor.client.request.get
 import io.ktor.client.request.parameter
 import io.ktor.http.HttpStatusCode
-import no.uio.ifi.in2000.team4.core.model.Coordinates
 import no.uio.ifi.in2000.team4.data.geocoding.dto.PhotonResponseDto
 import no.uio.ifi.in2000.team4.data.network.KtorClient.client
+import no.uio.ifi.in2000.team4.core.model.Coordinates
 
 interface PhotonDatasourceInterface {
     suspend fun searchAddress(
@@ -50,7 +50,7 @@ class PhotonDatasource : PhotonDatasourceInterface {
         coordinates: Coordinates
     ): PhotonResponseDto {
 
-        val baseUrl = "https://photon.komoot.io/api/reverse"
+        val baseUrl = "https://photon.komoot.io/reverse"
         val response = client.get(baseUrl) {
             parameter("lat", coordinates.latitude)
             parameter("lon", coordinates.longitude)

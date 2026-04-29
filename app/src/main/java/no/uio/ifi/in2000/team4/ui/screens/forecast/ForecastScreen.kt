@@ -1,9 +1,11 @@
 package no.uio.ifi.in2000.team4.ui.screens.forecast
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -36,12 +38,10 @@ import no.uio.ifi.in2000.team4.ui.components.placesearch.PlaceSearchModal
 import no.uio.ifi.in2000.team4.ui.screens.forecast.components.CurrentWeatherCard
 import no.uio.ifi.in2000.team4.ui.screens.forecast.components.ForecastCard
 import no.uio.ifi.in2000.team4.ui.theme.Typography
-import no.uio.ifi.in2000.team4.ui.utils.location.rememberRequestLocation
-import no.uio.ifi.in2000.team4.ui.utils.location.limitedPrecision
+import no.uio.ifi.in2000.team4.core.model.reducePrecision
 import no.uio.ifi.in2000.team4.ui.utils.location.rememberRequestLocation
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
-import java.util.Locale
 import kotlin.math.roundToInt
 
 @Composable
@@ -54,7 +54,7 @@ fun ForecastScreen(
     val altitudeUnit = stringResource(R.string.unit_meters_above_sea)
     val requestLocation = rememberRequestLocation {
         if (it != null) {
-            val coordinate = it.limitedPrecision(2)
+            val coordinate = it.reducePrecision(2)
             viewModel.updateLocation(
                 name = "${coordinate.latitude}, ${coordinate.longitude} (${coordinate.altitude.roundToInt()} $altitudeUnit)",
                 coordinates = it
@@ -86,7 +86,12 @@ fun ForecastScreen(
         )
     }
 
-    Column(modifier = modifier.padding(16.dp)) {
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.background)
+            .padding(16.dp),
+    ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
@@ -98,10 +103,16 @@ fun ForecastScreen(
                 IconButton(onClick = {
                     placeSearchActive = true
                 }) {
-                    Icon(imageVector = Icons.Filled.Search, contentDescription = stringResource(R.string.cd_search_locations))
+                    Icon(
+                        imageVector = Icons.Filled.Search,
+                        contentDescription = stringResource(R.string.cd_search_locations)
+                    )
                 }
                 IconButton(onClick = requestLocation) {
-                    Icon(imageVector = Icons.Filled.MyLocation, contentDescription = stringResource(R.string.cd_my_location))
+                    Icon(
+                        imageVector = Icons.Filled.MyLocation,
+                        contentDescription = stringResource(R.string.cd_my_location)
+                    )
                 }
             }
         }
@@ -122,8 +133,6 @@ fun ForecastScreen(
                             locationName = displayName,
                             weather = result.data
                         )
-                    } else {
-                        Text(stringResource(R.string.forecast_nowcast_error, displayName))
                     }
                 }
             }

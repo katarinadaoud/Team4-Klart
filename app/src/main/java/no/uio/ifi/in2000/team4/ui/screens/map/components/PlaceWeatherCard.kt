@@ -24,8 +24,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.core.graphics.toColorInt
+import no.uio.ifi.in2000.team4.data.alerts.models.dtos.WeatherAlert
 import no.uio.ifi.in2000.team4.R
-import no.uio.ifi.in2000.team4.data.alerts.models.WeatherAlert
 import no.uio.ifi.in2000.team4.data.geocoding.models.Place
 import no.uio.ifi.in2000.team4.data.weather.model.WeatherDataPoint
 
@@ -72,7 +73,7 @@ fun PlaceWeatherCard(
                 ) {
                     WeatherDetail(
                         label = stringResource(R.string.weather_label_temperature),
-                        stringResource(R.string.format_temperature_celsius, weather.temperature)
+                        stringResource(R.string.format_temperature_celsius,weather.temperature)
                     )
 
                     if (weather.windSpeed != null) {
@@ -85,7 +86,7 @@ fun PlaceWeatherCard(
                     if (weather.humidity != null) {
                         WeatherDetail(
                             label = stringResource(R.string.weather_label_humidity),
-                            value = stringResource(R.string.format_humidity_percent, weather.humidity)
+                            value = stringResource(R.string.format_humidity_percent,weather.humidity)
                         )
                     }
                 }
@@ -107,7 +108,11 @@ fun PlaceWeatherCard(
                             .fillMaxWidth()
                             .clip(RoundedCornerShape(6.dp))
                             .clickable { onAlertClick(alert) }
-                            .background(Color(android.graphics.Color.parseColor(alert.type.color)).copy(alpha = 0.15f))
+                            .background(
+                                Color(alert.type.color.toColorInt()).copy(
+                                    alpha = 0.15f
+                                )
+                            )
                             .padding(horizontal = 12.dp, vertical = 8.dp),
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                         verticalAlignment = Alignment.CenterVertically,
@@ -115,12 +120,15 @@ fun PlaceWeatherCard(
                         Icon(
                             Icons.Default.Warning,
                             contentDescription = null,
-                            tint = Color(android.graphics.Color.parseColor(alert.type.color)),
+                            tint = Color(alert.type.color.toColorInt()),
                         )
                         Column {
-                            Text(alert.title, style = MaterialTheme.typography.labelLarge)
                             Text(
-                                alert.areaNames.joinToString(", "),
+                                alert.title.long ?: alert.title.short,
+                                style = MaterialTheme.typography.labelLarge
+                            )
+                            Text(
+                                alert.areas.joinToString(", ") { it.name },
                                 style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
