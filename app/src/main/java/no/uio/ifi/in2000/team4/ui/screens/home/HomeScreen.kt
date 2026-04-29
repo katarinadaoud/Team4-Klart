@@ -1,6 +1,5 @@
 package no.uio.ifi.in2000.team4.ui.screens.home
 
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -14,18 +13,13 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.KeyboardArrowDown
-import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -39,37 +33,22 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.draw.clipToBounds
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Rect
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Outline
-import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.Shape
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
-import androidx.compose.ui.unit.Density
-import androidx.compose.ui.unit.LayoutDirection
-import androidx.compose.ui.zIndex
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import no.uio.ifi.in2000.team4.R
 import no.uio.ifi.in2000.team4.data.weather.model.WeatherSymbolCode
-import no.uio.ifi.in2000.team4.ui.components.WeatherSymbol
 import no.uio.ifi.in2000.team4.ui.components.placesearch.PlaceSearchModal
+import no.uio.ifi.in2000.team4.ui.screens.home.components.HourlyForecastCard
 import no.uio.ifi.in2000.team4.ui.screens.home.components.PrecipitationCard
 import no.uio.ifi.in2000.team4.ui.screens.home.components.TenDayForecastCard
 import no.uio.ifi.in2000.team4.ui.theme.AppTheme
@@ -77,61 +56,6 @@ import no.uio.ifi.in2000.team4.ui.theme.AppTheme
 private const val WEATHER_HEADER_KEY = "weather_header"
 
 private val LOCATION_SUMMARY_HEIGHT = 72.dp
-private val CARD_CORNER_RADIUS = 18.dp
-
-/**
- * Card clip shape whose rounded TOP corners follow the visible top edge of a sticky
- * card as it gets pushed up. `topInsetPx` is the amount of the card that has been
- * scrolled above the LazyColumn content area; rounded top corners are placed at that y.
- */
-private class StickyCardShape(
-    private val topInsetPx: Float,
-    private val cornerRadius: androidx.compose.ui.unit.Dp = CARD_CORNER_RADIUS,
-) : Shape {
-    override fun createOutline(
-        size: Size,
-        layoutDirection: LayoutDirection,
-        density: Density,
-    ): Outline {
-        val r = with(density) { cornerRadius.toPx() }
-        val w = size.width
-        val h = size.height
-        val topY = topInsetPx.coerceIn(0f, (h - 2f * r).coerceAtLeast(0f))
-        val path = Path().apply {
-            moveTo(r, topY)
-            lineTo(w - r, topY)
-            arcTo(
-                rect = Rect(w - 2f * r, topY, w, topY + 2f * r),
-                startAngleDegrees = 270f,
-                sweepAngleDegrees = 90f,
-                forceMoveTo = false,
-            )
-            lineTo(w, h - r)
-            arcTo(
-                rect = Rect(w - 2f * r, h - 2f * r, w, h),
-                startAngleDegrees = 0f,
-                sweepAngleDegrees = 90f,
-                forceMoveTo = false,
-            )
-            lineTo(r, h)
-            arcTo(
-                rect = Rect(0f, h - 2f * r, 2f * r, h),
-                startAngleDegrees = 90f,
-                sweepAngleDegrees = 90f,
-                forceMoveTo = false,
-            )
-            lineTo(0f, topY + r)
-            arcTo(
-                rect = Rect(0f, topY, 2f * r, topY + 2f * r),
-                startAngleDegrees = 180f,
-                sweepAngleDegrees = 90f,
-                forceMoveTo = false,
-            )
-            close()
-        }
-        return Outline.Generic(path)
-    }
-}
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -244,9 +168,6 @@ fun HomeScreen(
                         parentHeightPx = parentHeightPx,
                     ) {
                         HourlyForecastCard(
-                            weatherSymbol = uiState.weatherSymbol,
-                            windSpeed = uiState.currentWindSpeed,
-                            humidity = uiState.currentHumidity,
                             hourlyItems = uiState.hourlyItems,
                             headerPushPx = hourlyPushPx,
                             modifier = Modifier
@@ -454,307 +375,3 @@ private fun CurrentWeatherHeader(
     }
 }
 
-@Composable
-private fun HourlyForecastCard(
-    weatherSymbol: WeatherSymbolCode?,
-    windSpeed: Double?,
-    humidity: Double?,
-    hourlyItems: List<HourlyItem>,
-    headerPushPx: Float,
-    modifier: Modifier = Modifier
-) {
-    val headerHeight = 45.dp
-    Surface(
-        modifier = modifier,
-        shape = StickyCardShape(topInsetPx = headerPushPx),
-        color = AppTheme.weather.cardBackground
-    ) {
-        Box(modifier = Modifier.fillMaxWidth()) {
-            LazyRow(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(top = headerHeight)
-                    .background(AppTheme.weather.cardBackground),
-                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
-                horizontalArrangement = Arrangement.spacedBy(20.dp)
-            ) {
-                items(
-                    items = hourlyItems,
-                    key = { item ->
-                        when (item) {
-                            is HourlyItem.Weather -> "w-${item.label}"
-                            is HourlyItem.Sunrise -> "sr-${item.time}"
-                            is HourlyItem.Sunset -> "ss-${item.time}"
-                        }
-                    }
-                ) { item ->
-                    when (item) {
-                        is HourlyItem.Weather -> {
-                            val label = if (item.label == "now") {
-                                stringResource(R.string.now)
-                            } else {
-                                item.label
-                            }
-                            val symbolName = item.weatherSymbol
-                                ?.let { stringResource(it.displayNameRes()) }
-                                ?: stringResource(R.string.weather_symbol_unknown)
-                            val cellDescription = if (item.label == "now") {
-                                stringResource(
-                                    R.string.cd_hourly_now,
-                                    item.temperature,
-                                    symbolName
-                                )
-                            } else {
-                                stringResource(
-                                    R.string.cd_hourly_hour,
-                                    item.label,
-                                    item.temperature,
-                                    symbolName
-                                )
-                            }
-                            HourlyWeatherCell(
-                                hour = label,
-                                temperature = "${item.temperature}°",
-                                weatherSymbol = item.weatherSymbol,
-                                cellDescription = cellDescription
-                            )
-                        }
-                        is HourlyItem.Sunset -> SunEventCell(
-                            label = item.time,
-                            title = stringResource(R.string.home_sunset),
-                            isSunset = true,
-                            cellDescription = stringResource(R.string.cd_sunset_at, item.time)
-                        )
-                        is HourlyItem.Sunrise -> SunEventCell(
-                            label = item.time,
-                            title = stringResource(R.string.home_sunrise),
-                            isSunset = false,
-                            cellDescription = stringResource(R.string.cd_sunrise_at, item.time)
-                        )
-                    }
-                }
-            }
-
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .graphicsLayer { translationY = headerPushPx }
-                    .background(AppTheme.weather.cardBackground)
-            ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                    modifier = Modifier.padding(
-                        start = 16.dp,
-                        end = 16.dp,
-                        top = 16.dp,
-                        bottom = 12.dp
-                    )
-                ) {
-                    Icon(
-                        imageVector = Icons.Filled.Schedule,
-                        contentDescription = null,
-                        tint = AppTheme.weather.onCardMuted,
-                        modifier = Modifier.size(14.dp)
-                    )
-                    Text(
-                        text = stringResource(R.string.home_24_hour_forecast),
-                        style = TextStyle(
-                            fontSize = 13.sp,
-                            fontWeight = FontWeight.Medium,
-                            color = AppTheme.weather.onCardMuted,
-                            letterSpacing = 0.5.sp
-                        )
-                    )
-                }
-
-                HorizontalDivider(color = AppTheme.weather.divider, thickness = 0.5.dp)
-            }
-        }
-    }
-}
-
-@Composable
-private fun HourlyWeatherCell(
-    hour: String,
-    temperature: String,
-    weatherSymbol: WeatherSymbolCode?,
-    cellDescription: String
-) {
-    Column(
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(6.dp),
-        modifier = Modifier
-            .width(44.dp)
-            .semantics(mergeDescendants = true) {
-                contentDescription = cellDescription
-            }
-    ) {
-        Text(
-            text = hour,
-            style = TextStyle(fontSize = 14.sp, color = AppTheme.weather.onCardMuted),
-            textAlign = TextAlign.Center
-        )
-        if (weatherSymbol != null) {
-            WeatherSymbol(
-                modifier = Modifier.size(28.dp),
-                symbol = weatherSymbol
-            )
-        }
-        Text(
-            text = temperature,
-            style = TextStyle(
-                fontSize = 16.sp,
-                fontWeight = FontWeight.Medium,
-                color = AppTheme.weather.onCard
-            ),
-            textAlign = TextAlign.Center
-        )
-    }
-}
-
-@Composable
-private fun SunEventCell(
-    label: String,
-    title: String,
-    isSunset: Boolean,
-    cellDescription: String
-) {
-    Column(
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(6.dp),
-        modifier = Modifier
-            .width(52.dp)
-            .semantics(mergeDescendants = true) {
-                contentDescription = cellDescription
-            }
-    ) {
-        Text(
-            text = label,
-            style = TextStyle(fontSize = 14.sp, color = AppTheme.weather.onCardMuted),
-            textAlign = TextAlign.Center
-        )
-        SunsetIcon(
-            isSunset = isSunset,
-            modifier = Modifier.size(28.dp)
-        )
-        Text(
-            text = title,
-            style = TextStyle(
-                fontSize = 12.sp,
-                fontWeight = FontWeight.Medium,
-                color = AppTheme.weather.onCardMuted
-            ),
-            textAlign = TextAlign.Center
-        )
-    }
-}
-
-@Composable
-private fun SunsetIcon(
-    isSunset: Boolean,
-    modifier: Modifier = Modifier
-) {
-    val sunColor = AppTheme.weather.sunYellow
-    val arrowColor = AppTheme.weather.onCard
-    Canvas(modifier = modifier) {
-        val w = size.width
-        val h = size.height
-        val sunRadius = w * 0.22f
-        val sunCenterX = w / 2f
-        val sunCenterY = h * 0.65f
-
-        // Sun half-circle
-        drawArc(
-            color = sunColor,
-            startAngle = 180f,
-            sweepAngle = 180f,
-            useCenter = true,
-            topLeft = Offset(sunCenterX - sunRadius, sunCenterY - sunRadius),
-            size = Size(sunRadius * 2, sunRadius * 2)
-        )
-
-        // Horizon line
-        drawLine(
-            color = sunColor,
-            start = Offset(w * 0.15f, sunCenterY),
-            end = Offset(w * 0.85f, sunCenterY),
-            strokeWidth = 1.5f
-        )
-
-        // Sun rays
-        val rayLength = w * 0.10f
-        val rayStart = sunRadius + w * 0.04f
-        val rayAngles = listOf(-135f, -90f, -45f)
-        for (angle in rayAngles) {
-            val rad = Math.toRadians(angle.toDouble())
-            val sx = sunCenterX + rayStart * kotlin.math.cos(rad).toFloat()
-            val sy = sunCenterY + rayStart * kotlin.math.sin(rad).toFloat()
-            val ex = sunCenterX + (rayStart + rayLength) * kotlin.math.cos(rad).toFloat()
-            val ey = sunCenterY + (rayStart + rayLength) * kotlin.math.sin(rad).toFloat()
-            drawLine(
-                color = sunColor,
-                start = Offset(sx, sy),
-                end = Offset(ex, ey),
-                strokeWidth = 1.5f,
-                cap = StrokeCap.Round
-            )
-        }
-
-        // Arrow
-        val arrowCenterX = sunCenterX
-        if (isSunset) {
-            // Down arrow replacing the top-center ray
-            val arrowTop = h * 0.08f
-            val arrowBottom = sunCenterY - sunRadius - w * 0.04f
-            drawLine(
-                color = arrowColor,
-                start = Offset(arrowCenterX, arrowTop),
-                end = Offset(arrowCenterX, arrowBottom),
-                strokeWidth = 1.8f,
-                cap = StrokeCap.Round
-            )
-            val chevronSize = w * 0.08f
-            drawLine(
-                color = arrowColor,
-                start = Offset(arrowCenterX - chevronSize, arrowBottom - chevronSize),
-                end = Offset(arrowCenterX, arrowBottom),
-                strokeWidth = 1.8f,
-                cap = StrokeCap.Round
-            )
-            drawLine(
-                color = arrowColor,
-                start = Offset(arrowCenterX + chevronSize, arrowBottom - chevronSize),
-                end = Offset(arrowCenterX, arrowBottom),
-                strokeWidth = 1.8f,
-                cap = StrokeCap.Round
-            )
-        } else {
-            // Up arrow for sunrise
-            val arrowBottom = sunCenterY - sunRadius - w * 0.04f
-            val arrowTop = h * 0.08f
-            drawLine(
-                color = arrowColor,
-                start = Offset(arrowCenterX, arrowBottom),
-                end = Offset(arrowCenterX, arrowTop),
-                strokeWidth = 1.8f,
-                cap = StrokeCap.Round
-            )
-            val chevronSize = w * 0.08f
-            drawLine(
-                color = arrowColor,
-                start = Offset(arrowCenterX - chevronSize, arrowTop + chevronSize),
-                end = Offset(arrowCenterX, arrowTop),
-                strokeWidth = 1.8f,
-                cap = StrokeCap.Round
-            )
-            drawLine(
-                color = arrowColor,
-                start = Offset(arrowCenterX + chevronSize, arrowTop + chevronSize),
-                end = Offset(arrowCenterX, arrowTop),
-                strokeWidth = 1.8f,
-                cap = StrokeCap.Round
-            )
-        }
-    }
-}

@@ -24,17 +24,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Outline
-import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.Density
-import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
@@ -51,55 +45,6 @@ import java.time.LocalDate
 import java.time.format.TextStyle as JavaTextStyle
 import java.util.Locale
 
-private class TenDayStickyCardShape(
-    private val topInsetPx: Float,
-    private val cornerRadius: androidx.compose.ui.unit.Dp = 18.dp,
-) : Shape {
-    override fun createOutline(
-        size: Size,
-        layoutDirection: LayoutDirection,
-        density: Density,
-    ): Outline {
-        val r = with(density) { cornerRadius.toPx() }
-        val w = size.width
-        val h = size.height
-        val topY = topInsetPx.coerceIn(0f, (h - 2f * r).coerceAtLeast(0f))
-        val path = Path().apply {
-            moveTo(r, topY)
-            lineTo(w - r, topY)
-            arcTo(
-                rect = Rect(w - 2f * r, topY, w, topY + 2f * r),
-                startAngleDegrees = 270f,
-                sweepAngleDegrees = 90f,
-                forceMoveTo = false,
-            )
-            lineTo(w, h - r)
-            arcTo(
-                rect = Rect(w - 2f * r, h - 2f * r, w, h),
-                startAngleDegrees = 0f,
-                sweepAngleDegrees = 90f,
-                forceMoveTo = false,
-            )
-            lineTo(r, h)
-            arcTo(
-                rect = Rect(0f, h - 2f * r, 2f * r, h),
-                startAngleDegrees = 90f,
-                sweepAngleDegrees = 90f,
-                forceMoveTo = false,
-            )
-            lineTo(0f, topY + r)
-            arcTo(
-                rect = Rect(0f, topY, 2f * r, topY + 2f * r),
-                startAngleDegrees = 180f,
-                sweepAngleDegrees = 90f,
-                forceMoveTo = false,
-            )
-            close()
-        }
-        return Outline.Generic(path)
-    }
-}
-
 @Composable
 internal fun TenDayForecastCard(
     dailyForecast: List<DailyForecast>,
@@ -113,7 +58,7 @@ internal fun TenDayForecastCard(
     val headerHeight = 45.dp
     Surface(
         modifier = modifier,
-        shape = TenDayStickyCardShape(topInsetPx = headerPushPx),
+        shape = StickyCardShape(topInsetPx = headerPushPx),
         color = AppTheme.weather.cardBackground
     ) {
         Box(modifier = Modifier.fillMaxWidth()) {
