@@ -2,33 +2,32 @@ package no.uio.ifi.in2000.team4.ui.theme
 
 import androidx.compose.material3.Typography
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 
-// Set of Material typography styles to start with
+private val baseline = Typography()
+
+private fun TextStyle.withFlex(weight: FontWeight = fontWeight ?: FontWeight.Normal): TextStyle =
+    copy(fontFamily = GoogleSansFlex, fontWeight = weight)
+
 val Typography = Typography(
-    bodyLarge = TextStyle(
-        fontFamily = FontFamily.Default,
-        fontWeight = FontWeight.Normal,
+    displayLarge = baseline.displayLarge.withFlex(FontWeight.Normal),
+    displayMedium = baseline.displayMedium.withFlex(FontWeight.Normal),
+    displaySmall = baseline.displaySmall.withFlex(FontWeight.Normal),
+    headlineLarge = baseline.headlineLarge.withFlex(FontWeight.SemiBold),
+    headlineMedium = baseline.headlineMedium.withFlex(FontWeight.SemiBold),
+    headlineSmall = baseline.headlineSmall.withFlex(FontWeight.SemiBold),
+    titleLarge = baseline.titleLarge.withFlex(FontWeight.Medium),
+    titleMedium = baseline.titleMedium.withFlex(FontWeight.Medium),
+    titleSmall = baseline.titleSmall.withFlex(FontWeight.Medium),
+    bodyLarge = baseline.bodyLarge.withFlex(FontWeight.Normal).copy(
         fontSize = 16.sp,
         lineHeight = 24.sp,
-        letterSpacing = 0.5.sp
-    )
-    /* Other default text styles to override
-    titleLarge = TextStyle(
-        fontFamily = FontFamily.Default,
-        fontWeight = FontWeight.Normal,
-        fontSize = 22.sp,
-        lineHeight = 28.sp,
-        letterSpacing = 0.sp
+        letterSpacing = 0.5.sp,
     ),
-    labelSmall = TextStyle(
-        fontFamily = FontFamily.Default,
-        fontWeight = FontWeight.Medium,
-        fontSize = 11.sp,
-        lineHeight = 16.sp,
-        letterSpacing = 0.5.sp
-    )
-    */
+    bodyMedium = baseline.bodyMedium.withFlex(FontWeight.Normal),
+    bodySmall = baseline.bodySmall.withFlex(FontWeight.Normal),
+    labelLarge = baseline.labelLarge.withFlex(FontWeight.Medium),
+    labelMedium = baseline.labelMedium.withFlex(FontWeight.Medium),
+    labelSmall = baseline.labelSmall.withFlex(FontWeight.Medium),
 )
