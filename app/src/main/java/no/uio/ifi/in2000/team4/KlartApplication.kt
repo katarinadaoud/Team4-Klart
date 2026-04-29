@@ -9,8 +9,9 @@ class KlartApplication : Application() {
     override fun onCreate() {
         super.onCreate()
 
-        // Uncomment after shader is implemented
-        // MapLibre.getInstance(this)
+        MapLibre.getInstance(this)
+
+        // TODO: Uncomment after shader is implemented
         // WeatherShaderBridge.loadLibrary()
     }
 }

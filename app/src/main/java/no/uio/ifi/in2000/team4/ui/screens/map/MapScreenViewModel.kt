@@ -4,6 +4,7 @@ import android.util.Log
 import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -86,6 +87,7 @@ data class MapUiState(
         }
 }
 
+@HiltViewModel
 class MapScreenViewModel @Inject constructor(
     private val weatherRepository: WeatherRepository
 ) : ViewModel() {
@@ -139,9 +141,9 @@ class MapScreenViewModel @Inject constructor(
         _uiState.value = _uiState.value.copy(selectedAlert = null)
     }
 
-//    fun updateCenter(center: LatLng) {
-//        _uiState.value = _uiState.value.copy(center = center)
-//    }
+    fun updateCenter(center: Coordinates) {
+        _uiState.value = _uiState.value.copy(center = center)
+    }
 
     fun updateZoom(zoom: Double) {
         _uiState.value = _uiState.value.copy(zoom = zoom)
