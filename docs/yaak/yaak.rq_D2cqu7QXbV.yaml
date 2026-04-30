@@ -2,7 +2,7 @@ type: http_request
 model: http_request
 id: rq_D2cqu7QXbV
 createdAt: 2026-03-13T14:09:33.985590
-updatedAt: 2026-03-14T23:30:02.948856
+updatedAt: 2026-04-29T08:49:13.688371
 workspaceId: wk_wX5gD3mcAa
 folderId: fl_MdgWmTgtbA
 authentication: {}
@@ -10,11 +10,19 @@ authenticationType: null
 body: {}
 bodyType: null
 description: ''
-headers: []
+headers:
+- enabled: true
+  name: User-Agent
+  value: IN2000 Team4
+  id: 5SUqVBsg6h
+- enabled: true
+  name: ''
+  value: ''
+  id: gtXv5TnbGi
 method: GET
 name: Forecast
 sortPriority: 1000.0
-url: https://in2000.api.met.no/weatherapi/locationforecast/2.0/complete.json
+url: https://in2000.api.met.no/weatherapi/locationforecast/2.0/complete
 urlParameters:
 - enabled: true
   name: lat
@@ -27,4 +35,4 @@ urlParameters:
 - enabled: true
   name: ''
   value: ''
-  id: YZRrwXDeet
+  id: PR66BRgk6D

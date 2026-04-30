@@ -256,8 +256,10 @@ enum class WeatherSymbolCode {
     HEAVYSNOWANDTHUNDER,
 
     @SerialName("fog")
-    FOG;
+    FOG,
 
+    @SerialName("unknown")
+    UNKNOWN;
 
     @StringRes
     fun displayNameRes(): Int = when (this) {
@@ -344,94 +346,95 @@ enum class WeatherSymbolCode {
         SNOWANDTHUNDER -> R.string.weather_symbol_snowandthunder
         HEAVYSNOWANDTHUNDER -> R.string.weather_symbol_heavysnowandthunder
         FOG -> R.string.weather_symbol_fog
+        UNKNOWN -> R.string.weather_symbol_unknown
     }
 
-        @DrawableRes
-        fun iconRes(): Int = when (this) {
-            CLEARSKY_DAY -> R.drawable.clearsky_day
-            CLEARSKY_NIGHT -> R.drawable.clearsky_night
-            CLEARSKY_POLARTWILIGHT -> R.drawable.clearsky_polartwilight
-            FAIR_DAY -> R.drawable.fair_day
-            FAIR_NIGHT -> R.drawable.fair_night
-            FAIR_POLARTWILIGHT -> R.drawable.fair_polartwilight
-            PARTLYCLOUDY_DAY -> R.drawable.partlycloudy_day
-            PARTLYCLOUDY_NIGHT -> R.drawable.partlycloudy_night
-            PARTLYCLOUDY_POLARTWILIGHT -> R.drawable.partlycloudy_polartwilight
-            CLOUDY -> R.drawable.cloudy
-            LIGHTRAINSHOWERS_DAY -> R.drawable.lightrainshowers_day
-            LIGHTRAINSHOWERS_NIGHT -> R.drawable.lightrainshowers_night
-            LIGHTRAINSHOWERS_POLARTWILIGHT -> R.drawable.lightrainshowers_polartwilight
-            RAINSHOWERS_DAY -> R.drawable.rainshowers_day
-            RAINSHOWERS_NIGHT -> R.drawable.rainshowers_night
-            RAINSHOWERS_POLARTWILIGHT -> R.drawable.rainshowers_polartwilight
-            HEAVYRAINSHOWERS_DAY -> R.drawable.heavyrainshowers_day
-            HEAVYRAINSHOWERS_NIGHT -> R.drawable.heavyrainshowers_night
-            HEAVYRAINSHOWERS_POLARTWILIGHT -> R.drawable.heavyrainshowers_polartwilight
-            LIGHTRAINSHOWERSANDTHUNDER_DAY -> R.drawable.lightrainshowersandthunder_day
-            LIGHTRAINSHOWERSANDTHUNDER_NIGHT -> R.drawable.lightrainshowersandthunder_night
-            LIGHTRAINSHOWERSANDTHUNDER_POLARTWILIGHT -> R.drawable.lightrainshowersandthunder_polartwilight
-            RAINSHOWERSANDTHUNDER_DAY -> R.drawable.rainshowersandthunder_day
-            RAINSHOWERSANDTHUNDER_NIGHT -> R.drawable.rainshowersandthunder_night
-            RAINSHOWERSANDTHUNDER_POLARTWILIGHT -> R.drawable.rainshowersandthunder_polartwilight
-            HEAVYRAINSHOWERSANDTHUNDER_DAY -> R.drawable.heavyrainshowersandthunder_day
-            HEAVYRAINSHOWERSANDTHUNDER_NIGHT -> R.drawable.heavyrainshowersandthunder_night
-            HEAVYRAINSHOWERSANDTHUNDER_POLARTWILIGHT -> R.drawable.heavyrainshowersandthunder_polartwilight
-            LIGHTSLEETSHOWERS_DAY -> R.drawable.lightsleetshowers_day
-            LIGHTSLEETSHOWERS_NIGHT -> R.drawable.lightsleetshowers_night
-            LIGHTSLEETSHOWERS_POLARTWILIGHT -> R.drawable.lightsleetshowers_polartwilight
-            SLEETSHOWERS_DAY -> R.drawable.sleetshowers_day
-            SLEETSHOWERS_NIGHT -> R.drawable.sleetshowers_night
-            SLEETSHOWERS_POLARTWILIGHT -> R.drawable.sleetshowers_polartwilight
-            HEAVYSLEETSHOWERS_DAY -> R.drawable.heavysleetshowers_day
-            HEAVYSLEETSHOWERS_NIGHT -> R.drawable.heavysleetshowers_night
-            HEAVYSLEETSHOWERS_POLARTWILIGHT -> R.drawable.heavysleetshowers_polartwilight
-            LIGHTSSLEETSHOWERSANDTHUNDER_DAY -> R.drawable.lightssleetshowersandthunder_day
-            LIGHTSSLEETSHOWERSANDTHUNDER_NIGHT -> R.drawable.lightssleetshowersandthunder_night
-            LIGHTSSLEETSHOWERSANDTHUNDER_POLARTWILIGHT -> R.drawable.lightssleetshowersandthunder_polartwilight
-            SLEETSHOWERSANDTHUNDER_DAY -> R.drawable.sleetshowersandthunder_day
-            SLEETSHOWERSANDTHUNDER_NIGHT -> R.drawable.sleetshowersandthunder_night
-            SLEETSHOWERSANDTHUNDER_POLARTWILIGHT -> R.drawable.sleetshowersandthunder_polartwilight
-            HEAVYSLEETSHOWERSANDTHUNDER_DAY -> R.drawable.heavysleetshowersandthunder_day
-            HEAVYSLEETSHOWERSANDTHUNDER_NIGHT -> R.drawable.heavysleetshowersandthunder_night
-            HEAVYSLEETSHOWERSANDTHUNDER_POLARTWILIGHT -> R.drawable.heavysleetshowersandthunder_polartwilight
-            LIGHTSNOWSHOWERS_DAY -> R.drawable.lightsnowshowers_day
-            LIGHTSNOWSHOWERS_NIGHT -> R.drawable.lightsnowshowers_night
-            LIGHTSNOWSHOWERS_POLARTWILIGHT -> R.drawable.lightsnowshowers_polartwilight
-            SNOWSHOWERS_DAY -> R.drawable.snowshowers_day
-            SNOWSHOWERS_NIGHT -> R.drawable.snowshowers_night
-            SNOWSHOWERS_POLARTWILIGHT -> R.drawable.snowshowers_polartwilight
-            HEAVYSNOWSHOWERS_DAY -> R.drawable.heavysnowshowers_day
-            HEAVYSNOWSHOWERS_NIGHT -> R.drawable.heavysnowshowers_night
-            HEAVYSNOWSHOWERS_POLARTWILIGHT -> R.drawable.heavysnowshowers_polartwilight
-            LIGHTSSNOWSHOWERSANDTHUNDER_DAY -> R.drawable.lightssnowshowersandthunder_day
-            LIGHTSSNOWSHOWERSANDTHUNDER_NIGHT -> R.drawable.lightssnowshowersandthunder_night
-            LIGHTSSNOWSHOWERSANDTHUNDER_POLARTWILIGHT -> R.drawable.lightssnowshowersandthunder_polartwilight
-            SNOWSHOWERSANDTHUNDER_DAY -> R.drawable.snowshowersandthunder_day
-            SNOWSHOWERSANDTHUNDER_NIGHT -> R.drawable.snowshowersandthunder_night
-            SNOWSHOWERSANDTHUNDER_POLARTWILIGHT -> R.drawable.snowshowersandthunder_polartwilight
-            HEAVYSNOWSHOWERSANDTHUNDER_DAY -> R.drawable.heavysnowshowersandthunder_day
-            HEAVYSNOWSHOWERSANDTHUNDER_NIGHT -> R.drawable.heavysnowshowersandthunder_night
-            HEAVYSNOWSHOWERSANDTHUNDER_POLARTWILIGHT -> R.drawable.heavysnowshowersandthunder_polartwilight
-            LIGHTRAIN -> R.drawable.lightrain
-            RAIN -> R.drawable.rain
-            HEAVYRAIN -> R.drawable.heavyrain
-            LIGHTRAINANDTHUNDER -> R.drawable.lightrainandthunder
-            RAINANDTHUNDER -> R.drawable.rainandthunder
-            HEAVYRAINANDTHUNDER -> R.drawable.heavyrainandthunder
-            LIGHTSLEET -> R.drawable.lightsleet
-            SLEET -> R.drawable.sleet
-            HEAVYSLEET -> R.drawable.heavysleet
-            LIGHTSLEETANDTHUNDER -> R.drawable.lightsleetandthunder
-            SLEETANDTHUNDER -> R.drawable.sleetandthunder
-            HEAVYSLEETANDTHUNDER -> R.drawable.heavysleetandthunder
-            LIGHTSNOW -> R.drawable.lightsnow
-            SNOW -> R.drawable.snow
-            HEAVYSNOW -> R.drawable.heavysnow
-            LIGHTSNOWANDTHUNDER -> R.drawable.lightsnowandthunder
-            SNOWANDTHUNDER -> R.drawable.snowandthunder
-            HEAVYSNOWANDTHUNDER -> R.drawable.heavysnowandthunder
-            FOG -> R.drawable.fog
-        }
+    @DrawableRes
+    fun iconRes(): Int = when (this) {
+        CLEARSKY_DAY -> R.drawable.clearsky_day
+        CLEARSKY_NIGHT -> R.drawable.clearsky_night
+        CLEARSKY_POLARTWILIGHT -> R.drawable.clearsky_polartwilight
+        FAIR_DAY -> R.drawable.fair_day
+        FAIR_NIGHT -> R.drawable.fair_night
+        FAIR_POLARTWILIGHT -> R.drawable.fair_polartwilight
+        PARTLYCLOUDY_DAY -> R.drawable.partlycloudy_day
+        PARTLYCLOUDY_NIGHT -> R.drawable.partlycloudy_night
+        PARTLYCLOUDY_POLARTWILIGHT -> R.drawable.partlycloudy_polartwilight
+        CLOUDY -> R.drawable.cloudy
+        LIGHTRAINSHOWERS_DAY -> R.drawable.lightrainshowers_day
+        LIGHTRAINSHOWERS_NIGHT -> R.drawable.lightrainshowers_night
+        LIGHTRAINSHOWERS_POLARTWILIGHT -> R.drawable.lightrainshowers_polartwilight
+        RAINSHOWERS_DAY -> R.drawable.rainshowers_day
+        RAINSHOWERS_NIGHT -> R.drawable.rainshowers_night
+        RAINSHOWERS_POLARTWILIGHT -> R.drawable.rainshowers_polartwilight
+        HEAVYRAINSHOWERS_DAY -> R.drawable.heavyrainshowers_day
+        HEAVYRAINSHOWERS_NIGHT -> R.drawable.heavyrainshowers_night
+        HEAVYRAINSHOWERS_POLARTWILIGHT -> R.drawable.heavyrainshowers_polartwilight
+        LIGHTRAINSHOWERSANDTHUNDER_DAY -> R.drawable.lightrainshowersandthunder_day
+        LIGHTRAINSHOWERSANDTHUNDER_NIGHT -> R.drawable.lightrainshowersandthunder_night
+        LIGHTRAINSHOWERSANDTHUNDER_POLARTWILIGHT -> R.drawable.lightrainshowersandthunder_polartwilight
+        RAINSHOWERSANDTHUNDER_DAY -> R.drawable.rainshowersandthunder_day
+        RAINSHOWERSANDTHUNDER_NIGHT -> R.drawable.rainshowersandthunder_night
+        RAINSHOWERSANDTHUNDER_POLARTWILIGHT -> R.drawable.rainshowersandthunder_polartwilight
+        HEAVYRAINSHOWERSANDTHUNDER_DAY -> R.drawable.heavyrainshowersandthunder_day
+        HEAVYRAINSHOWERSANDTHUNDER_NIGHT -> R.drawable.heavyrainshowersandthunder_night
+        HEAVYRAINSHOWERSANDTHUNDER_POLARTWILIGHT -> R.drawable.heavyrainshowersandthunder_polartwilight
+        LIGHTSLEETSHOWERS_DAY -> R.drawable.lightsleetshowers_day
+        LIGHTSLEETSHOWERS_NIGHT -> R.drawable.lightsleetshowers_night
+        LIGHTSLEETSHOWERS_POLARTWILIGHT -> R.drawable.lightsleetshowers_polartwilight
+        SLEETSHOWERS_DAY -> R.drawable.sleetshowers_day
+        SLEETSHOWERS_NIGHT -> R.drawable.sleetshowers_night
+        SLEETSHOWERS_POLARTWILIGHT -> R.drawable.sleetshowers_polartwilight
+        HEAVYSLEETSHOWERS_DAY -> R.drawable.heavysleetshowers_day
+        HEAVYSLEETSHOWERS_NIGHT -> R.drawable.heavysleetshowers_night
+        HEAVYSLEETSHOWERS_POLARTWILIGHT -> R.drawable.heavysleetshowers_polartwilight
+        LIGHTSSLEETSHOWERSANDTHUNDER_DAY -> R.drawable.lightssleetshowersandthunder_day
+        LIGHTSSLEETSHOWERSANDTHUNDER_NIGHT -> R.drawable.lightssleetshowersandthunder_night
+        LIGHTSSLEETSHOWERSANDTHUNDER_POLARTWILIGHT -> R.drawable.lightssleetshowersandthunder_polartwilight
+        SLEETSHOWERSANDTHUNDER_DAY -> R.drawable.sleetshowersandthunder_day
+        SLEETSHOWERSANDTHUNDER_NIGHT -> R.drawable.sleetshowersandthunder_night
+        SLEETSHOWERSANDTHUNDER_POLARTWILIGHT -> R.drawable.sleetshowersandthunder_polartwilight
+        HEAVYSLEETSHOWERSANDTHUNDER_DAY -> R.drawable.heavysleetshowersandthunder_day
+        HEAVYSLEETSHOWERSANDTHUNDER_NIGHT -> R.drawable.heavysleetshowersandthunder_night
+        HEAVYSLEETSHOWERSANDTHUNDER_POLARTWILIGHT -> R.drawable.heavysleetshowersandthunder_polartwilight
+        LIGHTSNOWSHOWERS_DAY -> R.drawable.lightsnowshowers_day
+        LIGHTSNOWSHOWERS_NIGHT -> R.drawable.lightsnowshowers_night
+        LIGHTSNOWSHOWERS_POLARTWILIGHT -> R.drawable.lightsnowshowers_polartwilight
+        SNOWSHOWERS_DAY -> R.drawable.snowshowers_day
+        SNOWSHOWERS_NIGHT -> R.drawable.snowshowers_night
+        SNOWSHOWERS_POLARTWILIGHT -> R.drawable.snowshowers_polartwilight
+        HEAVYSNOWSHOWERS_DAY -> R.drawable.heavysnowshowers_day
+        HEAVYSNOWSHOWERS_NIGHT -> R.drawable.heavysnowshowers_night
+        HEAVYSNOWSHOWERS_POLARTWILIGHT -> R.drawable.heavysnowshowers_polartwilight
+        LIGHTSSNOWSHOWERSANDTHUNDER_DAY -> R.drawable.lightssnowshowersandthunder_day
+        LIGHTSSNOWSHOWERSANDTHUNDER_NIGHT -> R.drawable.lightssnowshowersandthunder_night
+        LIGHTSSNOWSHOWERSANDTHUNDER_POLARTWILIGHT -> R.drawable.lightssnowshowersandthunder_polartwilight
+        SNOWSHOWERSANDTHUNDER_DAY -> R.drawable.snowshowersandthunder_day
+        SNOWSHOWERSANDTHUNDER_NIGHT -> R.drawable.snowshowersandthunder_night
+        SNOWSHOWERSANDTHUNDER_POLARTWILIGHT -> R.drawable.snowshowersandthunder_polartwilight
+        HEAVYSNOWSHOWERSANDTHUNDER_DAY -> R.drawable.heavysnowshowersandthunder_day
+        HEAVYSNOWSHOWERSANDTHUNDER_NIGHT -> R.drawable.heavysnowshowersandthunder_night
+        HEAVYSNOWSHOWERSANDTHUNDER_POLARTWILIGHT -> R.drawable.heavysnowshowersandthunder_polartwilight
+        LIGHTRAIN -> R.drawable.lightrain
+        RAIN -> R.drawable.rain
+        HEAVYRAIN -> R.drawable.heavyrain
+        LIGHTRAINANDTHUNDER -> R.drawable.lightrainandthunder
+        RAINANDTHUNDER -> R.drawable.rainandthunder
+        HEAVYRAINANDTHUNDER -> R.drawable.heavyrainandthunder
+        LIGHTSLEET -> R.drawable.lightsleet
+        SLEET -> R.drawable.sleet
+        HEAVYSLEET -> R.drawable.heavysleet
+        LIGHTSLEETANDTHUNDER -> R.drawable.lightsleetandthunder
+        SLEETANDTHUNDER -> R.drawable.sleetandthunder
+        HEAVYSLEETANDTHUNDER -> R.drawable.heavysleetandthunder
+        LIGHTSNOW -> R.drawable.lightsnow
+        SNOW -> R.drawable.snow
+        HEAVYSNOW -> R.drawable.heavysnow
+        LIGHTSNOWANDTHUNDER -> R.drawable.lightsnowandthunder
+        SNOWANDTHUNDER -> R.drawable.snowandthunder
+        HEAVYSNOWANDTHUNDER -> R.drawable.heavysnowandthunder
+        FOG -> R.drawable.fog
+        UNKNOWN -> R.drawable.fog // Could not find a suitable icon for unknown
     }
-
+}
 

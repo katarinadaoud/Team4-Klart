@@ -1,8 +1,8 @@
 package no.uio.ifi.in2000.team4.core.model
 
 import org.maplibre.android.geometry.LatLng
-import kotlin.math.floor
 import kotlin.math.pow
+import kotlin.math.round
 
 data class Coordinates(
     val latitude: Double,
@@ -14,8 +14,8 @@ fun Coordinates.reducePrecision(digits: Int): Coordinates {
     val factor = 10.0.pow(digits)
 
     return Coordinates(
-        latitude = floor(this.latitude * factor) / factor,
-        longitude = floor(this.longitude * factor) / factor,
+        latitude = round(this.latitude * factor) / factor,
+        longitude = round(this.longitude * factor) / factor,
         altitude = this.altitude
     )
 }

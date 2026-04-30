@@ -11,6 +11,8 @@ import no.uio.ifi.in2000.team4.core.model.Coordinates
 import no.uio.ifi.in2000.team4.data.geocoding.LocationRepository
 import no.uio.ifi.in2000.team4.data.query.Query
 import no.uio.ifi.in2000.team4.data.query.QueryState
+import no.uio.ifi.in2000.team4.data.weather.datasource.ForecastDataSource
+import no.uio.ifi.in2000.team4.data.weather.datasource.NowcastDataSource
 import no.uio.ifi.in2000.team4.data.weather.datasource.SunTimes
 import no.uio.ifi.in2000.team4.data.weather.model.PrecipitationPoint
 import no.uio.ifi.in2000.team4.data.weather.model.WeatherDataPoint
@@ -58,8 +60,13 @@ data class DailyForecast(
     val precipitation: Boolean
 )
 
+// TODO: migrate to @HiltViewModel once LocationRepository/SunriseRepository
+//       and their datasources gain @Inject constructors.
 class HomeScreenViewModel : ViewModel() {
-    private val weatherRepository = WeatherRepository()
+    private val weatherRepository = WeatherRepository(
+        nowcastDataSource = NowcastDataSource(),
+        forecastDataSource = ForecastDataSource(),
+    )
     private val locationRepository = LocationRepository()
     private val sunriseRepository = SunriseRepository()
 

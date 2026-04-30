@@ -1,6 +1,4 @@
 <resources>
-    <string name="app_name">klrt</string>
-
     <string name="now">Nå</string>
 
     <!-- Navigation -->
@@ -27,6 +25,8 @@
     <string name="home_summary_humidity">Fuktighet %d%%</string>
 
     <string name="error_with_message">Feil: %s</string>
+    <string name="unit_meters_above_sea">moh.</string>
+    <string name="text_forecast_title">Værvarsel for neste døgn</string>
 
     <!-- Current weather -->
     <string name="weather_symbol_unknown">Ukjent</string>
@@ -86,6 +86,10 @@
     <string name="map_layer_temperature">Temperatur</string>
     <string name="map_layer_wind">Vind</string>
     <string name="map_layer_alerts">Farevarsler</string>
+
+    <!-- Astronomy events -->
+    <string name="astronomy_sunrise">Solen går opp</string>
+    <string name="astronomy_sunset">Solen går ned</string>
 
     <!-- Awareness types (hazard categories) -->
     <string name="awareness_type_wind">Vind</string>
@@ -152,6 +156,7 @@
     <string name="country_united_kingdom">Storbritannia</string>
 
     <!-- Weather symbol display names -->
+    <string name="no_forecast_for_area">Ingen varsel for dette området</string>
     <string name="weather_symbol_clearsky_day">Klarvær</string>
     <string name="weather_symbol_clearsky_night">Klarvær</string>
     <string name="weather_symbol_clearsky_polartwilight">Klarvær</string>
@@ -236,4 +241,5 @@
     <string name="weather_symbol_heavysnowandthunder">Kraftig snø og torden</string>
     <string name="weather_symbol_fog">Tåke</string>
     <string name="default_location_name">Oslo</string>
+    <string name="last_updated">Oppdatert: %1$s</string>
 </resources>
