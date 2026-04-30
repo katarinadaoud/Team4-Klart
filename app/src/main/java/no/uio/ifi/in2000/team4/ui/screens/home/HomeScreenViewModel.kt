@@ -13,17 +13,16 @@ import no.uio.ifi.in2000.team4.data.query.Query
 import no.uio.ifi.in2000.team4.data.query.QueryState
 import no.uio.ifi.in2000.team4.data.weather.datasource.ForecastDataSource
 import no.uio.ifi.in2000.team4.data.weather.datasource.NowcastDataSource
-import no.uio.ifi.in2000.team4.data.weather.datasource.SunTimes
 import no.uio.ifi.in2000.team4.data.weather.model.PrecipitationPoint
 import no.uio.ifi.in2000.team4.data.weather.model.WeatherDataPoint
 import no.uio.ifi.in2000.team4.data.weather.model.WeatherSymbolCode
-import no.uio.ifi.in2000.team4.data.weather.repository.SunriseRepository
+import no.uio.ifi.in2000.team4.data.weather.repository.SunEvent
+import no.uio.ifi.in2000.team4.data.weather.repository.SunpositionRepository
 import no.uio.ifi.in2000.team4.data.weather.repository.WeatherRepository
 import no.uio.ifi.in2000.team4.ui.utils.location.OSLO
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
-import java.time.ZonedDateTime
 
 data class HomeUiState(
     val locationName: String? = null,
@@ -60,7 +59,7 @@ data class DailyForecast(
     val precipitation: Boolean
 )
 
-// TODO: migrate to @HiltViewModel once LocationRepository/SunriseRepository
+// TODO: migrate to @HiltViewModel once LocationRepository/SunpositionRepository
 //       and their datasources gain @Inject constructors.
 class HomeScreenViewModel : ViewModel() {
     private val weatherRepository = WeatherRepository(
@@ -68,7 +67,7 @@ class HomeScreenViewModel : ViewModel() {
         forecastDataSource = ForecastDataSource(),
     )
     private val locationRepository = LocationRepository()
-    private val sunriseRepository = SunriseRepository()
+    private val sunpositionRepository = SunpositionRepository()
 
     private val _location = MutableStateFlow(OSLO)
     val location: StateFlow<Coordinates> = _location.asStateFlow()
@@ -93,10 +92,9 @@ class HomeScreenViewModel : ViewModel() {
 
     private val sunriseQuery = Query(
         function = {
-            val today = LocalDate.now()
-            sunriseRepository.getSunTimesRange(
+            sunpositionRepository.getSunEventsFor24Hours(
                 _location.value,
-                listOf(today, today.plusDays(1))
+                Instant.now()
             )
         },
         viewModelScope
@@ -197,9 +195,9 @@ class HomeScreenViewModel : ViewModel() {
                 instant.isBefore(Instant.now().plusSeconds(24 * 3600))
         }
 
-        val sunTimes = (sunriseQuery.state.value as? QueryState.Success)?.data
+        val sunEvents = (sunriseQuery.state.value as? QueryState.Success)?.data
             ?: emptyList()
-        val hourlyItems = buildHourlyItems(next24h, zone, sunTimes)
+        val hourlyItems = buildHourlyItems(next24h, zone, sunEvents)
 
         val daily = forecast
             .groupBy { Instant.parse(it.time).atZone(zone).toLocalDate() }
@@ -239,29 +237,32 @@ class HomeScreenViewModel : ViewModel() {
     private fun buildHourlyItems(
         hourlyData: List<WeatherDataPoint>,
         zone: ZoneId,
-        sunTimes: List<SunTimes>
+        sunEvents: List<SunEvent>
     ): List<HourlyItem> {
         val items = mutableListOf<HourlyItem>()
-
-        // Collect sun events that fall within the hourly range
-        val sunEvents = buildSunEvents(hourlyData, zone, sunTimes)
-
+        val sortedEvents = sunEvents.sortedBy { it.time }
         var sunEventIndex = 0
+
+        fun emitSunEvent(event: SunEvent) {
+            val zoned = event.time.atZone(zone)
+            val label = "%d:%02d".format(zoned.hour, zoned.minute)
+            items.add(
+                when (event) {
+                    is SunEvent.Sunrise -> HourlyItem.Sunrise(label)
+                    is SunEvent.Sunset -> HourlyItem.Sunset(label)
+                }
+            )
+        }
 
         hourlyData.forEachIndexed { index, dataPoint ->
             val zoned = Instant.parse(dataPoint.time).atZone(zone)
             val label = if (index == 0) "now" else "%d".format(zoned.hour)
 
-            // Insert any sun events that fall before this hour
-            while (sunEventIndex < sunEvents.size) {
-                val event = sunEvents[sunEventIndex]
-                val eventInstant = event.first
-                if (eventInstant.isBefore(zoned.toInstant())) {
-                    items.add(event.second)
-                    sunEventIndex++
-                } else {
-                    break
-                }
+            while (sunEventIndex < sortedEvents.size &&
+                sortedEvents[sunEventIndex].time.isBefore(zoned.toInstant())
+            ) {
+                emitSunEvent(sortedEvents[sunEventIndex])
+                sunEventIndex++
             }
 
             items.add(
@@ -273,48 +274,12 @@ class HomeScreenViewModel : ViewModel() {
             )
         }
 
-        // Insert any remaining sun events after the last hour
-        while (sunEventIndex < sunEvents.size) {
-            items.add(sunEvents[sunEventIndex].second)
+        while (sunEventIndex < sortedEvents.size) {
+            emitSunEvent(sortedEvents[sunEventIndex])
             sunEventIndex++
         }
 
         return items
-    }
-
-    private fun buildSunEvents(
-        hourlyData: List<WeatherDataPoint>,
-        zone: ZoneId,
-        sunTimes: List<SunTimes>
-    ): List<Pair<Instant, HourlyItem>> {
-        if (sunTimes.isEmpty()) return emptyList()
-
-        val firstInstant = hourlyData.firstOrNull()?.let { Instant.parse(it.time) }
-            ?: return emptyList()
-        val lastInstant = hourlyData.lastOrNull()?.let { Instant.parse(it.time) }
-            ?: return emptyList()
-
-        val events = mutableListOf<Pair<Instant, HourlyItem>>()
-
-        sunTimes.forEach { day ->
-            day.sunrise?.let { sunrise ->
-                val instant = sunrise.toInstant()
-                if (instant.isAfter(firstInstant) && instant.isBefore(lastInstant)) {
-                    val timeStr = "%d:%02d".format(sunrise.hour, sunrise.minute)
-                    events.add(instant to HourlyItem.Sunrise(timeStr))
-                }
-            }
-            day.sunset?.let { sunset ->
-                val instant = sunset.toInstant()
-                if (instant.isAfter(firstInstant) && instant.isBefore(lastInstant)) {
-                    val timeStr = "%d:%02d".format(sunset.hour, sunset.minute)
-                    events.add(instant to HourlyItem.Sunset(timeStr))
-                }
-            }
-        }
-
-        events.sortBy { it.first }
-        return events
     }
 
     fun setLocation(location: Coordinates) {
