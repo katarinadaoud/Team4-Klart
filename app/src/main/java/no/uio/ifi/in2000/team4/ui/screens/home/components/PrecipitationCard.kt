@@ -55,18 +55,33 @@ internal fun PrecipitationCard(
         color = AppTheme.weather.cardBackground
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
-            Text(
-                text = if (hasRain) {
-                    stringResource(R.string.home_precipitation_title)
-                } else {
-                    stringResource(R.string.home_precipitation_no_rain)
-                },
-                style = TextStyle(
-                    fontSize = 15.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    color = AppTheme.weather.onCard
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = if (hasRain) {
+                        stringResource(R.string.home_precipitation_title)
+                    } else {
+                        stringResource(R.string.home_precipitation_no_rain)
+                    },
+                    modifier = Modifier.weight(1f),
+                    style = TextStyle(
+                        fontSize = 15.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        color = AppTheme.weather.onCard
+                    )
                 )
-            )
+                if (hasRain) {
+                    Text(
+                        text = stringResource(R.string.home_precipitation_peak, maxRate),
+                        style = TextStyle(
+                            fontSize = 13.sp,
+                            color = AppTheme.weather.onCardMuted
+                        )
+                    )
+                }
+            }
 
             Spacer(Modifier.height(16.dp))
 
