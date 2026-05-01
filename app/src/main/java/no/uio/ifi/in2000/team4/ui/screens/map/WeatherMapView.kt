@@ -69,6 +69,7 @@ fun WeatherMapView(
     // ---- Lifecycle ----
 
     DisposableEffect(lifecycleOwner) {
+        mapView.onCreate(null)
         val observer = LifecycleEventObserver { _, event ->
             when (event) {
                 Lifecycle.Event.ON_START -> mapView.onStart()
