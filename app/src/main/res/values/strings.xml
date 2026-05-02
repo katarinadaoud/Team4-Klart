@@ -26,6 +26,11 @@
     <string name="home_sunrise">Sunrise</string>
     <string name="home_summary_wind">Wind %.0f m/s</string>
     <string name="home_summary_humidity">Humidity %d%%</string>
+    <string name="home_wind_map_title">WIND MAP</string>
+    <string name="home_precipitation_map_title">PRECIPITATION MAP</string>
+    <string name="home_alert_section_title">WEATHER ALERT</string>
+    <string name="home_alert_started">Started %1$s</string>
+    <string name="home_alert_more">+%1$d more alerts</string>
 
     <string name="error_with_message">Error: %s</string>
 

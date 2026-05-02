@@ -23,6 +23,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
@@ -49,6 +50,7 @@ import java.util.Locale
 internal fun TenDayForecastCard(
     dailyForecast: List<DailyForecast>,
     headerPushPx: Float = 0f,
+    headerAlpha: Float = 1f,
     modifier: Modifier = Modifier
 ) {
     val displayDays = dailyForecast.take(10)
@@ -93,12 +95,14 @@ internal fun TenDayForecastCard(
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
-                    modifier = Modifier.padding(
-                        start = 16.dp,
-                        end = 16.dp,
-                        top = 16.dp,
-                        bottom = 12.dp
-                    )
+                    modifier = Modifier
+                        .alpha(headerAlpha)
+                        .padding(
+                            start = 16.dp,
+                            end = 16.dp,
+                            top = 16.dp,
+                            bottom = 12.dp
+                        )
                 ) {
                     Icon(
                         imageVector = Icons.Filled.CalendarMonth,
@@ -117,7 +121,11 @@ internal fun TenDayForecastCard(
                     )
                 }
 
-                HorizontalDivider(color = AppTheme.weather.divider, thickness = 0.5.dp)
+                HorizontalDivider(
+                    color = AppTheme.weather.divider,
+                    thickness = 0.5.dp,
+                    modifier = Modifier.alpha(headerAlpha)
+                )
             }
         }
     }

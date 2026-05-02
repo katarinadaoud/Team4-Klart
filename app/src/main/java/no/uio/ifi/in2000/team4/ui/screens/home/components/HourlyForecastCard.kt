@@ -22,6 +22,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.StrokeCap
@@ -46,6 +47,7 @@ private val HEADER_HEIGHT = 45.dp
 internal fun HourlyForecastCard(
     hourlyItems: List<HourlyItem>,
     headerPushPx: Float,
+    headerAlpha: Float = 1f,
     modifier: Modifier = Modifier,
 ) {
     Surface(
@@ -55,7 +57,7 @@ internal fun HourlyForecastCard(
     ) {
         Box(modifier = Modifier.fillMaxWidth()) {
             HourlyRow(items = hourlyItems)
-            HourlyHeader(headerPushPx = headerPushPx)
+            HourlyHeader(headerPushPx = headerPushPx, headerAlpha = headerAlpha)
         }
     }
 }
@@ -120,7 +122,7 @@ private fun WeatherCellSlot(item: HourlyItem.Weather) {
 }
 
 @Composable
-private fun HourlyHeader(headerPushPx: Float) {
+private fun HourlyHeader(headerPushPx: Float, headerAlpha: Float) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -130,12 +132,14 @@ private fun HourlyHeader(headerPushPx: Float) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(6.dp),
-            modifier = Modifier.padding(
-                start = 16.dp,
-                end = 16.dp,
-                top = 16.dp,
-                bottom = 12.dp
-            )
+            modifier = Modifier
+                .alpha(headerAlpha)
+                .padding(
+                    start = 16.dp,
+                    end = 16.dp,
+                    top = 16.dp,
+                    bottom = 12.dp
+                )
         ) {
             Icon(
                 imageVector = Icons.Filled.Schedule,
@@ -153,7 +157,11 @@ private fun HourlyHeader(headerPushPx: Float) {
                 )
             )
         }
-        HorizontalDivider(color = AppTheme.weather.divider, thickness = 0.5.dp)
+        HorizontalDivider(
+            color = AppTheme.weather.divider,
+            thickness = 0.5.dp,
+            modifier = Modifier.alpha(headerAlpha)
+        )
     }
 }
 

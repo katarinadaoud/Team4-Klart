@@ -8,6 +8,8 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import no.uio.ifi.in2000.team4.core.model.Coordinates
+import no.uio.ifi.in2000.team4.data.alerts.AlertsRepository
+import no.uio.ifi.in2000.team4.data.alerts.models.dtos.WeatherAlert
 import no.uio.ifi.in2000.team4.data.geocoding.LocationRepository
 import no.uio.ifi.in2000.team4.data.query.Query
 import no.uio.ifi.in2000.team4.data.query.QueryState
@@ -35,6 +37,7 @@ data class HomeUiState(
     val hourlyItems: List<HourlyItem> = emptyList(),
     val dailyForecast: List<DailyForecast> = emptyList(),
     val precipitationNowcast: List<PrecipitationPoint> = emptyList(),
+    val alerts: List<WeatherAlert> = emptyList(),
     val isLoading: Boolean = true,
     val error: String? = null
 )
@@ -68,6 +71,7 @@ class HomeScreenViewModel : ViewModel() {
     )
     private val locationRepository = LocationRepository()
     private val sunpositionRepository = SunpositionRepository()
+    private val alertsRepository = AlertsRepository()
 
     private val _location = MutableStateFlow(OSLO)
     val location: StateFlow<Coordinates> = _location.asStateFlow()
@@ -102,6 +106,11 @@ class HomeScreenViewModel : ViewModel() {
 
     private val precipitationQuery = Query(
         function = { weatherRepository.getNowcastPrecipitation(_location.value) },
+        viewModelScope
+    )
+
+    private val alertsQuery = Query(
+        function = { alertsRepository.getAlertsForLocation(_location.value) },
         viewModelScope
     )
 
@@ -174,6 +183,14 @@ class HomeScreenViewModel : ViewModel() {
             precipitationQuery.state.collect { state ->
                 if (state is QueryState.Success) {
                     _uiState.update { it.copy(precipitationNowcast = state.data) }
+                }
+            }
+        }
+
+        viewModelScope.launch {
+            alertsQuery.state.collect { state ->
+                if (state is QueryState.Success) {
+                    _uiState.update { it.copy(alerts = state.data) }
                 }
             }
         }
@@ -289,6 +306,7 @@ class HomeScreenViewModel : ViewModel() {
         forecastQuery.refetch()
         sunriseQuery.refetch()
         precipitationQuery.refetch()
+        alertsQuery.refetch()
     }
 
     fun refresh() {
@@ -297,5 +315,6 @@ class HomeScreenViewModel : ViewModel() {
         placeQuery.refetch()
         sunriseQuery.refetch()
         precipitationQuery.refetch()
+        alertsQuery.refetch()
     }
 }

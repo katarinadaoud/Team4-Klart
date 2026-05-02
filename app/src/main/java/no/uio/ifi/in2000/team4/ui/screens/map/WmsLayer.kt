@@ -24,7 +24,7 @@ enum class WmsLayer(
 
     WIND(
         layerName = "wind_10m_vector_meps_det_vdiv_2_5km_calculations",
-        styleName = "wind_barb"
+        styleName = "arrow"
     );
 
     /**

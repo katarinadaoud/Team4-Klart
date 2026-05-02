@@ -24,6 +24,8 @@
     <string name="home_sunrise">Sol opp</string>
     <string name="home_summary_wind">Vind %.0f m/s</string>
     <string name="home_summary_humidity">Fuktighet %d%%</string>
+    <string name="home_wind_map_title">VINDKART</string>
+    <string name="home_precipitation_map_title">NEDBØRSKART</string>
 
     <string name="error_with_message">Feil: %s</string>
     <string name="unit_meters_above_sea">moh.</string>

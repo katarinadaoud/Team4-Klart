@@ -20,10 +20,12 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.toRoute
 import kotlinx.serialization.Serializable
 import no.uio.ifi.in2000.team4.ui.components.navbar.Navbar
 import no.uio.ifi.in2000.team4.ui.components.navbar.NavbarItem
 import no.uio.ifi.in2000.team4.ui.screens.home.HomeScreen
+import no.uio.ifi.in2000.team4.ui.screens.map.MapLayer
 import no.uio.ifi.in2000.team4.ui.screens.map.MapScreen
 import no.uio.ifi.in2000.team4.ui.screens.profile.ProfileScreen
 
@@ -32,8 +34,14 @@ sealed interface Route {
     @Serializable
     object Home : Route
 
+    /**
+     * Maps tab. [initialLayer] is the [MapLayer] name to pre-select on entry.
+     * Null means "use whatever layer the screen had last"; a non-null value
+     * lets deep links (e.g. tapping the home wind card) jump straight to a
+     * specific layer.
+     */
     @Serializable
-    object Maps : Route
+    data class Maps(val initialLayer: String? = null) : Route
 
     @Serializable
     object Profile : Route
@@ -45,7 +53,7 @@ enum class BottomNavbarItems(
     val route: Route
 ) {
     HOME(R.string.nav_home, Icons.Filled.Home, Route.Home),
-    MAPS(R.string.nav_maps, Icons.Filled.Map, Route.Maps),
+    MAPS(R.string.nav_maps, Icons.Filled.Map, Route.Maps()),
     PROFILE(R.string.nav_profile, Icons.Filled.Person, Route.Profile)
 }
 
@@ -87,8 +95,34 @@ fun Team4App() {
             popEnterTransition = { EnterTransition.None },
             popExitTransition = { ExitTransition.None },
         ) {
-            composable<Route.Home> { HomeScreen() }
-            composable<Route.Maps> { MapScreen() }
+            composable<Route.Home> {
+                HomeScreen(
+                    onOpenWindMap = {
+                        navController.navigate(
+                            Route.Maps(initialLayer = MapLayer.WIND.name),
+                        ) {
+                            popUpTo(Route.Home) { saveState = true }
+                            launchSingleTop = true
+                            restoreState = true
+                        }
+                    },
+                    onOpenPrecipitationMap = {
+                        navController.navigate(
+                            Route.Maps(initialLayer = MapLayer.PRECIPITATION.name),
+                        ) {
+                            popUpTo(Route.Home) { saveState = true }
+                            launchSingleTop = true
+                            restoreState = true
+                        }
+                    },
+                )
+            }
+            composable<Route.Maps> { entry ->
+                val args = entry.toRoute<Route.Maps>()
+                val initialLayer = args.initialLayer
+                    ?.let { runCatching { MapLayer.valueOf(it) }.getOrNull() }
+                MapScreen(initialLayer = initialLayer)
+            }
             composable<Route.Profile> { ProfileScreen() }
         }
     }
