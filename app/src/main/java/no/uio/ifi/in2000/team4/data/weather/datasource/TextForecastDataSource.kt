@@ -5,7 +5,6 @@ import io.ktor.client.request.get
 import no.uio.ifi.in2000.team4.data.network.KtorClient.client
 import no.uio.ifi.in2000.team4.data.network.PermissiveJson
 import no.uio.ifi.in2000.team4.data.weather.dto.TextForecastResponseDto
-import java.io.File
 
 interface TextForecastDataSource {
     suspend fun getTextForecast(): TextForecastResponseDto
@@ -17,19 +16,13 @@ class TextForecastDataSourceImpl() : TextForecastDataSource {
             .body() // Safely deserializes into our TextForecastResponseDto
     }
 }
-class TextForecastDataSourceMock() : TextForecastDataSource {
+
+class TextForecastDataSourceMock : TextForecastDataSource {
     override suspend fun getTextForecast(): TextForecastResponseDto {
+        val url = this::class.java.getResource("/TextForecastTestData030526.geojson")
+            ?: throw IllegalStateException("Couldn't find test resource on classpath")
 
-        val file = File("src/test/java/resources/TextForecastTestData030526.geojson")
-
-        if (!file.exists()) {
-            throw IllegalStateException("Couldn't find file: ${file.absolutePath}")
-        }
-//        val url = this::class.java.getResource("/TextForecastTestData030526.geojson")
-//            ?: throw IllegalStateException("Couldn't find file in resources folder")
-
-        val jsonString = file.readText()
-
+        val jsonString = url.readText()
         return PermissiveJson.decodeFromString<TextForecastResponseDto>(jsonString)
     }
 }
