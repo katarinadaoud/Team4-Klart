@@ -8,6 +8,7 @@ import io.ktor.client.HttpClient
 import io.ktor.client.engine.HttpClientEngine
 import io.ktor.client.engine.okhttp.OkHttp
 import io.ktor.client.plugins.UserAgent
+import io.ktor.client.plugins.cache.HttpCache
 import io.ktor.client.plugins.compression.ContentEncoding
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.client.plugins.logging.ANDROID
@@ -35,17 +36,19 @@ val PermissiveJson = Json {
 }
 
 object KtorClient {
-    val clientWithEngine: (engine: HttpClientEngine) -> HttpClient = { engine ->
+    val clientWithEngine: (engine: HttpClientEngine) -> HttpClient = { engine -> // TODO: Refactor client
         HttpClient(engine) {
             install(UserAgent) {
                 agent = "IN2000 Team4"
             }
+            install(HttpCache)
+
             install(ContentNegotiation) {
                 json(PermissiveJson)
             }
             install(Logging) {
                 logger = Logger.ANDROID
-                level = LogLevel.HEADERS  // viser URL, headers og body
+                level = LogLevel.HEADERS
             }
 
             install(ContentEncoding) {
