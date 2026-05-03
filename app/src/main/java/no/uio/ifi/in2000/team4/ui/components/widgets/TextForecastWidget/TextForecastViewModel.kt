@@ -12,6 +12,7 @@ import kotlinx.coroutines.flow.update
 import no.uio.ifi.in2000.team4.core.model.Coordinates
 import no.uio.ifi.in2000.team4.data.query.Query
 import no.uio.ifi.in2000.team4.data.query.QueryState
+import no.uio.ifi.in2000.team4.data.weather.datasource.TextForecastDataSourceImpl
 import no.uio.ifi.in2000.team4.data.weather.repository.DayTextForecastRepository
 import java.time.Instant
 
@@ -26,7 +27,7 @@ data class TextForecastUiState(
 )
 
 class TextForecastViewModel : ViewModel() {
-    private val repository = DayTextForecastRepository()
+    private val repository = DayTextForecastRepository(TextForecastDataSourceImpl())
 
     private val _uiState = MutableStateFlow(TextForecastUiState())
     val uiState = _uiState.asStateFlow()
