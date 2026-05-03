@@ -80,7 +80,7 @@ internal fun PrecipitationMapCard(
     Surface(
         onClick = onClick,
         modifier = modifier,
-        shape = StickyCardShape(topInsetPx = headerPushPx),
+//        shape = StickyCardShape(topInsetPx = headerPushPx),
         color = AppTheme.weather.cardBackground,
     ) {
         Box(modifier = Modifier.fillMaxWidth()) {
@@ -216,7 +216,7 @@ private fun EmbeddedPrecipMap(location: Coordinates) {
                         .build()
 
                     val styleUrl = "https://api.protomaps.com/styles/v5/light/en.json" +
-                        "?key=${BuildConfig.PROTOMAPS_API_KEY}"
+                            "?key=${BuildConfig.PROTOMAPS_API_KEY}"
 
                     map.setStyle(Style.Builder().fromUri(styleUrl)) { style ->
                         addPrecipLayer(style)

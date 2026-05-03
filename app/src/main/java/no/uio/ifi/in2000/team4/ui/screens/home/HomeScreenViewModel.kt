@@ -126,6 +126,7 @@ class HomeScreenViewModel : ViewModel() {
                             ?: place?.name
                         _uiState.update { it.copy(locationName = name) }
                     }
+
                     else -> {}
                 }
             }
@@ -138,6 +139,7 @@ class HomeScreenViewModel : ViewModel() {
                     is QueryState.Error -> _uiState.update {
                         it.copy(isLoading = false, error = state.exception.message)
                     }
+
                     is QueryState.Success -> {
                         val weather = state.data
                         _uiState.update {
@@ -174,6 +176,7 @@ class HomeScreenViewModel : ViewModel() {
                             rebuildHourlyAndDaily(forecastState.data)
                         }
                     }
+
                     else -> {}
                 }
             }
@@ -209,7 +212,7 @@ class HomeScreenViewModel : ViewModel() {
         val next24h = forecast.filter {
             val instant = Instant.parse(it.time)
             instant.isAfter(Instant.now().minusSeconds(3600)) &&
-                instant.isBefore(Instant.now().plusSeconds(24 * 3600))
+                    instant.isBefore(Instant.now().plusSeconds(24 * 3600))
         }
 
         val sunEvents = (sunriseQuery.state.value as? QueryState.Success)?.data
@@ -234,8 +237,8 @@ class HomeScreenViewModel : ViewModel() {
                     precipitation = points.any { point ->
                         point.weatherSymbol?.name?.let { name ->
                             name.contains("RAIN", true) ||
-                                name.contains("SLEET", true) ||
-                                name.contains("SNOW", true)
+                                    name.contains("SLEET", true) ||
+                                    name.contains("SNOW", true)
                         } == true
                     }
                 )

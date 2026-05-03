@@ -1,8 +1,6 @@
 package no.uio.ifi.in2000.team4.ui.screens.home.components
 
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -12,124 +10,64 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Air
-import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.Surface
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import androidx.compose.ui.zIndex
 import no.uio.ifi.in2000.team4.R
 import no.uio.ifi.in2000.team4.ui.components.WeatherSymbol
 import no.uio.ifi.in2000.team4.ui.screens.home.DailyForecast
 import no.uio.ifi.in2000.team4.ui.theme.AppTheme
 import java.time.LocalDate
-import java.time.format.TextStyle as JavaTextStyle
 import java.util.Locale
+import java.time.format.TextStyle as JavaTextStyle
 
 @Composable
 internal fun TenDayForecastCard(
+    modifier: Modifier = Modifier,
     dailyForecast: List<DailyForecast>,
-    headerPushPx: Float = 0f,
-    headerAlpha: Float = 1f,
-    modifier: Modifier = Modifier
 ) {
     val displayDays = dailyForecast.take(10)
     val globalLow = displayDays.minOfOrNull { it.lowTemp } ?: 0
     val globalHigh = displayDays.maxOfOrNull { it.highTemp } ?: 1
 
-    val headerHeight = 45.dp
-    Surface(
-        modifier = modifier,
-        shape = StickyCardShape(topInsetPx = headerPushPx),
-        color = AppTheme.weather.cardBackground
-    ) {
-        Box(modifier = Modifier.fillMaxWidth()) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(top = headerHeight)
-                    .background(AppTheme.weather.cardBackground)
-            ) {
-                displayDays.forEachIndexed { index, daily ->
-                    DailyForecastRow(
-                        daily = daily,
-                        isToday = daily.date == LocalDate.now(),
-                        globalLow = globalLow,
-                        globalHigh = globalHigh,
-                        modifier = Modifier.padding(horizontal = 16.dp)
-                    )
-                    if (index < displayDays.lastIndex) {
-                        HorizontalDivider(color = AppTheme.weather.divider, thickness = 0.5.dp)
-                    }
-                }
-
-                Spacer(Modifier.height(8.dp))
-            }
-
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .graphicsLayer { translationY = headerPushPx }
-                    .background(AppTheme.weather.cardBackground)
-            ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                    modifier = Modifier
-                        .alpha(headerAlpha)
-                        .padding(
-                            start = 16.dp,
-                            end = 16.dp,
-                            top = 16.dp,
-                            bottom = 12.dp
-                        )
-                ) {
-                    Icon(
-                        imageVector = Icons.Filled.CalendarMonth,
-                        contentDescription = null,
-                        tint = AppTheme.weather.onCardMuted,
-                        modifier = Modifier.size(14.dp)
-                    )
-                    Text(
-                        text = stringResource(R.string.home_10_day_forecast),
-                        style = TextStyle(
-                            fontSize = 13.sp,
-                            fontWeight = FontWeight.Medium,
-                            color = AppTheme.weather.onCardMuted,
-                            letterSpacing = 0.5.sp
-                        )
-                    )
-                }
-
-                HorizontalDivider(
-                    color = AppTheme.weather.divider,
-                    thickness = 0.5.dp,
-                    modifier = Modifier.alpha(headerAlpha)
+    Box(modifier = Modifier.fillMaxWidth()) {
+        Column(
+            modifier = modifier
+                .fillMaxWidth()
+        ) {
+            displayDays.forEachIndexed { index, daily ->
+                DailyForecastRow(
+                    daily = daily,
+                    isToday = daily.date == LocalDate.now(),
+                    globalLow = globalLow,
+                    globalHigh = globalHigh,
                 )
+                if (index < displayDays.lastIndex) {
+                    HorizontalDivider(color = AppTheme.weather.divider, thickness = 0.5.dp)
+                }
             }
         }
     }
 }
+
 
 @Composable
 private fun DailyForecastRow(
@@ -177,7 +115,7 @@ private fun DailyForecastRow(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .padding(vertical = 10.dp)
+            .padding(vertical = 6.dp)
             .semantics(mergeDescendants = true) {
                 contentDescription = rowDescription
             },
@@ -185,12 +123,9 @@ private fun DailyForecastRow(
     ) {
         Text(
             text = dayLabel,
-            style = TextStyle(
-                fontSize = 16.sp,
-                fontWeight = FontWeight.Medium,
-                color = AppTheme.weather.onCard
-            ),
-            modifier = Modifier.width(52.dp)
+            style = MaterialTheme.typography.bodyLarge,
+            color = AppTheme.weather.onCard,
+            modifier = Modifier.width(64.dp)
         )
 
         if (daily.weatherSymbol != null) {
@@ -204,27 +139,29 @@ private fun DailyForecastRow(
 
         Spacer(Modifier.width(8.dp))
 
-        if (daily.windSpeed != null) {
+        if (daily.windSpeed != null && daily.windSpeed > 3.0) {
+            Spacer(Modifier.width(12.dp))
             Icon(
                 imageVector = Icons.Filled.Air,
                 contentDescription = null,
-                tint = AppTheme.weather.onCard.copy(alpha = 0.5f),
-                modifier = Modifier.size(14.dp)
+                tint = AppTheme.weather.onCardMuted,
+                modifier = Modifier.size(20.dp)
             )
+            Spacer(Modifier.width(2.dp))
             Text(
                 text = stringResource(R.string.home_wind_speed_short, daily.windSpeed),
-                style = TextStyle(fontSize = 13.sp, color = AppTheme.weather.onCard.copy(alpha = 0.5f)),
+                style = MaterialTheme.typography.bodyMedium,
+                color = AppTheme.weather.onCardMuted,
                 modifier = Modifier.width(48.dp)
             )
-        } else {
-            Spacer(Modifier.width(62.dp))
         }
 
         Spacer(Modifier.weight(1f))
 
         Text(
-            text = "${daily.lowTemp}°",
-            style = TextStyle(fontSize = 16.sp, color = AppTheme.weather.onCard.copy(alpha = 0.5f)),
+            text = stringResource(R.string.format_temperature_degrees, daily.lowTemp.toFloat()),
+            style = MaterialTheme.typography.bodyLarge,
+            color = AppTheme.weather.onCardMuted,
             textAlign = TextAlign.End,
             modifier = Modifier.width(30.dp)
         )
@@ -236,22 +173,20 @@ private fun DailyForecastRow(
             highTemp = daily.highTemp,
             globalLow = globalLow,
             globalHigh = globalHigh,
+            currentTemp = if (isToday) 14 else null, // TODO: Current temp should be available here
             modifier = Modifier
                 .width(80.dp)
-                .height(6.dp)
+                .height(4.dp)
         )
 
         Spacer(Modifier.width(6.dp))
 
         Text(
-            text = "${daily.highTemp}°",
-            style = TextStyle(
-                fontSize = 16.sp,
-                fontWeight = FontWeight.Medium,
-                color = AppTheme.weather.onCard
-            ),
+            text = stringResource(R.string.format_temperature_degrees, daily.highTemp.toFloat()),
+            style = MaterialTheme.typography.bodyLarge,
+            color = AppTheme.weather.onCard,
             textAlign = TextAlign.End,
-            modifier = Modifier.width(30.dp)
+            modifier = Modifier.width(26.dp)
         )
     }
 }
@@ -262,73 +197,68 @@ private fun TemperatureBar(
     highTemp: Int,
     globalLow: Int,
     globalHigh: Int,
+    currentTemp: Int?,
     modifier: Modifier = Modifier
 ) {
-    val range = (globalHigh - globalLow).coerceAtLeast(1)
-    val gradientColors = AppTheme.weather.tempBarGradient
-    val onCard = AppTheme.weather.onCard
+    val range = (globalHigh - globalLow).toFloat().coerceAtLeast(1f)
+    val startPercent = ((lowTemp - globalLow) / range).coerceIn(0f, 1f)
+    val endPercent = ((highTemp - globalLow) / range).coerceIn(0f, 1f)
 
-    Canvas(modifier = modifier) {
+    val dotBackground = AppTheme.weather.cardBackground
+    val dotColor = AppTheme.weather.onCard
+
+    val backgroundColor = AppTheme.weather.onCardBackground
+    val trackColor = AppTheme.weather.precipitationFill
+
+    val rounded = CornerRadius(100f, 100f)
+
+    Canvas(
+        modifier = modifier
+            .fillMaxWidth()
+    ) {
         val w = size.width
         val h = size.height
-        val cornerRadius = h / 2f
-
-        // Track background
-        drawRoundRect(
-            color = onCard.copy(alpha = 0.15f),
-            cornerRadius = androidx.compose.ui.geometry.CornerRadius(cornerRadius),
-            size = size
-        )
-
-        // Filled range
-        val startFraction = (lowTemp - globalLow).toFloat() / range
-        val endFraction = (highTemp - globalLow).toFloat() / range
-        val barStart = w * startFraction
-        val barEnd = w * endFraction
-        val barWidth = (barEnd - barStart).coerceAtLeast(h)
 
         drawRoundRect(
-            brush = Brush.horizontalGradient(
-                colors = gradientColors,
-                startX = 0f,
-                endX = w
-            ),
-            topLeft = Offset(barStart, 0f),
-            size = Size(barWidth, h),
-            cornerRadius = androidx.compose.ui.geometry.CornerRadius(cornerRadius)
+            color = backgroundColor,
+            size = Size(w, h),
+            cornerRadius = rounded
         )
 
-        // Circle marker at current high position
-        val markerX = barEnd.coerceIn(cornerRadius, w - cornerRadius)
-        drawCircle(
-            color = onCard,
-            radius = h * 0.55f,
-            center = Offset(markerX, h / 2f)
-        )
-        // Use the gradient color at the marker position for the inner fill
-        val markerFraction = (markerX / w).coerceIn(0f, 1f)
-        val markerColor = interpolateGradientColor(gradientColors, markerFraction)
-        drawCircle(
-            color = markerColor,
-            radius = h * 0.35f,
-            center = Offset(markerX, h / 2f)
-        )
+        val start = startPercent * w
+        val end = endPercent * w
+
+        if (end > start) {
+            clipPath(Path().apply {
+                addRoundRect(RoundRect(0f, 0f, w, h, rounded))
+            }) {
+                drawRoundRect(
+                    color = trackColor,
+                    topLeft = Offset(start, 0f),
+                    size = Size(end - start, h),
+                    cornerRadius = rounded
+                )
+            }
+        }
+
+        if (currentTemp != null) {
+            val currentPercent = ((currentTemp - globalLow) / range).coerceIn(0f, 1f)
+
+            val dotRadius = (h / 2f) + 3
+            val dotX = (currentPercent * w).coerceIn(dotRadius, w - dotRadius)
+            val dotY = h / 2f
+
+            drawCircle(
+                color = dotColor,
+                radius = dotRadius,
+                center = Offset(dotX, dotY)
+            )
+            drawCircle(
+                color = dotBackground,
+                radius = dotRadius,
+                center = Offset(dotX, dotY),
+                style = Stroke(width = 2.dp.toPx())
+            )
+        }
     }
-}
-
-private fun interpolateGradientColor(colors: List<Color>, fraction: Float): Color {
-    if (colors.size < 2) return colors.firstOrNull() ?: Color.Transparent
-    val scaledFraction = fraction * (colors.size - 1)
-    val index = scaledFraction.toInt().coerceIn(0, colors.size - 2)
-    val localFraction = scaledFraction - index
-    return lerp(colors[index], colors[index + 1], localFraction)
-}
-
-private fun lerp(a: Color, b: Color, t: Float): Color {
-    return Color(
-        red = a.red + (b.red - a.red) * t,
-        green = a.green + (b.green - a.green) * t,
-        blue = a.blue + (b.blue - a.blue) * t,
-        alpha = a.alpha + (b.alpha - a.alpha) * t
-    )
 }

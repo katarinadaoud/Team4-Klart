@@ -17,7 +17,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.WarningAmber
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -57,106 +56,99 @@ internal fun AlertCard(
     val levelLabel = stringResource(primary.level.labelRes)
     val levelCode = primary.level.code
 
-    Surface(
-        modifier = modifier,
-        shape = StickyCardShape(topInsetPx = headerPushPx),
-        color = AppTheme.weather.cardBackground,
-        onClick = { onClick(primary) },
-    ) {
-        Box(modifier = Modifier.fillMaxWidth()) {
-            Row(
+    Box(modifier = Modifier.fillMaxWidth()) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = HEADER_HEIGHT)
+                .background(AppTheme.weather.cardBackground),
+        ) {
+            // Vertical danger-level ribbon: matches yr.no's level palette
+            // and gives the card an unmistakable "yellow / orange / red"
+            // read at a glance.
+            Box(
+                modifier = Modifier
+                    .width(6.dp)
+                    .fillMaxHeight()
+                    .background(accent),
+            )
+            Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(top = HEADER_HEIGHT)
-                    .background(AppTheme.weather.cardBackground),
+                    .padding(16.dp),
             ) {
-                // Vertical danger-level ribbon: matches yr.no's level palette
-                // and gives the card an unmistakable "yellow / orange / red"
-                // read at a glance.
-                Box(
-                    modifier = Modifier
-                        .width(6.dp)
-                        .fillMaxHeight()
-                        .background(accent),
-                )
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(16.dp),
-                ) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(
-                            painter = painterResource(iconRes),
-                            contentDescription = levelLabel,
-                            tint = androidx.compose.ui.graphics.Color.Unspecified,
-                            modifier = Modifier.size(40.dp),
-                        )
-                        Spacer(Modifier.width(12.dp))
-                        Column(modifier = Modifier.weight(1f)) {
-                            DangerLevelChip(
-                                color = accent,
-                                label = levelLabel,
-                                code = levelCode,
-                            )
-                            Spacer(Modifier.height(4.dp))
-                            Text(
-                                text = primary.title.short,
-                                style = TextStyle(
-                                    fontSize = 18.sp,
-                                    fontWeight = FontWeight.Bold,
-                                    color = AppTheme.weather.onCard,
-                                ),
-                            )
-                        }
-                    }
-
-                    primary.description?.takeIf { it.isNotBlank() }?.let { description ->
-                        Spacer(Modifier.height(10.dp))
-                        Text(
-                            text = description.take(160) + if (description.length > 160) "…" else "",
-                            style = TextStyle(
-                                fontSize = 13.sp,
-                                color = AppTheme.weather.onCardMuted,
-                            ),
-                        )
-                    }
-
-                    Spacer(Modifier.height(8.dp))
-                    Text(
-                        text = stringResource(
-                            R.string.home_alert_started,
-                            formatStartTime(primary.valid.from),
-                        ),
-                        style = TextStyle(
-                            fontSize = 12.sp,
-                            color = AppTheme.weather.onCardMuted,
-                        ),
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(
+                        painter = painterResource(iconRes),
+                        contentDescription = levelLabel,
+                        tint = androidx.compose.ui.graphics.Color.Unspecified,
+                        modifier = Modifier.size(40.dp),
                     )
-
-                    Text(
-                        text = primary.senderName,
-                        style = TextStyle(
-                            fontSize = 12.sp,
-                            color = AppTheme.weather.onCardMuted,
-                        ),
-                    )
-
-                    if (alerts.size > 1) {
-                        Spacer(Modifier.height(8.dp))
+                    Spacer(Modifier.width(12.dp))
+                    Column(modifier = Modifier.weight(1f)) {
+                        DangerLevelChip(
+                            color = accent,
+                            label = levelLabel,
+                            code = levelCode,
+                        )
+                        Spacer(Modifier.height(4.dp))
                         Text(
-                            text = stringResource(R.string.home_alert_more, alerts.size - 1),
+                            text = primary.title.short,
                             style = TextStyle(
-                                fontSize = 12.sp,
-                                fontWeight = FontWeight.Medium,
+                                fontSize = 18.sp,
+                                fontWeight = FontWeight.Bold,
                                 color = AppTheme.weather.onCard,
                             ),
                         )
                     }
                 }
-            }
 
-            AlertHeader(headerPushPx = headerPushPx, headerAlpha = headerAlpha)
+                primary.description?.takeIf { it.isNotBlank() }?.let { description ->
+                    Spacer(Modifier.height(10.dp))
+                    Text(
+                        text = description.take(160) + if (description.length > 160) "…" else "",
+                        style = TextStyle(
+                            fontSize = 13.sp,
+                            color = AppTheme.weather.onCardMuted,
+                        ),
+                    )
+                }
+
+                Spacer(Modifier.height(8.dp))
+                Text(
+                    text = stringResource(
+                        R.string.home_alert_started,
+                        formatStartTime(primary.valid.from),
+                    ),
+                    style = TextStyle(
+                        fontSize = 12.sp,
+                        color = AppTheme.weather.onCardMuted,
+                    ),
+                )
+
+                Text(
+                    text = primary.senderName,
+                    style = TextStyle(
+                        fontSize = 12.sp,
+                        color = AppTheme.weather.onCardMuted,
+                    ),
+                )
+
+                if (alerts.size > 1) {
+                    Spacer(Modifier.height(8.dp))
+                    Text(
+                        text = stringResource(R.string.home_alert_more, alerts.size - 1),
+                        style = TextStyle(
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.Medium,
+                            color = AppTheme.weather.onCard,
+                        ),
+                    )
+                }
+            }
         }
+
+        AlertHeader(headerPushPx = headerPushPx, headerAlpha = headerAlpha)
     }
 }
 

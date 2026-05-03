@@ -18,7 +18,9 @@ val Typography = Typography(
     headlineMedium = baseline.headlineMedium.withFlex(FontWeight.SemiBold),
     headlineSmall = baseline.headlineSmall.withFlex(FontWeight.SemiBold),
     titleLarge = baseline.titleLarge.withFlex(FontWeight.Medium),
-    titleMedium = baseline.titleMedium.withFlex(FontWeight.Medium),
+    titleMedium = baseline.titleMedium.withFlex(FontWeight.Medium).copy(
+        fontSize = 18.sp
+    ),
     titleSmall = baseline.titleSmall.withFlex(FontWeight.Medium),
     bodyLarge = baseline.bodyLarge.withFlex(FontWeight.Normal).copy(
         fontSize = 16.sp,
