@@ -5,20 +5,24 @@ import no.uio.ifi.in2000.team4.core.model.Coordinates
 import no.uio.ifi.in2000.team4.data.weather.datasource.TextForecastDataSourceMock
 import no.uio.ifi.in2000.team4.data.weather.model.TextForecast
 import no.uio.ifi.in2000.team4.data.weather.model.Timespan
-import no.uio.ifi.in2000.team4.data.weather.repository.DayTextForecastRepository
+import no.uio.ifi.in2000.team4.data.weather.repository.UIO_GPT_DayTextForecastRepository
 import org.junit.Test
 import java.time.Instant
 import kotlin.test.DefaultAsserter.assertEquals
 
 class TextForecastTest {
     val mockDatasource = TextForecastDataSourceMock()
-    val repository = DayTextForecastRepository(mockDatasource)
+    val repository = UIO_GPT_DayTextForecastRepository(mockDatasource)
     val referenceTime = "2026-05-03T13:44:00Z"
+
     @Test
     fun textForecast_forecastForOslo() = runTest {
         val oslo = Coordinates(latitude = 59.91, longitude = 10.75)
 
-        val result = repository.getForecastForNext24Hours(location = oslo, referenceTime = Instant.parse(referenceTime))
+        val result = repository.getForecastForNext24Hours(
+            location = oslo,
+            referenceTime = Instant.parse(referenceTime)
+        )
 
         val textForecastOslo = TextForecast(
             title = "Værvarsel for Østlandet",
@@ -30,8 +34,12 @@ class TextForecastTest {
         val expectedText = textForecastOslo.text.replace("\r", "").trim()
         val actualText = result[0].text.replace("\r", "").trim()
 
-        assertEquals("Expected number of text forecast(s)", 1, result.size )
-        assertEquals("First forecast title not as expected", textForecastOslo.title, result[0].title)
+        assertEquals("Expected number of text forecast(s)", 1, result.size)
+        assertEquals(
+            "First forecast title not as expected",
+            textForecastOslo.title,
+            result[0].title
+        )
         assertEquals("First forecast text not as expected", expectedText, actualText)
     }
 
@@ -39,7 +47,10 @@ class TextForecastTest {
     fun textForecast_forecastForHammerfest() = runTest {
         val hammerfest = Coordinates(latitude = 70.6738, longitude = 23.6686)
 
-        val result = repository.getForecastForNext24Hours(location = hammerfest, referenceTime = Instant.parse(referenceTime))
+        val result = repository.getForecastForNext24Hours(
+            location = hammerfest,
+            referenceTime = Instant.parse(referenceTime)
+        )
 
         val textForecastHammerfest = TextForecast(
             title = "Værvarsel for Finnmark",
@@ -51,8 +62,12 @@ class TextForecastTest {
         val expectedText = textForecastHammerfest.text.replace("\r", "").trim()
         val actualText = result[0].text.replace("\r", "").trim()
 
-        assertEquals("Expected number of text forecast(s)", 1, result.size )
-        assertEquals("First forecast title not as expected", textForecastHammerfest.title, result[0].title)
+        assertEquals("Expected number of text forecast(s)", 1, result.size)
+        assertEquals(
+            "First forecast title not as expected",
+            textForecastHammerfest.title,
+            result[0].title
+        )
         assertEquals("First forecast text not as expected", expectedText, actualText)
     }
 
@@ -60,7 +75,10 @@ class TextForecastTest {
     fun textForecast_forecastForHovden() = runTest {
         val hovden = Coordinates(latitude = 59.56031, longitude = 7.35673)
 
-        val result = repository.getForecastForNext24Hours(location = hovden, referenceTime = Instant.parse(referenceTime))
+        val result = repository.getForecastForNext24Hours(
+            location = hovden,
+            referenceTime = Instant.parse(referenceTime)
+        )
 
         val textForecastHovden = TextForecast(
             title = "Værvarsel for Agder",
@@ -82,10 +100,18 @@ class TextForecastTest {
         val expectedTextFjellet = textForecastFjellet.text.replace("\r", "").trim()
         val actualTextFjellet = result[1].text.replace("\r", "").trim()
 
-        assertEquals("Expected number of text forecast(s)", 2, result.size )
-        assertEquals("First forecast title not as expected", textForecastHovden.title, result[0].title)
+        assertEquals("Expected number of text forecast(s)", 2, result.size)
+        assertEquals(
+            "First forecast title not as expected",
+            textForecastHovden.title,
+            result[0].title
+        )
         assertEquals("First forecast text not as expected", expectedTextHovden, actualTextHovden)
-        assertEquals("Second forecast title not as expected", textForecastFjellet.title, result[1].title)
+        assertEquals(
+            "Second forecast title not as expected",
+            textForecastFjellet.title,
+            result[1].title
+        )
         assertEquals("Second forecast text not as expected", expectedTextFjellet, actualTextFjellet)
     }
 }
