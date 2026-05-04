@@ -7,18 +7,16 @@ import kotlinx.serialization.json.JsonElement
 @Serializable
 data class TextForecastResponseDto(
     val type: String? = null,
-    val lang: String? = null,
-    val lastChange: String? = null,
     val features: List<TextForecastFeatureDto> = emptyList()
 )
 
 @Serializable
 data class TextForecastFeatureDto(
     val type: String? = null,
-
+    // Kept as a generic JSON element so MapLibre can ingest it as a string later
     val geometry: JsonElement,
     val properties: TextForecastPropertiesDto,
-
+    // Catches the GeoJSON-T time attribute outside the properties block
     @SerialName("when")
     val forecastWhen: TextForecastWhenDto? = null
 )
@@ -27,8 +25,7 @@ data class TextForecastFeatureDto(
 data class TextForecastPropertiesDto(
     val area: String? = null,
     val name: String? = null,
-    val text: String? = null,
-    val title: String? = null
+    val text: String? = null
 )
 
 @Serializable
