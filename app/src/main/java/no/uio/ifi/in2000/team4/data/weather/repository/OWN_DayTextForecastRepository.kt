@@ -19,6 +19,8 @@ class OWN_DayTextForecastRepository(
     private val dataSource: TextForecastDataSource,
 ) {
 
+    // The public function that should be used.
+
     suspend fun textForecastsForLocation(
         location: Coordinates,
     ): List<TextForecast> {
