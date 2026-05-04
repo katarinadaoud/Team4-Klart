@@ -5,6 +5,8 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import no.uio.ifi.in2000.team4.core.model.Coordinates
 import no.uio.ifi.in2000.team4.data.weather.datasource.TextForecastDataSource
+import no.uio.ifi.in2000.team4.data.weather.dto.TextForecastFeatureDto
+import no.uio.ifi.in2000.team4.data.weather.dto.TextForecastResponseDto
 import no.uio.ifi.in2000.team4.data.weather.model.TextForecast
 import no.uio.ifi.in2000.team4.data.weather.model.Timespan
 import org.maplibre.geojson.MultiPolygon
@@ -16,31 +18,86 @@ import java.time.LocalDate
 import java.time.ZoneId
 import javax.inject.Inject
 
+/**
+ * Refactored repository for day-level text forecasts.
+ *
+ * Keeps the original public API:
+ *  - [getForecastForNext24Hours]
+ *
+ * Internally uses DTOs:
+ *  - [TextForecastResponseDto]
+ *  - [TextForecastFeatureDto]
+ *
+ * Any user-facing wording ("For i dag", "Fra i morgen") is still created
+ * here to preserve behavior; consider moving those to the UI layer later.
+ */
 class UIO_GPT_DayTextForecastRepository @Inject constructor(
     private val dataSource: TextForecastDataSource,
 ) {
+
+    private companion object {
+        private const val TAG = "DayTextForecastRepository"
+    }
+
+    /**
+     * Public API kept identical to the original implementation.
+     *
+     * Note: Despite the name, the logic is effectively "today + tomorrow",
+     * not strict 24 hours. This is preserved to avoid changing behavior.
+     */
     suspend fun getForecastForNext24Hours(
         location: Coordinates,
-        referenceTime: Instant
+        referenceTime: Instant,
     ): List<TextForecast> {
-        val response = try {
+        val response = fetchForecastResponse() ?: return emptyList()
+
+        val zoneId = ZoneId.systemDefault()
+        val today = referenceTime.atZone(zoneId).toLocalDate()
+        val tomorrow = today.plusDays(1)
+        val endOfWindow = tomorrow.plusDays(1).atStartOfDay(zoneId).toInstant()
+
+        val point = Point.fromLngLat(location.longitude, location.latitude)
+        val areaForecasts: MutableMap<String, MutableList<AreaForecastEntry>> = mutableMapOf()
+
+        buildAreaForecasts(
+            response = response,
+            point = point,
+            zoneId = zoneId,
+            referenceTime = referenceTime,
+            endOfWindow = endOfWindow,
+            areaForecasts = areaForecasts
+        )
+
+        return buildTextForecastsWithUiStrings(
+            areaForecasts = areaForecasts,
+            today = today,
+            tomorrow = tomorrow
+        )
+    }
+
+    /**
+     * Fetches the raw forecast response from the data source, logging on failure.
+     */
+    private suspend fun fetchForecastResponse(): TextForecastResponseDto? {
+        return try {
             dataSource.getTextForecast()
         } catch (e: Exception) {
-            Log.e("DayTextForecast", "Fetch error", e)
-            e.printStackTrace()
-            return emptyList()
+            Log.e(TAG, "Fetch error", e)
+            null
         }
+    }
 
-        val localZone =
-            ZoneId.systemDefault()
-        val todayDate = referenceTime.atZone(localZone).toLocalDate()
-        val tomorrowDate = todayDate.plusDays(1)
-
-        val endOfWindow = tomorrowDate.plusDays(1).atStartOfDay(localZone).toInstant()
-
-        val areaForecasts = mutableMapOf<String, MutableList<Pair<LocalDate, String>>>()
-        val pt = Point.fromLngLat(location.longitude, location.latitude)
-
+    /**
+     * Builds a map of area name -> list of day-level forecast entries.
+     */
+    private fun buildAreaForecasts(
+        response: TextForecastResponseDto,
+        point: Point,
+        zoneId: ZoneId,
+        referenceTime: Instant,
+        endOfWindow: Instant,
+        areaForecasts: MutableMap<String, MutableList<AreaForecastEntry>>,
+    ) {
         for (feature in response.features) {
             val props = feature.properties
             val areaName = props.area ?: props.name ?: continue
@@ -50,71 +107,129 @@ class UIO_GPT_DayTextForecastRepository @Inject constructor(
             val startTimeStr = interval.getOrNull(0) ?: continue
             val endTimeStr = interval.getOrNull(1)
 
-
-            var isInside = false
-            try {
-                val geomType = feature.geometry.jsonObject["type"]?.jsonPrimitive?.content
-                val geomStr = feature.geometry.toString()
-
-                isInside = when (geomType) {
-                    "Polygon" -> TurfJoins.inside(pt, Polygon.fromJson(geomStr))
-                    "MultiPolygon" -> MultiPolygon.fromJson(geomStr).polygons()
-                        .any { TurfJoins.inside(pt, it) }
-
-                    else -> false
-                }
-            } catch (e: Exception) {
-                Log.e("DayTextForecast", "Geometry error", e)
-            }
-
+            val isInside = isLocationInsideFeature(point, feature)
             if (!isInside) continue
 
-
-            try {
-                val start = Instant.parse(startTimeStr)
-                val end = endTimeStr?.let { Instant.parse(it) }
-
-                if (start.isBefore(endOfWindow) && (end == null || end.isAfter(referenceTime))) {
-                    val startDate = start.atZone(localZone).toLocalDate()
-                    areaForecasts.getOrPut(areaName) { mutableListOf() }.add(startDate to bodyText)
-                }
-            } catch (e: Exception) {
-                Log.e("DayTextForecast", "Time parsing failed: $startTimeStr", e)
-            }
+            addForecastIfInWindow(
+                startTimeStr = startTimeStr,
+                endTimeStr = endTimeStr,
+                zoneId = zoneId,
+                referenceTime = referenceTime,
+                endOfWindow = endOfWindow,
+                areaName = areaName,
+                bodyText = bodyText,
+                areaForecasts = areaForecasts
+            )
         }
+    }
 
+    /**
+     * Checks whether the given [point] is inside the geometry of [feature].
+     * Any geometry parsing errors are logged and treated as "not inside".
+     */
+    private fun isLocationInsideFeature(
+        point: Point,
+        feature: TextForecastFeatureDto,
+    ): Boolean {
+        return try {
+            val geomType = feature.geometry.jsonObject["type"]?.jsonPrimitive?.content
+            val geomStr = feature.geometry.toString()
 
-        val validForecasts = mutableListOf<TextForecast>()
+            when (geomType) {
+                "Polygon" -> TurfJoins.inside(point, Polygon.fromJson(geomStr))
+                "MultiPolygon" -> {
+                    MultiPolygon.fromJson(geomStr)
+                        .polygons()
+                        .any { TurfJoins.inside(point, it) }
+                }
+
+                else -> false
+            }
+        } catch (e: Exception) {
+            Log.e(TAG, "Geometry error", e)
+            false
+        }
+    }
+
+    /**
+     * Parses the time interval and, if within the window, records it in [areaForecasts].
+     */
+    private fun addForecastIfInWindow(
+        startTimeStr: String,
+        endTimeStr: String?,
+        zoneId: ZoneId,
+        referenceTime: Instant,
+        endOfWindow: Instant,
+        areaName: String,
+        bodyText: String,
+        areaForecasts: MutableMap<String, MutableList<AreaForecastEntry>>,
+    ) {
+        try {
+            val start = Instant.parse(startTimeStr)
+            val end = endTimeStr?.let { Instant.parse(it) }
+
+            val isWithinWindow =
+                start.isBefore(endOfWindow) && (end == null || end.isAfter(referenceTime))
+
+            if (isWithinWindow) {
+                val startDate = start.atZone(zoneId).toLocalDate()
+                val entries = areaForecasts.getOrPut(areaName) { mutableListOf() }
+                entries.add(AreaForecastEntry(date = startDate, text = bodyText))
+            }
+        } catch (e: Exception) {
+            Log.e(TAG, "Time parsing failed: $startTimeStr - $endTimeStr", e)
+        }
+    }
+
+    /**
+     * Builds a list of [TextForecast] objects from the aggregated [areaForecasts],
+     * preserving your original UI strings ("For i dag", "Fra i morgen", "Værvarsel for ...").
+     */
+    private fun buildTextForecastsWithUiStrings(
+        areaForecasts: Map<String, List<AreaForecastEntry>>,
+        today: LocalDate,
+        tomorrow: LocalDate,
+    ): List<TextForecast> {
+        val result = mutableListOf<TextForecast>()
 
         for ((area, forecasts) in areaForecasts) {
+            if (forecasts.isEmpty()) continue
 
             val todayText = forecasts
-                .filter { !it.first.isAfter(todayDate) }
-                .maxByOrNull { it.first }?.second
-
+                .filter { !it.date.isAfter(today) }
+                .maxByOrNull { it.date }
+                ?.text
 
             val tomorrowText = forecasts
-                .firstOrNull { it.first == tomorrowDate }?.second
+                .firstOrNull { it.date == tomorrow }
+                ?.text
 
+            if (todayText == null && tomorrowText == null) continue
 
-
-            if (todayText != null || tomorrowText != null) {
-                val combinedText = buildString {
-                    if (todayText != null) append("For i dag: $todayText")
-                    if (todayText != null && tomorrowText != null) append("\n\n")
-                    if (tomorrowText != null) append("Fra i morgen: $tomorrowText")
-                }
-
-                validForecasts.add(
-                    TextForecast(
-                        title = "Værvarsel for $area",
-                        text = combinedText,
-                        valid = Timespan("N/A", "N/A")
-                    )
-                )
+            val combinedText = buildString {
+                if (todayText != null) append("For i dag: $todayText")
+                if (todayText != null && tomorrowText != null) append("\n\n")
+                if (tomorrowText != null) append("Fra i morgen: $tomorrowText")
             }
+
+            result.add(
+                TextForecast(
+                    title = "Værvarsel for $area",
+                    text = combinedText,
+                    // Use named arguments if your Timespan uses 'from'/'to'
+                    valid = Timespan(from = "N/A", to = "N/A"),
+                )
+            )
         }
 
-        return validForecasts
+        return result
     }
+
+    /**
+     * Internal representation of an area forecast entry on a specific date.
+     */
+    private data class AreaForecastEntry(
+        val date: LocalDate,
+        val text: String,
+    )
 }
