@@ -1,18 +1,16 @@
 package no.uio.ifi.in2000.team4.data.weather.model
 
-import kotlinx.serialization.json.JsonElement
-import java.time.Instant
+import kotlinx.serialization.Serializable
 
-data class TextForecastBundle(
-    val language: String?,
-    val publishedAt: Instant?,
-    val forecasts: List<TextForecast>,
+@Serializable
+data class TextForecast(
+    val title: String,
+    val text: String,
+    val valid: Timespan,
 )
 
-data class TextForecast(
-    val areaLabel: String,
-    val title: String,
-    val body: String,
-    val interval: ClosedRange<Instant>,
-    val polygon: JsonElement,
+@Serializable
+data class Timespan(
+    val from: String,
+    val to: String?,
 )
