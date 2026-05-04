@@ -19,7 +19,7 @@ class KlartDatasourceTest {
         val klartDatasource = KlartDatasource(mockedClient())
 
         val response = klartDatasource.getAlerts()
-        assert(response.alerts.size == 1 && response.alerts[0].sender == "LHMS")
+        assert(response.size == 1 && response[0].sender == "LHMS")
     }
 
     @Test

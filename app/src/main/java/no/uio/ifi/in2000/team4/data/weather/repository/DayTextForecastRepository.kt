@@ -14,10 +14,9 @@ import org.maplibre.turf.TurfJoins
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
-import javax.inject.Inject
 
-class DayTextForecastRepository @Inject constructor(
-    private val dataSource: TextForecastDataSource,
+class DayTextForecastRepository(
+    private val dataSource: TextForecastDataSource = TextForecastDataSource()
 ) {
     suspend fun getForecastForNext24Hours(
         location: Coordinates,
@@ -27,7 +26,6 @@ class DayTextForecastRepository @Inject constructor(
             dataSource.getTextForecast()
         } catch (e: Exception) {
             Log.e("DayTextForecast", "Fetch error", e)
-            e.printStackTrace()
             return emptyList()
         }
 
