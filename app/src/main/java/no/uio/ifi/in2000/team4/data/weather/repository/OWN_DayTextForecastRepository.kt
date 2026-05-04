@@ -8,7 +8,7 @@ import no.uio.ifi.in2000.team4.data.weather.datasource.TextForecastDataSource
 import no.uio.ifi.in2000.team4.data.weather.dto.TextForecastFeatureDto
 import no.uio.ifi.in2000.team4.data.weather.dto.TextForecastResponseDto
 import no.uio.ifi.in2000.team4.data.weather.model.TextForecast
-import no.uio.ifi.in2000.team4.data.weather.model.TextForecastBundle
+import no.uio.ifi.in2000.team4.data.weather.model.Timespan
 import org.maplibre.geojson.MultiPolygon
 import org.maplibre.geojson.Point
 import org.maplibre.geojson.Polygon
@@ -16,143 +16,255 @@ import org.maplibre.turf.TurfJoins
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
+import javax.inject.Inject
 
-class OWN_DayTextForecastRepository(
+class OWN_DayTextForecastRepository @Inject constructor(
     private val dataSource: TextForecastDataSource,
 ) {
 
-    // The public function that should be used.
-
-    suspend fun textForecastsForLocation(
-        location: Coordinates,
-    ): List<TextForecast> {
-        val bundle = getBundle()
-        val point = location.toPoint()
-        return bundle.forecasts.filter { it.coversPoint(point) }
-    }
-
-    // the old function to maintain integrity
-
     suspend fun getForecastForNext24Hours(
         location: Coordinates,
+        referenceTime: Instant
+    ): List<TextForecast> {
+        val response = forecastResponse() ?: return emptyList()
+
+        val localZone = ZoneId.systemDefault()
+        val (todayDate, tomorrowDate, endOfWindow) = computeTimeandDate(referenceTime, localZone)
+        val point = Point.fromLngLat(location.longitude, location.latitude)
+
+        val areaForecasts = buildAreaForecasts(
+            response = response,
+            point = point,
+            referenceTime = referenceTime,
+            localZone = localZone,
+            endOfWindow = endOfWindow
+        )
+
+        return buildTextForecasts(
+            areaForecasts = areaForecasts,
+            todayDate = todayDate,
+            tomorrowDate = tomorrowDate
+        )
+    }
+
+    private suspend fun forecastResponse(): TextForecastResponseDto? {
+        return try {
+            dataSource.getTextForecast()
+        } catch (e: Exception) {
+            Log.e("DayTextForecast", "Fetch error", e)
+            e.printStackTrace()
+            null
+        }
+    }
+
+    private fun computeTimeandDate(
         referenceTime: Instant,
-        zone: ZoneId = ZoneId.systemDefault(),
-    ): List<DayAreaTextForecast> {
-        val bundle = getBundle()
-        val point = location.toPoint()
+        localZone: ZoneId
+    ): Triple<LocalDate, LocalDate, Instant> {
+        val todayDate = referenceTime.atZone(localZone).toLocalDate()
+        val tomorrowDate = todayDate.plusDays(1)
+        val endOfWindow = tomorrowDate
+            .plusDays(1)
+            .atStartOfDay(localZone)
+            .toInstant()
 
-        val todayDate: LocalDate = referenceTime.atZone(zone).toLocalDate()
-        val tomorrowDate: LocalDate = todayDate.plusDays(1)
+        return Triple(todayDate, tomorrowDate, endOfWindow)
+    }
 
-        // 1) Keep only forecasts whose polygon contains the location
-        val relevantForecasts = bundle.forecasts.filter { it.coversPoint(point) }
-
-        // 2) Group forecasts by area, keeping (startDate, body) pairs
+    private fun buildAreaForecasts(
+        response: TextForecastResponseDto,
+        point: Point,
+        referenceTime: Instant,
+        localZone: ZoneId,
+        endOfWindow: Instant
+    ): Map<String, List<Pair<LocalDate, String>>> {
         val areaForecasts = mutableMapOf<String, MutableList<Pair<LocalDate, String>>>()
 
-        for (forecast in relevantForecasts) {
-            val start = forecast.interval.start
-            val startDate = start.atZone(zone).toLocalDate()
+        for (feature in response.features) {
+            val props = feature.properties
+
+            val areaName = props.area ?: props.name ?: continue
+            val bodyText = props.text ?: continue
+
+            val interval = feature.forecastWhen?.interval ?: continue
+            val startTimeStr = interval.getOrNull(0) ?: continue
+            val endTimeStr = interval.getOrNull(1)
+
+            if (!isLocationInsidePolygon(feature, point)) continue
+
+            val startInstant = parseInstantOrNull(startTimeStr) ?: continue
+            val endInstant = endTimeStr?.let(::parseInstantOrNull)
+
+            if (!isWithinTimeWindow(startInstant, endInstant, referenceTime, endOfWindow)) continue
+
+            val startDate = startInstant.atZone(localZone).toLocalDate()
             areaForecasts
-                .getOrPut(forecast.areaLabel) { mutableListOf() }
-                .add(startDate to forecast.body)
+                .getOrPut(areaName) { mutableListOf() }
+                .add(startDate to bodyText)
         }
 
-        // 3) For each area, pick the "today" and "tomorrow" texts
-        val result = mutableListOf<DayAreaTextForecast>()
+        return areaForecasts
+    }
 
-        for ((areaLabel, forecasts) in areaForecasts) {
-            // Latest forecast whose start date is <= today
-            val todayText = forecasts
-                .filter { !it.first.isAfter(todayDate) }
-                .maxByOrNull { it.first }
-                ?.second
+    private fun isLocationInsidePolygon(
+        feature: TextForecastFeatureDto,
+        point: Point
+    ): Boolean {
+        return try {
+            val geomType = feature.geometry
+                .jsonObject["type"]
+                ?.jsonPrimitive
+                ?.content
 
-            // First forecast whose start date is exactly tomorrow
-            val tomorrowText = forecasts
-                .firstOrNull { it.first == tomorrowDate }
-                ?.second
+            val geomStr = feature.geometry.toString()
 
-            if (todayText != null || tomorrowText != null) {
-                val combinedText = buildString {
-                    if (todayText != null) append("For i dag: $todayText")
-                    if (todayText != null && tomorrowText != null) append("\n\n")
-                    if (tomorrowText != null) append("Fra i morgen: $tomorrowText")
+            when (geomType) {
+                "Polygon" -> TurfJoins.inside(point, Polygon.fromJson(geomStr))
+                "MultiPolygon" -> {
+                    MultiPolygon.fromJson(geomStr)
+                        .polygons()
+                        .any { polygon -> TurfJoins.inside(point, polygon) }
                 }
 
-                result.add(
-                    TextForecast(
-                        title = "Værvarsel for $areaLabel",
-                        text = combinedText,
-                        valid = Timespan("N/A", "N/A"),
-                    )
-                )
+                else -> false
             }
+        } catch (e: Exception) {
+            Log.e("DayTextForecast", "Geometry error", e)
+            false
+        }
+    }
+
+    private fun parseInstantOrNull(raw: String): Instant? {
+        return try {
+            Instant.parse(raw)
+        } catch (e: Exception) {
+            Log.e("DayTextForecast", "Time parsing failed: $raw", e)
+            null
+        }
+    }
+
+    private fun isWithinTimeWindow(
+        start: Instant,
+        end: Instant?,
+        referenceTime: Instant,
+        endOfWindow: Instant
+    ): Boolean {
+        val startsBeforeWindowEnd = start.isBefore(endOfWindow)
+        val notExpired = end == null || end.isAfter(referenceTime)
+        return startsBeforeWindowEnd && notExpired
+    }
+
+    private fun buildTextForecasts(
+        areaForecasts: Map<String, List<Pair<LocalDate, String>>>,
+        todayDate: LocalDate,
+        tomorrowDate: LocalDate
+    ): List<TextForecast> {
+        val result = mutableListOf<TextForecast>()
+
+        for ((area, forecasts) in areaForecasts) {
+            val todayText = forecasts
+                .filter { (date, _) -> !date.isAfter(todayDate) }
+                .maxByOrNull { (date, _) -> date }
+                ?.second
+
+            val tomorrowText = forecasts
+                .firstOrNull { (date, _) -> date == tomorrowDate }
+                ?.second
+
+            if (todayText == null && tomorrowText == null) continue
+
+            val combinedText = buildString {
+                if (todayText != null) append("For i dag: $todayText")
+                if (todayText != null && tomorrowText != null) append("\n\n")
+                if (tomorrowText != null) append("Fra i morgen: $tomorrowText")
+            }
+
+            result.add(
+                TextForecast(
+                    title = "Værvarsel for $area",
+                    text = combinedText,
+                    valid = Timespan("N/A", "N/A")
+                )
+            )
         }
 
         return result
     }
-
-    private suspend fun getBundle(): TextForecastBundle {
-        val response = dataSource.getTextForecast()
-        return response.toBundle()
-    }
-
-    private fun TextForecastResponseDto.toBundle(): TextForecastBundle =
-        TextForecastBundle(
-            language = lang,
-            publishedAt = lastChange?.let(::parseInstantOrNull),
-            forecasts = features.mapNotNull { it.toForecastOrNull() },
-        )
-
-    private fun TextForecastFeatureDto.toForecastOrNull(): TextForecast? {
-        val areaLabel = properties.area ?: return null
-        val title = properties.title ?: return null
-        val body = properties.text ?: return null
-
-        val rawInterval = forecastWhen?.interval ?: return null
-        val startStr = rawInterval.getOrNull(0) ?: return null
-        val endStr = rawInterval.getOrNull(1) ?: return null
-        val start = parseInstantOrNull(startStr) ?: return null
-        val end = parseInstantOrNull(endStr) ?: return null
-
-        return TextForecast(
-            areaLabel = areaLabel,
-            title = title,
-            body = body,
-            interval = start..end,
-            polygon = geometry,
-        )
-    }
-
-    /** Point-in-polygon check using MapLibre/Turf. */
-    private fun TextForecast.coversPoint(point: Point): Boolean = try {
-        val type = polygon.jsonObject["type"]?.jsonPrimitive?.content
-        val json = polygon.toString()
-        when (type) {
-            "Polygon" -> TurfJoins.inside(point, Polygon.fromJson(json))
-            "MultiPolygon" -> MultiPolygon.fromJson(json).polygons()
-                .any { TurfJoins.inside(point, it) }
-
-            else -> false
-        }
-    } catch (e: Exception) {
-        Log.e("TextForecast", "Geometry error for $areaLabel", e)
-        false
-    }
-
-    private fun Coordinates.toPoint(): Point = Point.fromLngLat(longitude, latitude)
-
-    private fun parseInstantOrNull(raw: String): Instant? = try {
-        Instant.parse(raw)
-    } catch (e: Exception) {
-        Log.e("TextForecast", "Time parse failed: $raw", e)
-        null
-    }
 }
+/* What I'd like to do below here
+ */
 
-data class DayAreaTextForecast(
-    val areaLabel: String,
-    val title: String,
-    val combinedBody: String,
-)
+
+// The public function that should be used. Requires the chain from OWN DTO and model
+//
+//    suspend fun textForecastsForLocation(
+//        location: Coordinates,
+//    ): List<TextForecast> {
+//        val bundle = getBundle()
+//        val point = location.toPoint()
+//        return bundle.forecasts.filter { it.coversPoint(point) }
+//    }
+
+// private suspend fun getBundle(): TextForecastBundle {
+//   val response = dataSource.getTextForecast()
+// return response.toBundle()
+//}
+
+// private fun TextForecastResponseDto.toBundle(): TextForecastBundle =
+// TextForecastBundle(
+//   language = lang,
+// publishedAt = lastChange?.let(::parseInstantOrNull),
+// forecasts = features.mapNotNull { it.toForecastOrNull() },
+// )
+
+//    private fun TextForecastFeatureDto.toForecastOrNull(): TextForecast? {
+//        val areaLabel = properties.area ?: return null
+//        val title = properties.title ?: return null
+//        val body = properties.text ?: return null
+//
+//        val rawInterval = forecastWhen?.interval ?: return null
+//        val startStr = rawInterval.getOrNull(0) ?: return null
+//        val endStr = rawInterval.getOrNull(1) ?: return null
+//        val start = parseInstantOrNull(startStr) ?: return null
+//        val end = parseInstantOrNull(endStr) ?: return null
+//
+//        return TextForecast(
+//            areaLabel = areaLabel,
+//            title = title,
+//            body = body,
+//            interval = start..end,
+//            polygon = geometry,
+//        )
+//    }
+
+//    /** Point-in-polygon check using MapLibre/Turf. */
+//    private fun TextForecast.coversPoint(point: Point): Boolean = try {
+//        val type = polygon.jsonObject["type"]?.jsonPrimitive?.content
+//        val json = polygon.toString()
+//        when (type) {
+//            "Polygon" -> TurfJoins.inside(point, Polygon.fromJson(json))
+//            "MultiPolygon" -> MultiPolygon.fromJson(json).polygons()
+//                .any { TurfJoins.inside(point, it) }
+//
+//            else -> false
+//        }
+//    } catch (e: Exception) {
+//        Log.e("TextForecast", "Geometry error for $areaLabel", e)
+//        false
+//    }
+//
+//    private fun Coordinates.toPoint(): Point = Point.fromLngLat(longitude, latitude)
+//
+//    private fun parseInstantOrNull(raw: String): Instant? = try {
+//        Instant.parse(raw)
+//    } catch (e: Exception) {
+//        Log.e("TextForecast", "Time parse failed: $raw", e)
+//        null
+//    }
+//}
+//
+//data class DayAreaTextForecast(
+//    val areaLabel: String,
+//    val title: String,
+//    val combinedBody: String,
+//)

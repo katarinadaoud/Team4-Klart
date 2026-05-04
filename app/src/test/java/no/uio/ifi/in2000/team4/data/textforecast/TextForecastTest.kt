@@ -2,9 +2,9 @@ package no.uio.ifi.in2000.team4.data.textforecast
 
 import kotlinx.coroutines.test.runTest
 import no.uio.ifi.in2000.team4.core.model.Coordinates
-import no.uio.ifi.in2000.team4.data.alerts.models.dtos.Timespan
 import no.uio.ifi.in2000.team4.data.weather.datasource.TextForecastDataSourceMock
 import no.uio.ifi.in2000.team4.data.weather.model.TextForecast
+import no.uio.ifi.in2000.team4.data.weather.model.Timespan
 import no.uio.ifi.in2000.team4.data.weather.repository.OWN_DayTextForecastRepository
 import org.junit.Test
 import java.time.Instant
