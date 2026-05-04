@@ -14,6 +14,8 @@ import org.maplibre.geojson.Point
 import org.maplibre.geojson.Polygon
 import org.maplibre.turf.TurfJoins
 import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
 
 class OWN_DayTextForecastRepository(
     private val dataSource: TextForecastDataSource,
@@ -29,6 +31,67 @@ class OWN_DayTextForecastRepository(
         return bundle.forecasts.filter { it.coversPoint(point) }
     }
 
+    // the old function to maintain integrity
+
+    suspend fun getForecastForNext24Hours(
+        location: Coordinates,
+        referenceTime: Instant,
+        zone: ZoneId = ZoneId.systemDefault(),
+    ): List<DayAreaTextForecast> {
+        val bundle = getBundle()
+        val point = location.toPoint()
+
+        val todayDate: LocalDate = referenceTime.atZone(zone).toLocalDate()
+        val tomorrowDate: LocalDate = todayDate.plusDays(1)
+
+        // 1) Keep only forecasts whose polygon contains the location
+        val relevantForecasts = bundle.forecasts.filter { it.coversPoint(point) }
+
+        // 2) Group forecasts by area, keeping (startDate, body) pairs
+        val areaForecasts = mutableMapOf<String, MutableList<Pair<LocalDate, String>>>()
+
+        for (forecast in relevantForecasts) {
+            val start = forecast.interval.start
+            val startDate = start.atZone(zone).toLocalDate()
+            areaForecasts
+                .getOrPut(forecast.areaLabel) { mutableListOf() }
+                .add(startDate to forecast.body)
+        }
+
+        // 3) For each area, pick the "today" and "tomorrow" texts
+        val result = mutableListOf<DayAreaTextForecast>()
+
+        for ((areaLabel, forecasts) in areaForecasts) {
+            // Latest forecast whose start date is <= today
+            val todayText = forecasts
+                .filter { !it.first.isAfter(todayDate) }
+                .maxByOrNull { it.first }
+                ?.second
+
+            // First forecast whose start date is exactly tomorrow
+            val tomorrowText = forecasts
+                .firstOrNull { it.first == tomorrowDate }
+                ?.second
+
+            if (todayText != null || tomorrowText != null) {
+                val combinedText = buildString {
+                    if (todayText != null) append("For i dag: $todayText")
+                    if (todayText != null && tomorrowText != null) append("\n\n")
+                    if (tomorrowText != null) append("Fra i morgen: $tomorrowText")
+                }
+
+                result.add(
+                    TextForecast(
+                        title = "Værvarsel for $areaLabel",
+                        text = combinedText,
+                        valid = Timespan("N/A", "N/A"),
+                    )
+                )
+            }
+        }
+
+        return result
+    }
 
     private suspend fun getBundle(): TextForecastBundle {
         val response = dataSource.getTextForecast()
@@ -87,3 +150,9 @@ class OWN_DayTextForecastRepository(
         null
     }
 }
+
+data class DayAreaTextForecast(
+    val areaLabel: String,
+    val title: String,
+    val combinedBody: String,
+)
