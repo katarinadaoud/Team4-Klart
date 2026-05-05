@@ -58,7 +58,7 @@ enum class BottomNavbarItems(
 }
 
 @Composable
-fun Team4App() {
+fun KlartNavigation() {
     val navController = rememberNavController()
     val navBackStackEntry by navController.currentBackStackEntryAsState()
 
