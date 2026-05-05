@@ -18,7 +18,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             Team4Theme {
-                Team4App()
+                KlartNavigation()
             }
         }
     }
