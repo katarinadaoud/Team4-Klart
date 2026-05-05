@@ -8,8 +8,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Map
-import androidx.compose.material.icons.filled.Thunderstorm
-import androidx.compose.material.icons.filled.Warning
+import androidx.compose.material.icons.filled.Person
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -21,27 +20,31 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.toRoute
 import kotlinx.serialization.Serializable
 import no.uio.ifi.in2000.team4.ui.components.navbar.Navbar
 import no.uio.ifi.in2000.team4.ui.components.navbar.NavbarItem
-import no.uio.ifi.in2000.team4.ui.screens.alerts.AlertsScreen
-import no.uio.ifi.in2000.team4.ui.screens.forecast.ForecastScreen
 import no.uio.ifi.in2000.team4.ui.screens.home.HomeScreen
+import no.uio.ifi.in2000.team4.ui.screens.map.MapLayer
 import no.uio.ifi.in2000.team4.ui.screens.map.MapScreen
+import no.uio.ifi.in2000.team4.ui.screens.profile.ProfileScreen
 
 @Serializable
 sealed interface Route {
     @Serializable
     object Home : Route
 
+    /**
+     * Maps tab. [initialLayer] is the [MapLayer] name to pre-select on entry.
+     * Null means "use whatever layer the screen had last"; a non-null value
+     * lets deep links (e.g. tapping the home wind card) jump straight to a
+     * specific layer.
+     */
     @Serializable
-    object Forecast : Route
+    data class Maps(val initialLayer: String? = null) : Route
 
     @Serializable
-    object Maps : Route
-
-    @Serializable
-    object Alerts : Route
+    object Profile : Route
 }
 
 enum class BottomNavbarItems(
@@ -50,9 +53,8 @@ enum class BottomNavbarItems(
     val route: Route
 ) {
     HOME(R.string.nav_home, Icons.Filled.Home, Route.Home),
-    FORECAST(R.string.nav_forecast, Icons.Filled.Thunderstorm, Route.Forecast),
-    MAPS(R.string.nav_maps, Icons.Filled.Map, Route.Maps),
-    ALERTS(R.string.nav_alerts, Icons.Filled.Warning, Route.Alerts)
+    MAPS(R.string.nav_maps, Icons.Filled.Map, Route.Maps()),
+    PROFILE(R.string.nav_profile, Icons.Filled.Person, Route.Profile)
 }
 
 @Composable
@@ -93,10 +95,35 @@ fun Team4App() {
             popEnterTransition = { EnterTransition.None },
             popExitTransition = { ExitTransition.None },
         ) {
-            composable<Route.Home> { HomeScreen() }
-            composable<Route.Forecast> { ForecastScreen() }
-            composable<Route.Maps> { MapScreen() }
-            composable<Route.Alerts> { AlertsScreen() }
+            composable<Route.Home> {
+                HomeScreen(
+                    onOpenWindMap = {
+                        navController.navigate(
+                            Route.Maps(initialLayer = MapLayer.WIND.name),
+                        ) {
+                            popUpTo(Route.Home) { saveState = true }
+                            launchSingleTop = true
+                            restoreState = true
+                        }
+                    },
+                    onOpenPrecipitationMap = {
+                        navController.navigate(
+                            Route.Maps(initialLayer = MapLayer.PRECIPITATION.name),
+                        ) {
+                            popUpTo(Route.Home) { saveState = true }
+                            launchSingleTop = true
+                            restoreState = true
+                        }
+                    },
+                )
+            }
+            composable<Route.Maps> { entry ->
+                val args = entry.toRoute<Route.Maps>()
+                val initialLayer = args.initialLayer
+                    ?.let { runCatching { MapLayer.valueOf(it) }.getOrNull() }
+                MapScreen(initialLayer = initialLayer)
+            }
+            composable<Route.Profile> { ProfileScreen() }
         }
     }
 }

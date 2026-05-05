@@ -12,6 +12,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import no.uio.ifi.in2000.team4.R
+import dagger.hilt.android.lifecycle.HiltViewModel
 import no.uio.ifi.in2000.team4.data.alerts.AlertsRepository
 import no.uio.ifi.in2000.team4.data.alerts.models.dtos.Alerts
 import no.uio.ifi.in2000.team4.data.alerts.models.dtos.WeatherAlert
@@ -90,13 +91,12 @@ data class MapUiState(
         }
 }
 
+@HiltViewModel
 class MapScreenViewModel @Inject constructor(
-    private val weatherRepository: WeatherRepository
+    private val weatherRepository: WeatherRepository,
+    private val alertsRepository: AlertsRepository,
+    private val locationRepository: LocationRepository,
 ) : ViewModel() {
-
-    private val alertsRepository = AlertsRepository()
-    private val locationRepository = LocationRepository()
-//    private val weatherRepository = WeatherRepository()
 
     private val _uiState = MutableStateFlow(MapUiState())
     val uiState: StateFlow<MapUiState> = _uiState.asStateFlow()

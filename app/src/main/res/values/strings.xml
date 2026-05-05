@@ -5,19 +5,34 @@
 
     <!-- Navigation -->
     <string name="nav_home">Home</string>
-    <string name="nav_forecast">Forecast</string>
     <string name="nav_maps">Maps</string>
-    <string name="nav_alerts">Alerts</string>
+    <string name="nav_profile">Profile</string>
 
     <!-- Home screen -->
     <string name="home_title">Weather</string>
     <string name="home_refresh_all">Refresh all</string>
+    <string name="home_high_low">H: %1$d° · L: %2$d°</string>
+    <string name="home_10_day_forecast">10-DAY FORECAST</string>
+    <string name="home_24_hour_forecast">24-HOUR FORECAST</string>
+    <string name="home_precipitation_section_title">PRECIPITATION</string>
+    <string name="home_precipitation_title">Precipitation expected next 90 minutes</string>
+    <string name="home_precipitation_no_rain">No precipitation expected next 90 minutes</string>
+    <string name="home_precipitation_now">Now</string>
+    <string name="home_precipitation_90min">90 min</string>
+    <string name="home_precipitation_peak">Peak %.1f mm/h</string>
+    <string name="home_today">Today</string>
+    <string name="home_wind_speed_short">%.0fm/s</string>
+    <string name="home_sunset">Sunset</string>
+    <string name="home_sunrise">Sunrise</string>
+    <string name="home_summary_wind">Wind %.0f m/s</string>
+    <string name="home_summary_humidity">Humidity %d%%</string>
+    <string name="home_wind_map_title">WIND MAP</string>
+    <string name="home_precipitation_map_title">PRECIPITATION MAP</string>
+    <string name="home_alert_section_title">WEATHER ALERT</string>
+    <string name="home_alert_started">Started %1$s</string>
+    <string name="home_alert_more">+%1$d more alerts</string>
 
-    <!-- Forecast screen -->
-    <string name="forecast_title">Forecast</string>
-    <string name="forecast_nowcast_error">Failed to load weather for %s</string>
     <string name="error_with_message">Error: %s</string>
-    <string name="unit_meters_above_sea">masl.</string>
 
     <!-- Current weather -->
     <string name="weather_symbol_unknown">Unknown</string>
@@ -39,6 +54,7 @@
     <string name="weather_label_wind">Wind</string>
     <string name="weather_label_humidity">Humidity</string>
     <string name="format_temperature_celsius">%.0f°C</string>
+    <string name="format_temperature_degrees">%.0f°</string>
     <string name="format_wind_speed">%.0f m/s</string>
     <string name="format_humidity_percent">%.0f%%</string>
 
@@ -55,6 +71,14 @@
     <string name="cd_play">Play</string>
     <string name="cd_select_country">Select country</string>
     <string name="cd_navbar_icon">%s icon</string>
+
+    <!-- Accessibility (TalkBack) descriptions for HomeScreen cards -->
+    <string name="cd_hourly_now">Now, %1$d degrees, %2$s</string>
+    <string name="cd_hourly_hour">%1$s o\'clock, %2$d degrees, %3$s</string>
+    <string name="cd_sunrise_at">Sunrise at %1$s</string>
+    <string name="cd_sunset_at">Sunset at %1$s</string>
+    <string name="cd_daily_forecast">%1$s, low %2$d, high %3$d degrees, wind %4$.0f meters per second, %5$s</string>
+    <string name="cd_daily_forecast_no_wind">%1$s, low %2$d, high %3$d degrees, %4$s</string>
 
     <!-- Query states (shared) -->
     <string name="state_loading">Loading</string>
@@ -96,6 +120,7 @@
     <string name="astronomy_sunrise">Sunrise</string>
     <string name="astronomy_sunset">Sunset</string>
     <string name="text_forecast_title">Forecast for next 24 hours</string>
+    <string name="forecast_title">Long-term forecast</string>
 
     <!-- Country names -->
     <!-- Country names -->

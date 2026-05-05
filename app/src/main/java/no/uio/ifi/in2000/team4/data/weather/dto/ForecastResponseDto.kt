@@ -72,7 +72,10 @@ data class ForecastDetails(
     val windSpeed: Double? = null,
 
     @SerialName("wind_speed_of_gust")
-    val windSpeedOfGust: Double? = null
+    val windSpeedOfGust: Double? = null,
+
+    @SerialName("precipitation_rate")
+    val precipitationRate: Double? = null
 )
 
 @Serializable

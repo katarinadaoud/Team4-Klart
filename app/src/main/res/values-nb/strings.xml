@@ -3,17 +3,30 @@
 
     <!-- Navigation -->
     <string name="nav_home">Hjem</string>
-    <string name="nav_forecast">Varsel</string>
     <string name="nav_maps">Kart</string>
-    <string name="nav_alerts">Farevarsler</string>
+    <string name="nav_profile">Profil</string>
 
     <!-- Home screen -->
     <string name="home_title">Vær</string>
     <string name="home_refresh_all">Oppdater alle</string>
+    <string name="home_high_low">H: %1$d° · L: %2$d°</string>
+    <string name="home_10_day_forecast">10-DAGERSVARSEL</string>
+    <string name="home_24_hour_forecast">TIMESVARSEL</string>
+    <string name="home_precipitation_section_title">NEDBØR</string>
+    <string name="home_precipitation_title">Nedbør ventet neste 90 minutter</string>
+    <string name="home_precipitation_no_rain">Ingen nedbør ventet neste 90 minutter</string>
+    <string name="home_precipitation_now">Nå</string>
+    <string name="home_precipitation_90min">90 min</string>
+    <string name="home_precipitation_peak">Maks %.1f mm/t</string>
+    <string name="home_today">I dag</string>
+    <string name="home_wind_speed_short">%.0fm/s</string>
+    <string name="home_sunset">Sol ned</string>
+    <string name="home_sunrise">Sol opp</string>
+    <string name="home_summary_wind">Vind %.0f m/s</string>
+    <string name="home_summary_humidity">Fuktighet %d%%</string>
+    <string name="home_wind_map_title">VINDKART</string>
+    <string name="home_precipitation_map_title">NEDBØRSKART</string>
 
-    <!-- Forecast screen -->
-    <string name="forecast_title">Værvarsel</string>
-    <string name="forecast_nowcast_error">Kunne ikke laste vær for %s</string>
     <string name="error_with_message">Feil: %s</string>
     <string name="unit_meters_above_sea">moh.</string>
     <string name="text_forecast_title">Værvarsel for neste døgn</string>
@@ -38,6 +51,7 @@
     <string name="weather_label_wind">Vind</string>
     <string name="weather_label_humidity">Fuktighet</string>
     <string name="format_temperature_celsius">%.0f°C</string>
+    <string name="format_temperature_degrees">%.0f°</string>
     <string name="format_wind_speed">%.1f m/s</string>
     <string name="format_humidity_percent">%.0f%%</string>
 
@@ -54,6 +68,14 @@
     <string name="cd_play">Spill av</string>
     <string name="cd_select_country">Velg land</string>
     <string name="cd_navbar_icon">%s-ikon</string>
+
+    <!-- Accessibility (TalkBack) descriptions for HomeScreen cards -->
+    <string name="cd_hourly_now">Nå, %1$d grader, %2$s</string>
+    <string name="cd_hourly_hour">Klokken %1$s, %2$d grader, %3$s</string>
+    <string name="cd_sunrise_at">Soloppgang klokken %1$s</string>
+    <string name="cd_sunset_at">Solnedgang klokken %1$s</string>
+    <string name="cd_daily_forecast">%1$s, lav %2$d, høy %3$d grader, vind %4$.0f meter per sekund, %5$s</string>
+    <string name="cd_daily_forecast_no_wind">%1$s, lav %2$d, høy %3$d grader, %4$s</string>
 
     <!-- Query states (shared) -->
     <string name="state_loading">Laster</string>
