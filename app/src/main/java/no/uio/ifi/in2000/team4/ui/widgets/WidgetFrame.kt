@@ -1,6 +1,7 @@
 package no.uio.ifi.in2000.team4.ui.widgets
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -13,7 +14,8 @@ import no.uio.ifi.in2000.team4.ui.theme.AppTheme
 @Composable
 fun WidgetFrame(
     modifier: Modifier = Modifier,
-    content: @Composable () -> Unit
+    onClick: (() -> Unit)? = null,
+    content: @Composable () -> Unit,
 //    key: String,
 //    location: Coordinates,
 //    time: Instant,
@@ -24,6 +26,7 @@ fun WidgetFrame(
             .clip(RoundedCornerShape(20.dp))
             .background(AppTheme.weather.cardBackground)
             .padding(14.dp)
+            .clickable { onClick?.invoke() }
     ) {
         content()
     }

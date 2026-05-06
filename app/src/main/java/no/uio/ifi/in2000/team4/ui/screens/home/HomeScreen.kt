@@ -154,6 +154,19 @@ fun HomeScreen(
                     Spacer(Modifier.height(8.dp))
                 }
 
+                if (uiState.alerts.isNotEmpty()) {
+                    item(key = "alerts") {
+                        WidgetFrame(
+                            // TODO: Show all alerts in one dialog?
+                            onClick = { selectedAlert = uiState.alerts.firstOrNull() }
+                        ) {
+                            AlertCard(
+                                alerts = uiState.alerts,
+                            )
+                        }
+                    }
+                }
+
                 item(key = "hourly") {
                     WidgetFrame {
                         HourlyForecastCard(
@@ -211,20 +224,6 @@ fun HomeScreen(
 //                            .padding(horizontal = 20.dp)
 //                    )
 //                }
-
-                if (uiState.alerts.isNotEmpty()) {
-                    item(key = "alerts") {
-                        AlertCard(
-                            alerts = uiState.alerts,
-                            onClick = { selectedAlert = it },
-                            headerPushPx = 0f,
-                            headerAlpha = 1f,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(horizontal = 20.dp),
-                        )
-                    }
-                }
             }
 
             PinnedLocationSummary(
