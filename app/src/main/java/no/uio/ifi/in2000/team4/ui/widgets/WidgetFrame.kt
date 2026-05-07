@@ -14,10 +14,6 @@ import no.uio.ifi.in2000.team4.ui.theme.AppTheme
 fun WidgetFrame(
     modifier: Modifier = Modifier,
     content: @Composable () -> Unit
-//    key: String,
-//    location: Coordinates,
-//    time: Instant,
-//    widget: Widget
 ) {
     Box(
         modifier = modifier
@@ -28,3 +24,22 @@ fun WidgetFrame(
         content()
     }
 }
+
+
+//@Composable
+//fun WidgetFrame(
+//    modifier: Modifier = Modifier,
+//    key: String,
+//    location: Coordinates,
+//    time: Instant,
+//    widget: Widget
+//) {
+//    Box(
+//        modifier = modifier
+//        .clip(RoundedCornerShape(20.dp))
+//        .background(AppTheme.weather.cardBackground)
+//        .padding(14.dp)
+//    ) {
+//        widget.content(Modifier, key, location, time)
+//    }
+//}

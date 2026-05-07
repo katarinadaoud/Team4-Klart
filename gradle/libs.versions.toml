@@ -24,6 +24,7 @@ roomKtx = "2.8.4"
 kotlinx-coroutines = "1.10.2"
 runtime = "1.10.6"
 kotlinxDatetime = "0.7.1"
+resaca = "5.0.1"
 
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
@@ -65,6 +66,8 @@ kotlinx-datetime = { module = "org.jetbrains.kotlinx:kotlinx-datetime", version.
 hilt-android = { module = "com.google.dagger:hilt-android", version.ref = "hilt" }
 hilt-android-compiler = { module = "com.google.dagger:hilt-android-compiler", version.ref = "hilt" }
 androidx-hilt-navigation-compose = { module = "androidx.hilt:hilt-navigation-compose", version.ref = "hiltNavigationCompose" }
+resaca = { module = "io.github.sebaslogen:resaca", version.ref = "resaca" }
+resacahilt = { module = "io.github.sebaslogen:resacahilt", version.ref = "resaca" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }

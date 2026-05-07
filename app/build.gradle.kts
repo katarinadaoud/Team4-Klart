@@ -100,6 +100,8 @@ dependencies {
     implementation(libs.kotlinx.datetime)
     implementation(libs.androidx.hilt.navigation.compose)
     implementation(libs.hilt.android)
+    implementation(libs.resaca)
+    implementation(libs.resacahilt)
     ksp(libs.hilt.android.compiler)
     coreLibraryDesugaring(libs.desugar.jdk.libs)
     testImplementation(libs.junit)
