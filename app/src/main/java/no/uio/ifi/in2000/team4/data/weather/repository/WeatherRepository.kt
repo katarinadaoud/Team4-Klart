@@ -5,7 +5,6 @@ import kotlinx.serialization.Serializable
 import no.uio.ifi.in2000.team4.core.model.Coordinates
 import no.uio.ifi.in2000.team4.data.weather.datasource.ForecastDataSource
 import no.uio.ifi.in2000.team4.data.weather.datasource.NowcastDataSource
-import no.uio.ifi.in2000.team4.data.weather.dto.ForecastEntry
 import no.uio.ifi.in2000.team4.data.weather.model.PrecipitationPoint
 import no.uio.ifi.in2000.team4.data.weather.model.WeatherDataPoint
 import no.uio.ifi.in2000.team4.data.weather.model.WeatherSymbolCode
@@ -70,7 +69,7 @@ class WeatherRepository @Inject constructor(
         return getLocationForecast(coordinates)
     }
 
-    private fun mapEntryToWeatherDataPoint(entry: ForecastEntry): WeatherDataPoint? {
+    private fun mapEntryToWeatherDataPoint(entry: ForecastEntryDto): WeatherDataPoint? {
         val details = entry.data.instant.details
         val temperature = details.airTemperature ?: return null
 
@@ -86,7 +85,7 @@ class WeatherRepository @Inject constructor(
         )
     }
 
-    private fun extractSymbolCode(entry: ForecastEntry): WeatherSymbolCode? {
+    private fun extractSymbolCode(entry: ForecastEntryDto): WeatherSymbolCode? {
         return entry.data.next1Hours?.summary?.symbolCode
             ?: entry.data.next6Hours?.summary?.symbolCode
             ?: entry.data.next12Hours?.summary?.symbolCode
