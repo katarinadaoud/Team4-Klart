@@ -37,8 +37,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
 import no.uio.ifi.in2000.team4.R
 import no.uio.ifi.in2000.team4.data.alerts.models.dtos.WeatherAlert
 import no.uio.ifi.in2000.team4.data.weather.model.WeatherSymbolCode
@@ -61,7 +61,7 @@ fun HomeScreen(
     modifier: Modifier = Modifier,
     onOpenWindMap: () -> Unit = {},
     onOpenPrecipitationMap: () -> Unit = {},
-    viewModel: HomeScreenViewModel = viewModel()
+    viewModel: HomeScreenViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val location by viewModel.location.collectAsStateWithLifecycle()

@@ -1,8 +1,8 @@
 package no.uio.ifi.in2000.team4.data.geocoding
 
+import no.uio.ifi.in2000.team4.core.model.Coordinates
 import no.uio.ifi.in2000.team4.data.geocoding.dto.PhotonFeatureDto
 import no.uio.ifi.in2000.team4.data.geocoding.models.Place
-import no.uio.ifi.in2000.team4.core.model.Coordinates
 import javax.inject.Inject
 
 interface LocationRepositoryInterface {
@@ -10,8 +10,9 @@ interface LocationRepositoryInterface {
     suspend fun reverseGeocode(location: Coordinates): Place?
 }
 
-class LocationRepository @Inject constructor() : LocationRepositoryInterface {
-    private val photonDatasource: PhotonDatasourceInterface = PhotonDatasource()
+class LocationRepository @Inject constructor(
+    private val photonDatasource: PhotonDatasourceInterface
+) : LocationRepositoryInterface {
     override suspend fun searchLocations(location: String): List<Place> {
         val photonResponses = photonDatasource.searchAddress(location)
 

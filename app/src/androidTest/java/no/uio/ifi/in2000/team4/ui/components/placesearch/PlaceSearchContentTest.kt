@@ -5,12 +5,12 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import no.uio.ifi.in2000.team4.core.model.Coordinates
 import no.uio.ifi.in2000.team4.data.geocoding.models.Place
 import no.uio.ifi.in2000.team4.data.query.QueryState
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.maplibre.android.geometry.LatLng
 
 @RunWith(AndroidJUnit4::class)
 class PlaceSearchContentTest {
@@ -18,7 +18,7 @@ class PlaceSearchContentTest {
     val rule = createComposeRule()
 
     val place =
-        { name: String -> Place(type = "", name = name, coordinates = LatLng(0.0, 0.0)) }
+        { name: String -> Place(type = "", name = name, coordinates = Coordinates(0.0, 0.0)) }
 
     @Test
     fun content_updatesTerm() {

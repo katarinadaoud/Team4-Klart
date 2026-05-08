@@ -1,12 +1,13 @@
 package no.uio.ifi.in2000.team4.data.geocoding
 
+import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.request.get
 import io.ktor.client.request.parameter
 import io.ktor.http.HttpStatusCode
-import no.uio.ifi.in2000.team4.data.geocoding.dto.PhotonResponseDto
-import no.uio.ifi.in2000.team4.data.network.KtorClient.client
 import no.uio.ifi.in2000.team4.core.model.Coordinates
+import no.uio.ifi.in2000.team4.data.geocoding.dto.PhotonResponseDto
+import javax.inject.Inject
 
 interface PhotonDatasourceInterface {
     suspend fun searchAddress(
@@ -19,7 +20,9 @@ interface PhotonDatasourceInterface {
     ): PhotonResponseDto
 }
 
-class PhotonDatasource : PhotonDatasourceInterface {
+class PhotonDatasource @Inject constructor(
+    private val client: HttpClient
+) : PhotonDatasourceInterface {
     override suspend fun searchAddress(
         address: String,
         locationBias: Coordinates?

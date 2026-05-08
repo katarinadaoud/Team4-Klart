@@ -2,17 +2,18 @@ package no.uio.ifi.in2000.team4.ui.components.placesearch
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import no.uio.ifi.in2000.team4.data.geocoding.LocationRepository
 import no.uio.ifi.in2000.team4.data.geocoding.LocationRepositoryInterface
 import no.uio.ifi.in2000.team4.data.geocoding.models.Place
 import no.uio.ifi.in2000.team4.data.query.Query
 import no.uio.ifi.in2000.team4.data.query.QueryState
+import javax.inject.Inject
 
 data class PlaceSearchState(
     val term: String = "",
@@ -20,8 +21,10 @@ data class PlaceSearchState(
     val results: QueryState<List<Place>> = QueryState.Loading
 )
 
-class PlaceSearchModalViewModel(
-    private val locationRepository: LocationRepositoryInterface = LocationRepository()
+
+@HiltViewModel
+class PlaceSearchModalViewModel @Inject constructor(
+    private val locationRepository: LocationRepositoryInterface
 ) : ViewModel() {
     private val _state = MutableStateFlow(PlaceSearchState())
     val state: StateFlow<PlaceSearchState> = _state.asStateFlow()

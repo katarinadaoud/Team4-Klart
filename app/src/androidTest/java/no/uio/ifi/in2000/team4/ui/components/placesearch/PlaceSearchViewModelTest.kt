@@ -9,6 +9,7 @@ import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
+import no.uio.ifi.in2000.team4.core.model.Coordinates
 import no.uio.ifi.in2000.team4.data.geocoding.LocationRepositoryInterface
 import no.uio.ifi.in2000.team4.data.geocoding.models.Place
 import no.uio.ifi.in2000.team4.data.query.QueryState
@@ -17,7 +18,6 @@ import org.junit.Test
 import org.junit.rules.TestWatcher
 import org.junit.runner.Description
 import org.junit.runner.RunWith
-import org.maplibre.android.geometry.LatLng
 
 @RunWith(AndroidJUnit4::class)
 class PlaceSearchViewModelTest {
@@ -59,7 +59,7 @@ class PlaceSearchViewModelTest {
 
 class FakeLocationRepository : LocationRepositoryInterface {
     val place =
-        { name: String -> Place(type = "", name = name, coordinates = LatLng(0.0, 0.0)) }
+        { name: String -> Place(type = "", name = name, coordinates = Coordinates(0.0, 0.0)) }
 
     override suspend fun searchLocations(location: String): List<Place> {
         if (location == "whoville") {
@@ -72,7 +72,7 @@ class FakeLocationRepository : LocationRepositoryInterface {
         )
     }
 
-    override suspend fun reverseGeocode(location: LatLng): Place? {
+    override suspend fun reverseGeocode(location: Coordinates): Place? {
         throw Exception("Not implemented")
     }
 }

@@ -2,6 +2,7 @@ package no.uio.ifi.in2000.team4.ui.components.widgets
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -13,14 +14,13 @@ import no.uio.ifi.in2000.team4.R
 import no.uio.ifi.in2000.team4.core.model.Coordinates
 import no.uio.ifi.in2000.team4.data.query.Query
 import no.uio.ifi.in2000.team4.data.query.QueryState
-import no.uio.ifi.in2000.team4.data.weather.datasource.ForecastDataSource
-import no.uio.ifi.in2000.team4.data.weather.datasource.NowcastDataSource
 import no.uio.ifi.in2000.team4.data.weather.model.WeatherDataPoint
 import no.uio.ifi.in2000.team4.data.weather.repository.SunEvent
 import no.uio.ifi.in2000.team4.data.weather.repository.SunpositionRepository
 import no.uio.ifi.in2000.team4.data.weather.repository.WeatherRepository
 import java.time.Instant
 import java.time.ZoneId
+import javax.inject.Inject
 
 sealed interface UiText {
     data class DynamicString(val value: String) : UiText
@@ -47,13 +47,11 @@ data class DayForecastUiState(
 
 // --- VIEWMODEL ---
 
-class DayForecastWidgetViewModel : ViewModel() {
-    private val weatherRepository = WeatherRepository(
-        nowcastDataSource = NowcastDataSource(), // Tmp. solution until weather classes are refactored
-        forecastDataSource = ForecastDataSource()
-    )
-    private val sunpositionRepository = SunpositionRepository()
-
+@HiltViewModel
+class DayForecastWidgetViewModel @Inject constructor(
+    private val weatherRepository: WeatherRepository,
+    private val sunpositionRepository: SunpositionRepository
+) : ViewModel() {
     private val _uiState = MutableStateFlow(DayForecastUiState())
     val uiState: StateFlow<DayForecastUiState> = _uiState.asStateFlow()
 

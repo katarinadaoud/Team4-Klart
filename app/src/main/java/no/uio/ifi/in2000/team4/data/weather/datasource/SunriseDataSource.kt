@@ -1,16 +1,19 @@
 package no.uio.ifi.in2000.team4.data.weather.datasource
 
+import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.request.get
 import io.ktor.client.request.parameter
 import no.uio.ifi.in2000.team4.core.model.Coordinates
 import no.uio.ifi.in2000.team4.core.model.reducePrecision
-import no.uio.ifi.in2000.team4.data.network.KtorClient.client
 import no.uio.ifi.in2000.team4.data.weather.dto.SunriseResponseDto
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
+import javax.inject.Inject
 
-class SunriseDataSource {
+class SunriseDataSource @Inject constructor(
+    private val client: HttpClient
+) {
 
     suspend fun getSunriseData(
         coordinates: Coordinates,

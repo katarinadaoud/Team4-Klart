@@ -2,6 +2,7 @@ package no.uio.ifi.in2000.team4.ui.components.widgets
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -15,6 +16,7 @@ import no.uio.ifi.in2000.team4.data.query.Query
 import no.uio.ifi.in2000.team4.data.query.QueryState
 import java.time.Instant
 import java.time.ZoneId
+import javax.inject.Inject
 
 
 data class FixedWidgetUiModel(
@@ -28,8 +30,10 @@ data class FixedWidgetUiState(
 )
 
 
-class FixedWidgetViewModel : ViewModel() {
-    private val locationRepository = LocationRepository()
+@HiltViewModel
+class FixedWidgetViewModel @Inject constructor(
+    private val locationRepository: LocationRepository
+) : ViewModel() {
 
     private val _uiState = MutableStateFlow(FixedWidgetUiState())
     val uiState: StateFlow<FixedWidgetUiState> = _uiState.asStateFlow()

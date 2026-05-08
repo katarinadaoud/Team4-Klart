@@ -25,8 +25,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
 import no.uio.ifi.in2000.team4.R
 import no.uio.ifi.in2000.team4.core.model.Coordinates
 import no.uio.ifi.in2000.team4.data.query.QueryState
@@ -62,7 +62,7 @@ class DayForecastWidget : Widget {
         modifier: Modifier,
         location: Coordinates,
         referenceTime: Instant,
-        viewModel: DayForecastWidgetViewModel = viewModel()
+        viewModel: DayForecastWidgetViewModel = hiltViewModel()
     ) {
         val timelineState by viewModel.timelineState.collectAsStateWithLifecycle()
 

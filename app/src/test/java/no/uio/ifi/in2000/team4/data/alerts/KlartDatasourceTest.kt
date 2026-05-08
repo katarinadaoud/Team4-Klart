@@ -19,7 +19,7 @@ class KlartDatasourceTest {
         val klartDatasource = KlartDatasource(mockedClient())
 
         val response = klartDatasource.getAlerts()
-        assert(response.alerts.size == 1 && response.alerts[0].sender == "LHMS")
+        assert(response.alerts.size == 1 && response.alerts[0].sender == "chmi@chmi.cz")
     }
 
     @Test
@@ -35,42 +35,48 @@ class KlartDatasourceTest {
         val mockEngine = MockEngine { request ->
             respond(
                 content = ByteReadChannel(
-                    """{
-                        "alerts": [
-                          {
-                            "id": "2.49.0.0.440.0.LT.260404144244__000",
-                            "countryCode": "LT",
-                            "sender": "LHMS",
-                            "sent": "2026-04-04T14:42:44+03:00",
-                            "effective": {
-                              "from": "2026-04-04T14:42:40+03:00",
-                              "to": "2026-04-04T20:29:59+03:00"
-                            },
-                            "level": "moderate",
-                            "type": "Wind",
-                            "categories": ["Met"],
-                            "title": "Wind",
-                            "description": "Tomorrow, from first part of day southwest, west wind gusts gale 15 to 20 m/s.",
-                            "instructions": "Ship loading may be restricted in the sea port.",
-                            "impacts": [],
-                            "link": null,
-                            "area": {
-                              "geometry": {
-                                "coordinates": [],
-                                "crs": {
-                                  "properties": { "name": "EPSG:4326" },
-                                  "type": "name"
-                                },
-                                "type": "MultiPolygon"
-                              },
-                              "properties": { "uuid": "f95e44fd-179c-47ad-b598-c0c3353c3f89" },
-                              "type": "Feature"
-                            },
-                            "areaNames": []
-                          }
-                        ],
-                        "areas": {}
-                    }"""
+                    """
+                            {
+                              "alerts": [
+                                {
+                                  "countryCode": "cz",
+                                  "code": ["SIVS:CHMI/111/89/2018"],
+                                  "identifier": "2.49.0.0.203.0.CZ.260508083138.XOCZ55_OKOL_000092",
+                                  "category": ["Met"],
+                                  "sender": "chmi@chmi.cz",
+                                  "senderName": "CHMI, Štefan Handžák",
+                                  "sent": "2026-05-08T10:31:38+02:00",
+                                  "references": null,
+                                  "valid": {
+                                    "from": "2026-05-08T10:25:55+02:00",
+                                    "to": "2026-05-10T23:59:59+02:00"
+                                  },
+                                  "title": {
+                                    "short": "Forest Fire",
+                                    "long": null
+                                  },
+                                  "urgency": "Immediate",
+                                  "severity": "Moderate",
+                                  "certainty": "Likely",
+                                  "responseType": ["Avoid"],
+                                  "type": "ForestFire",
+                                  "level": "Moderate",
+                                  "impacts": [],
+                                  "description": "Risk of fire.",
+                                  "instruction": "Do not make fires in the country. Do not smoke or use open fire in the country.",
+                                  "web": "https://www.firerisk.cz/",
+                                  "contact": null,
+                                  "areas": [
+                                    {
+                                      "name": "Olomoucký kraj (Konice, Prostějov, Přerov)",
+                                      "ids": ["CZ07103", "CZ07108", "CZ07109"]
+                                    }
+                                  ]
+                                }
+                              ],
+                              "areas": {}
+                            }
+                    """.trimIndent()
                 ),
                 status = HttpStatusCode.OK,
                 headers = headersOf(HttpHeaders.ContentType, "application/json")
