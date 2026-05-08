@@ -1,5 +1,6 @@
 package no.uio.ifi.in2000.team4.data.weather.mapper
 
+import no.uio.ifi.in2000.team4.core.utils.toInstantOrNull
 import no.uio.ifi.in2000.team4.data.weather.dto.NowcastResponseDto
 import no.uio.ifi.in2000.team4.data.weather.model.CurrentCondition
 import no.uio.ifi.in2000.team4.data.weather.model.Measurement
@@ -12,8 +13,8 @@ import java.time.Instant
 
 fun NowcastResponseDto.toDomain(): Nowcast? {
     val meta = properties.meta ?: return null
-    val updatedAt = Instant.parse(meta.updatedAt)
     val units = meta.units
+    val updatedAt = meta.updatedAt.toInstantOrNull() ?: return null
 
     if (properties.timeseries.isEmpty()) return null
 
@@ -52,8 +53,9 @@ fun NowcastResponseDto.toDomain(): Nowcast? {
     return Nowcast(
         altitude = altitudeFromResponse ?: 0.0,
         updatedAt = updatedAt,
+//        expiresAt = // TODO: Add expires after adding header to datasource response
         nextHour = nextHour,
         currentCondition = currentCondition,
-        precipitationNext90Minutes = precipitationPoints
+        precipitationNext90Minutes = precipitationPoints,
     )
 }
