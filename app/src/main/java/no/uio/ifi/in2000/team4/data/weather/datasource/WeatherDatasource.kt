@@ -1,42 +1,44 @@
 package no.uio.ifi.in2000.team4.data.weather.datasource
 
+import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.request.get
 import io.ktor.client.request.parameter
-import io.ktor.client.statement.HttpResponse
-import io.ktor.http.HttpHeaders
 import no.uio.ifi.in2000.team4.core.model.Coordinates
 import no.uio.ifi.in2000.team4.core.model.reducePrecision
-import no.uio.ifi.in2000.team4.core.utils.convertRfcDateTimeToInstant
-import no.uio.ifi.in2000.team4.data.network.KtorClient.client
 import no.uio.ifi.in2000.team4.data.weather.dto.ForecastResponseDto
 import no.uio.ifi.in2000.team4.data.weather.dto.NowcastResponseDto
 import no.uio.ifi.in2000.team4.data.weather.dto.SunriseResponseDto
-import no.uio.ifi.in2000.team4.data.weather.dto.TextForecastResponseDto
-import java.time.Instant
+import java.time.LocalDate
 import javax.inject.Inject
 
-class WeatherDatasource @Inject constructor (
-    // Add ktor client after refactor
-) {
+interface WeatherDatasource {
+    suspend fun fetchForecast(coordinates: Coordinates): ForecastResponseDto
+    suspend fun fetchNowcast(coordinates: Coordinates): NowcastResponseDto
+    suspend fun fetchSunrise(coordinates: Coordinates, date: LocalDate): SunriseResponseDto
+//    suspend fun fetchTextForecast(coordinates: Coordinates): TextForecastResponseDto
+}
+
+class WeatherDatasourceImpl @Inject constructor (
+    private val client: HttpClient
+): WeatherDatasource {
     private val forecastCompletePath = "/locationforecast/2.0/complete"
     private val nowcastPath = "/nowcast/2.0/complete"
     private val sunrisePath = "/sunrise/3.0/sun"
     private val textForecastPath = "/textforecast/3.0/landoverview"
 
-    suspend fun fetchForecast(coordinates: Coordinates): ForecastResponseDto =
+    override suspend fun fetchForecast(coordinates: Coordinates): ForecastResponseDto =
         fetchWeatherData(coordinates, forecastCompletePath)
 
-    suspend fun fetchNowcast(coordinates: Coordinates): NowcastResponseDto =
+    override suspend fun fetchNowcast(coordinates: Coordinates): NowcastResponseDto =
         fetchWeatherData(coordinates, nowcastPath)
 
-    suspend fun fetchSunrise(coordinates: Coordinates, date: String? = null): SunriseResponseDto =
-        fetchWeatherData(coordinates, sunrisePath, date)
+    override suspend fun fetchSunrise(coordinates: Coordinates, date: LocalDate): SunriseResponseDto =
+        fetchWeatherData(coordinates, sunrisePath, date.toString())
 
-    suspend fun fetchTextForecast(coordinates: Coordinates): TextForecastResponseDto =
-        fetchWeatherData(coordinates, textForecastPath)
+//    suspend fun fetchTextForecast(coordinates: Coordinates): TextForecastResponseDto =
+//        fetchWeatherData(coordinates, textForecastPath)
 
-    // TODO: Return header and body in a bundle or something?
     private suspend inline fun <reified T> fetchWeatherData(
         coordinates: Coordinates,
         path: String,
