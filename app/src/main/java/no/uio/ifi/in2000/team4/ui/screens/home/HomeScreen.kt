@@ -15,14 +15,10 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -40,18 +36,12 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import no.uio.ifi.in2000.team4.R
-import no.uio.ifi.in2000.team4.data.alerts.models.dtos.WeatherAlert
 import no.uio.ifi.in2000.team4.data.weather.model.WeatherSymbolCode
 import no.uio.ifi.in2000.team4.ui.components.placesearch.PlaceSearchModal
-import no.uio.ifi.in2000.team4.ui.screens.alerts.components.WeatherAlertCard
-import no.uio.ifi.in2000.team4.ui.screens.alerts.components.WeatherAlertCardVariant
-import no.uio.ifi.in2000.team4.ui.screens.home.components.AlertCard
 import no.uio.ifi.in2000.team4.ui.screens.home.components.CitySelector
 import no.uio.ifi.in2000.team4.ui.screens.home.components.CurrentWeatherHeader
-import no.uio.ifi.in2000.team4.ui.screens.home.components.HourlyForecastCard
-import no.uio.ifi.in2000.team4.ui.screens.home.components.TenDayForecastCard
 import no.uio.ifi.in2000.team4.ui.theme.AppTheme
-import no.uio.ifi.in2000.team4.ui.widgets.WidgetFrame
+import no.uio.ifi.in2000.team4.ui.widgets.Widget
 
 private val LOCATION_SUMMARY_HEIGHT = 72.dp
 
@@ -66,7 +56,6 @@ fun HomeScreen(
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val location by viewModel.location.collectAsStateWithLifecycle()
     var placeSearchActive by remember { mutableStateOf(false) }
-    var selectedAlert by remember { mutableStateOf<WeatherAlert?>(null) }
 
     if (placeSearchActive) {
         PlaceSearchModal(
@@ -155,19 +144,11 @@ fun HomeScreen(
                 }
 
                 item(key = "hourly") {
-                    WidgetFrame {
-                        HourlyForecastCard(
-                            hourlyItems = uiState.hourlyItems,
-                        )
-                    }
+                    Widget.HOURLY_FORECAST.content(Modifier, "home-hourly", location)
                 }
 
                 item(key = "daily") {
-                    WidgetFrame {
-                        TenDayForecastCard(
-                            dailyForecast = uiState.dailyForecast,
-                        )
-                    }
+                    Widget.TEN_DAY_FORECAST.content(Modifier, "home-daily", location)
                 }
 
                 item {
@@ -212,18 +193,12 @@ fun HomeScreen(
 //                    )
 //                }
 
-                if (uiState.alerts.isNotEmpty()) {
-                    item(key = "alerts") {
-                        AlertCard(
-                            alerts = uiState.alerts,
-                            onClick = { selectedAlert = it },
-                            headerPushPx = 0f,
-                            headerAlpha = 1f,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(horizontal = 20.dp),
-                        )
-                    }
+                item(key = "alerts") {
+                    Widget.ALERTS.content(
+                        Modifier.fillMaxWidth().padding(horizontal = 20.dp),
+                        "home-alerts",
+                        location,
+                    )
                 }
             }
 
@@ -240,24 +215,6 @@ fun HomeScreen(
         }
     }
 
-    val alert = selectedAlert
-    if (alert != null) {
-        val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = false)
-        ModalBottomSheet(
-            onDismissRequest = { selectedAlert = null },
-            sheetState = sheetState,
-        ) {
-            WeatherAlertCard(
-                alert = alert,
-                variant = WeatherAlertCardVariant.Detailed,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .verticalScroll(rememberScrollState())
-                    .padding(horizontal = 16.dp)
-                    .padding(bottom = 32.dp),
-            )
-        }
-    }
 }
 
 @Composable

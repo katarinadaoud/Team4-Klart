@@ -1,4 +1,4 @@
-package no.uio.ifi.in2000.team4.ui.screens.home.components
+package no.uio.ifi.in2000.team4.ui.widgets.weather.hourlyForecast
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -10,6 +10,8 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -17,29 +19,53 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.sebaslogen.resaca.hilt.hiltViewModelScoped
 import no.uio.ifi.in2000.team4.R
+import no.uio.ifi.in2000.team4.core.model.Coordinates
 import no.uio.ifi.in2000.team4.data.weather.model.WeatherSymbolCode
 import no.uio.ifi.in2000.team4.ui.components.WeatherSymbol
-import no.uio.ifi.in2000.team4.ui.screens.home.HourlyItem
 import no.uio.ifi.in2000.team4.ui.theme.AppTheme
+import no.uio.ifi.in2000.team4.ui.widgets.WidgetFrame
 
 @Composable
-fun HourlyForecastCard(modifier: Modifier = Modifier, hourlyItems: List<HourlyItem>) {
+fun HourlyForecastWidget(
+    modifier: Modifier = Modifier,
+    key: String,
+    location: Coordinates,
+) {
+    val viewModel: HourlyForecastViewModel = hiltViewModelScoped(key)
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+
+    LaunchedEffect(location) {
+        viewModel.updateLocation(location)
+    }
+
+    WidgetFrame(modifier = modifier) {
+        HourlyForecastWidgetContent(items = uiState.items)
+    }
+}
+
+@Composable
+fun HourlyForecastWidgetContent(
+    items: List<HourlyItem>,
+    modifier: Modifier = Modifier,
+) {
     LazyRow(
         modifier = modifier
             .fillMaxWidth()
             .padding(start = 6.dp),
-        horizontalArrangement = Arrangement.spacedBy(26.dp)
+        horizontalArrangement = Arrangement.spacedBy(26.dp),
     ) {
         items(
-            items = hourlyItems,
+            items = items,
             key = { item ->
                 when (item) {
                     is HourlyItem.Weather -> "w-${item.label}"
                     is HourlyItem.Sunrise -> "sr-${item.time}"
                     is HourlyItem.Sunset -> "ss-${item.time}"
                 }
-            }
+            },
         ) { item ->
             when (item) {
                 is HourlyItem.Weather -> WeatherCellSlot(item)
@@ -48,7 +74,7 @@ fun HourlyForecastCard(modifier: Modifier = Modifier, hourlyItems: List<HourlyIt
                     icon = {
                         WeatherSymbol(
                             modifier = Modifier.size(28.dp),
-                            symbol = WeatherSymbolCode.CLEARSKY_DAY
+                            symbol = WeatherSymbolCode.CLEARSKY_DAY,
                         )
                     },
                     value = stringResource(R.string.home_sunrise),
@@ -60,7 +86,7 @@ fun HourlyForecastCard(modifier: Modifier = Modifier, hourlyItems: List<HourlyIt
                     icon = {
                         WeatherSymbol(
                             modifier = Modifier.size(28.dp),
-                            symbol = WeatherSymbolCode.CLEARSKY_NIGHT
+                            symbol = WeatherSymbolCode.CLEARSKY_NIGHT,
                         )
                     },
                     value = stringResource(R.string.home_sunset),
@@ -101,7 +127,7 @@ private fun HourlyCell(
     label: String,
     icon: @Composable () -> Unit,
     value: String,
-    description: String
+    description: String,
 ) {
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -109,13 +135,13 @@ private fun HourlyCell(
         modifier = Modifier
             .semantics(mergeDescendants = true) {
                 contentDescription = description
-            }
+            },
     ) {
         Text(
             text = label,
             style = MaterialTheme.typography.bodyMedium,
             textAlign = TextAlign.Center,
-            color = AppTheme.weather.onCard
+            color = AppTheme.weather.onCard,
         )
 
         icon()
@@ -124,7 +150,7 @@ private fun HourlyCell(
             text = value,
             style = MaterialTheme.typography.bodyMedium,
             textAlign = TextAlign.Center,
-            color = AppTheme.weather.onCard
+            color = AppTheme.weather.onCard,
         )
     }
 }

@@ -246,4 +246,10 @@
     <string name="weather_symbol_fog">Tåke</string>
     <string name="default_location_name">Oslo</string>
     <string name="last_updated">Oppdatert: %1$s</string>
+
+    <!-- Widgets -->
+    <string name="widget_day_forecast_name">24-timersvarsel</string>
+    <string name="widget_hourly_forecast_name">Timesvarsel</string>
+    <string name="widget_ten_day_forecast_name">10-dagersvarsel</string>
+    <string name="widget_alerts_name">Farevarsler</string>
 </resources>

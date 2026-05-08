@@ -1,4 +1,4 @@
-package no.uio.ifi.in2000.team4.ui.screens.home.components
+package no.uio.ifi.in2000.team4.ui.widgets.weather.alerts
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -15,26 +15,41 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.WarningAmber
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.sebaslogen.resaca.hilt.hiltViewModelScoped
 import no.uio.ifi.in2000.team4.R
+import no.uio.ifi.in2000.team4.core.model.Coordinates
 import no.uio.ifi.in2000.team4.data.alerts.models.dtos.WeatherAlert
+import no.uio.ifi.in2000.team4.ui.screens.alerts.components.WeatherAlertCard
+import no.uio.ifi.in2000.team4.ui.screens.alerts.components.WeatherAlertCardVariant
 import no.uio.ifi.in2000.team4.ui.screens.alerts.components.alertWarningIcon
 import no.uio.ifi.in2000.team4.ui.screens.alerts.components.composeColor
 import no.uio.ifi.in2000.team4.ui.theme.AppTheme
+import no.uio.ifi.in2000.team4.ui.widgets.WidgetFrame
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -42,12 +57,66 @@ import java.util.Locale
 
 private val HEADER_HEIGHT = 45.dp
 
+/**
+ * Weather alerts widget. Owns its own bottom-sheet detail view because the
+ * widget contract has no event slot — keeps the widget self-contained.
+ *
+ * Renders a zero-size placeholder when there are no alerts so screen
+ * iteration stays uniform without leaking empty card chrome.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-internal fun AlertCard(
+fun AlertsWidget(
+    modifier: Modifier = Modifier,
+    key: String,
+    location: Coordinates,
+) {
+    val viewModel: AlertsWidgetViewModel = hiltViewModelScoped(key)
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+
+    LaunchedEffect(location) {
+        viewModel.updateLocation(location)
+    }
+
+    val alerts = uiState.alerts
+    if (alerts.isEmpty()) {
+        Box(modifier = modifier.size(0.dp))
+        return
+    }
+
+    var selectedAlert by remember { mutableStateOf<WeatherAlert?>(null) }
+
+    WidgetFrame(modifier = modifier) {
+        AlertsWidgetContent(
+            alerts = alerts,
+            onClick = { selectedAlert = it },
+        )
+    }
+
+    val active = selectedAlert
+    if (active != null) {
+        val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = false)
+        ModalBottomSheet(
+            onDismissRequest = { selectedAlert = null },
+            sheetState = sheetState,
+        ) {
+            WeatherAlertCard(
+                alert = active,
+                variant = WeatherAlertCardVariant.Detailed,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = 16.dp)
+                    .padding(bottom = 32.dp),
+            )
+        }
+    }
+}
+
+@Composable
+fun AlertsWidgetContent(
     alerts: List<WeatherAlert>,
     onClick: (WeatherAlert) -> Unit,
-    headerPushPx: Float,
-    headerAlpha: Float = 1f,
     modifier: Modifier = Modifier,
 ) {
     val primary = alerts.firstOrNull() ?: return
@@ -56,16 +125,14 @@ internal fun AlertCard(
     val levelLabel = stringResource(primary.level.labelRes)
     val levelCode = primary.level.code
 
-    Box(modifier = Modifier.fillMaxWidth()) {
+    Box(modifier = modifier.fillMaxWidth()) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(top = HEADER_HEIGHT)
-                .background(AppTheme.weather.cardBackground),
+                .background(AppTheme.weather.cardBackground)
+                .clickable { onClick(primary) },
         ) {
-            // Vertical danger-level ribbon: matches yr.no's level palette
-            // and gives the card an unmistakable "yellow / orange / red"
-            // read at a glance.
             Box(
                 modifier = Modifier
                     .width(6.dp)
@@ -86,11 +153,7 @@ internal fun AlertCard(
                     )
                     Spacer(Modifier.width(12.dp))
                     Column(modifier = Modifier.weight(1f)) {
-                        DangerLevelChip(
-                            color = accent,
-                            label = levelLabel,
-                            code = levelCode,
-                        )
+                        DangerLevelChip(color = accent, label = levelLabel, code = levelCode)
                         Spacer(Modifier.height(4.dp))
                         Text(
                             text = primary.title.short,
@@ -120,18 +183,12 @@ internal fun AlertCard(
                         R.string.home_alert_started,
                         formatStartTime(primary.valid.from),
                     ),
-                    style = TextStyle(
-                        fontSize = 12.sp,
-                        color = AppTheme.weather.onCardMuted,
-                    ),
+                    style = TextStyle(fontSize = 12.sp, color = AppTheme.weather.onCardMuted),
                 )
 
                 Text(
                     text = primary.senderName,
-                    style = TextStyle(
-                        fontSize = 12.sp,
-                        color = AppTheme.weather.onCardMuted,
-                    ),
+                    style = TextStyle(fontSize = 12.sp, color = AppTheme.weather.onCardMuted),
                 )
 
                 if (alerts.size > 1) {
@@ -148,7 +205,7 @@ internal fun AlertCard(
             }
         }
 
-        AlertHeader(headerPushPx = headerPushPx, headerAlpha = headerAlpha)
+        AlertHeader()
     }
 }
 
@@ -195,24 +252,16 @@ private fun DangerLevelChip(
 }
 
 @Composable
-private fun AlertHeader(headerPushPx: Float, headerAlpha: Float) {
+private fun AlertHeader() {
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .graphicsLayer { translationY = headerPushPx }
             .background(AppTheme.weather.cardBackground),
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(6.dp),
-            modifier = Modifier
-                .alpha(headerAlpha)
-                .padding(
-                    start = 16.dp,
-                    end = 16.dp,
-                    top = 16.dp,
-                    bottom = 12.dp,
-                ),
+            modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 12.dp),
         ) {
             Icon(
                 imageVector = Icons.Filled.WarningAmber,
@@ -230,11 +279,7 @@ private fun AlertHeader(headerPushPx: Float, headerAlpha: Float) {
                 ),
             )
         }
-        HorizontalDivider(
-            color = AppTheme.weather.divider,
-            thickness = 0.5.dp,
-            modifier = Modifier.alpha(headerAlpha),
-        )
+        HorizontalDivider(color = AppTheme.weather.divider, thickness = 0.5.dp)
     }
 }
 

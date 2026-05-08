@@ -252,6 +252,12 @@
     <string name="weather_symbol_snowandthunder">Snow and thunder</string>
     <string name="weather_symbol_heavysnowandthunder">Heavy snow and thunder</string>
     <string name="weather_symbol_fog">Fog</string>
+
+    <!-- Widgets -->
+    <string name="widget_day_forecast_name">24 Hour Forecast</string>
+    <string name="widget_hourly_forecast_name">Hourly Forecast</string>
+    <string name="widget_ten_day_forecast_name">10 Day Forecast</string>
+    <string name="widget_alerts_name">Weather Alerts</string>
     <string name="default_location_name">Oslo</string>
     <string name="last_updated">Updated: %1$s</string>
 </resources>

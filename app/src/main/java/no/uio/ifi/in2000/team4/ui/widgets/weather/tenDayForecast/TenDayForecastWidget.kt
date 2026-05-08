@@ -1,4 +1,4 @@
-package no.uio.ifi.in2000.team4.ui.screens.home.components
+package no.uio.ifi.in2000.team4.ui.widgets.weather.tenDayForecast
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Box
@@ -17,6 +17,8 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
@@ -31,27 +33,47 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.sebaslogen.resaca.hilt.hiltViewModelScoped
 import no.uio.ifi.in2000.team4.R
+import no.uio.ifi.in2000.team4.core.model.Coordinates
 import no.uio.ifi.in2000.team4.ui.components.WeatherSymbol
-import no.uio.ifi.in2000.team4.ui.screens.home.DailyForecast
 import no.uio.ifi.in2000.team4.ui.theme.AppTheme
+import no.uio.ifi.in2000.team4.ui.widgets.WidgetFrame
 import java.time.LocalDate
 import java.util.Locale
 import java.time.format.TextStyle as JavaTextStyle
 
 @Composable
-internal fun TenDayForecastCard(
+fun TenDayForecastWidget(
     modifier: Modifier = Modifier,
-    dailyForecast: List<DailyForecast>,
+    key: String,
+    location: Coordinates,
 ) {
-    val displayDays = dailyForecast.take(10)
+    val viewModel: TenDayForecastViewModel = hiltViewModelScoped(key)
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+
+    LaunchedEffect(location) {
+        viewModel.updateLocation(location)
+    }
+
+    WidgetFrame(modifier = modifier) {
+        TenDayForecastWidgetContent(days = uiState.days)
+    }
+}
+
+@Composable
+fun TenDayForecastWidgetContent(
+    days: List<DailyForecast>,
+    modifier: Modifier = Modifier,
+) {
+    val displayDays = days.take(10)
     val globalLow = displayDays.minOfOrNull { it.lowTemp } ?: 0
     val globalHigh = displayDays.maxOfOrNull { it.highTemp } ?: 1
 
     Box(modifier = Modifier.fillMaxWidth()) {
         Column(
-            modifier = modifier
-                .fillMaxWidth()
+            modifier = modifier.fillMaxWidth(),
         ) {
             displayDays.forEachIndexed { index, daily ->
                 DailyForecastRow(
@@ -68,14 +90,13 @@ internal fun TenDayForecastCard(
     }
 }
 
-
 @Composable
 private fun DailyForecastRow(
     daily: DailyForecast,
     isToday: Boolean,
     globalLow: Int,
     globalHigh: Int,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
 ) {
     val locale = Locale.getDefault()
     val dayLabel = if (isToday) {
@@ -100,7 +121,7 @@ private fun DailyForecastRow(
             daily.lowTemp,
             daily.highTemp,
             daily.windSpeed,
-            symbolName
+            symbolName,
         )
     } else {
         stringResource(
@@ -108,7 +129,7 @@ private fun DailyForecastRow(
             dayLabelAccessible,
             daily.lowTemp,
             daily.highTemp,
-            symbolName
+            symbolName,
         )
     }
 
@@ -119,19 +140,19 @@ private fun DailyForecastRow(
             .semantics(mergeDescendants = true) {
                 contentDescription = rowDescription
             },
-        verticalAlignment = Alignment.CenterVertically
+        verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
             text = dayLabel,
             style = MaterialTheme.typography.bodyLarge,
             color = AppTheme.weather.onCard,
-            modifier = Modifier.width(64.dp)
+            modifier = Modifier.width(64.dp),
         )
 
         if (daily.weatherSymbol != null) {
             WeatherSymbol(
                 modifier = Modifier.size(28.dp),
-                symbol = daily.weatherSymbol
+                symbol = daily.weatherSymbol,
             )
         } else {
             Spacer(Modifier.size(28.dp))
@@ -145,14 +166,14 @@ private fun DailyForecastRow(
                 imageVector = Icons.Filled.Air,
                 contentDescription = null,
                 tint = AppTheme.weather.onCardMuted,
-                modifier = Modifier.size(20.dp)
+                modifier = Modifier.size(20.dp),
             )
             Spacer(Modifier.width(2.dp))
             Text(
                 text = stringResource(R.string.home_wind_speed_short, daily.windSpeed),
                 style = MaterialTheme.typography.bodyMedium,
                 color = AppTheme.weather.onCardMuted,
-                modifier = Modifier.width(48.dp)
+                modifier = Modifier.width(48.dp),
             )
         }
 
@@ -163,7 +184,7 @@ private fun DailyForecastRow(
             style = MaterialTheme.typography.bodyLarge,
             color = AppTheme.weather.onCardMuted,
             textAlign = TextAlign.End,
-            modifier = Modifier.width(30.dp)
+            modifier = Modifier.width(30.dp),
         )
 
         Spacer(Modifier.width(6.dp))
@@ -173,10 +194,10 @@ private fun DailyForecastRow(
             highTemp = daily.highTemp,
             globalLow = globalLow,
             globalHigh = globalHigh,
-            currentTemp = if (isToday) 14 else null, // TODO: Current temp should be available here
+            currentTemp = if (isToday) 14 else null,
             modifier = Modifier
                 .width(80.dp)
-                .height(4.dp)
+                .height(4.dp),
         )
 
         Spacer(Modifier.width(6.dp))
@@ -186,7 +207,7 @@ private fun DailyForecastRow(
             style = MaterialTheme.typography.bodyLarge,
             color = AppTheme.weather.onCard,
             textAlign = TextAlign.End,
-            modifier = Modifier.width(26.dp)
+            modifier = Modifier.width(26.dp),
         )
     }
 }
@@ -198,7 +219,7 @@ private fun TemperatureBar(
     globalLow: Int,
     globalHigh: Int,
     currentTemp: Int?,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
 ) {
     val range = (globalHigh - globalLow).toFloat().coerceAtLeast(1f)
     val startPercent = ((lowTemp - globalLow) / range).coerceIn(0f, 1f)
@@ -206,37 +227,31 @@ private fun TemperatureBar(
 
     val dotBackground = AppTheme.weather.cardBackground
     val dotColor = AppTheme.weather.onCard
-
     val backgroundColor = AppTheme.weather.onCardBackground
     val trackColor = AppTheme.weather.precipitationFill
 
     val rounded = CornerRadius(100f, 100f)
 
-    Canvas(
-        modifier = modifier
-            .fillMaxWidth()
-    ) {
+    Canvas(modifier = modifier.fillMaxWidth()) {
         val w = size.width
         val h = size.height
 
-        drawRoundRect(
-            color = backgroundColor,
-            size = Size(w, h),
-            cornerRadius = rounded
-        )
+        drawRoundRect(color = backgroundColor, size = Size(w, h), cornerRadius = rounded)
 
         val start = startPercent * w
         val end = endPercent * w
 
         if (end > start) {
-            clipPath(Path().apply {
-                addRoundRect(RoundRect(0f, 0f, w, h, rounded))
-            }) {
+            clipPath(
+                Path().apply {
+                    addRoundRect(RoundRect(0f, 0f, w, h, rounded))
+                },
+            ) {
                 drawRoundRect(
                     color = trackColor,
                     topLeft = Offset(start, 0f),
                     size = Size(end - start, h),
-                    cornerRadius = rounded
+                    cornerRadius = rounded,
                 )
             }
         }
@@ -248,16 +263,12 @@ private fun TemperatureBar(
             val dotX = (currentPercent * w).coerceIn(dotRadius, w - dotRadius)
             val dotY = h / 2f
 
-            drawCircle(
-                color = dotColor,
-                radius = dotRadius,
-                center = Offset(dotX, dotY)
-            )
+            drawCircle(color = dotColor, radius = dotRadius, center = Offset(dotX, dotY))
             drawCircle(
                 color = dotBackground,
                 radius = dotRadius,
                 center = Offset(dotX, dotY),
-                style = Stroke(width = 2.dp.toPx())
+                style = Stroke(width = 2.dp.toPx()),
             )
         }
     }
