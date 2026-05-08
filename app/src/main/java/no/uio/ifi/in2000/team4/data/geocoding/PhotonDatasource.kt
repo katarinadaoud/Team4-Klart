@@ -29,7 +29,9 @@ class PhotonDatasource : PhotonDatasourceInterface {
         val response = client.get(baseUrl) {
             parameter("q", address)
             parameter("limit", 10)
-            parameter("osm_tag", "place")
+            /* add "osm_tag" here to broaden search results form geocoding.
+            Intentionally left blank for now to save time, aka. all results are passed through */
+//            parameter("osm_tag", "place")
             if (locationBias != null) {
                 parameter("lat", locationBias.latitude)
                 parameter("lon", locationBias.longitude)
