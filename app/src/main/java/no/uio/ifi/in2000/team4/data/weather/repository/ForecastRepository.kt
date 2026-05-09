@@ -17,8 +17,8 @@ import javax.inject.Inject
 
 class ForecastRepository @Inject constructor(
     private val weatherDatasource: WeatherDatasource,
-    private val textForecastRepository: DayTextForecastRepository,
-    private val sunriseRepository: SunpositionRepository
+    private val textForecastRepository: TextForecastRepository,
+    private val sunriseRepository: SunriseRepository
 ) {
 
     // Tmp: For testing
@@ -89,14 +89,14 @@ private suspend fun refreshSunriseIfExpired(coordinates: Coordinates) {
     }
 
     // --- Private get methods ---
-
-    private suspend fun getNowcast(coordinates: Coordinates): Nowcast? {
+    // private is commented out util WeatherRepository is deleted
+    /*private*/ suspend fun getNowcast(coordinates: Coordinates): Nowcast? {
         val responseDto = weatherDatasource.fetchNowcast(coordinates) // Add QueryState her
 
         return responseDto.toDomain()
     }
-
-    private suspend fun getForecast(coordinates: Coordinates): Forecast? =
+    // private is commented out util WeatherRepository is deleted
+    /*private*/ suspend fun getForecast(coordinates: Coordinates): Forecast? =
         weatherDatasource.fetchForecast(coordinates).toDomain()
 
     private suspend fun getSunrise(coordinates: Coordinates, date: LocalDate): List<SunEvent> =
