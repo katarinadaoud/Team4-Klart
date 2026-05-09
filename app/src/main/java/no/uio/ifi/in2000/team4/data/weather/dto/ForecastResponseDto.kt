@@ -56,7 +56,6 @@ data class ForecastInstantDto(
     val details: ForecastInstantDetailsDto
 )
 
-// TODO: Vurdere å ta den ut i egen fil?
 @Serializable
 data class ForecastInstantDetailsDto(
     @SerialName("air_pressure_at_sea_level")
@@ -120,10 +119,10 @@ data class NextNHoursDto(
 @Serializable
 data class NextNHoursSummaryDto(
     @SerialName("symbol_code")
-    val symbolCode: WeatherSymbolCode? = WeatherSymbolCode.UNKNOWN, // Skal det være '?' her
+    val symbolCode: WeatherSymbolCode? = WeatherSymbolCode.UNKNOWN,
 
     @SerialName("symbol_confidence") // Only in next 12 Hours
-    val symbolConfidence: String? = null // TODO: Sjekke ut dokumentasjon for hva alternativene kan være
+    val symbolConfidence: String? = null
 )
 
 @Serializable
