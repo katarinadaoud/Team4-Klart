@@ -1,7 +1,7 @@
 package no.uio.ifi.in2000.team4.ui.widgets.weather.tenDayForecast
 
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Air
+import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -58,33 +59,58 @@ fun TenDayForecastWidget(
     }
 
     WidgetFrame(modifier = modifier) {
-        TenDayForecastWidgetContent(days = uiState.days)
+        Column(modifier = Modifier.fillMaxWidth()) {
+            TenDayForecastHeader()
+            Spacer(Modifier.height(12.dp))
+            TenDayForecastWidgetContent(
+                days = uiState.days,
+                currentTemp = uiState.currentTemp,
+            )
+        }
+    }
+}
+
+@Composable
+private fun TenDayForecastHeader() {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        Icon(
+            imageVector = Icons.Filled.CalendarMonth,
+            contentDescription = null,
+            tint = AppTheme.weather.onCardMuted,
+            modifier = Modifier.size(14.dp),
+        )
+        Text(
+            text = stringResource(R.string.home_10_day_forecast),
+            style = MaterialTheme.typography.labelMedium,
+            color = AppTheme.weather.onCardMuted,
+        )
     }
 }
 
 @Composable
 fun TenDayForecastWidgetContent(
     days: List<DailyForecast>,
+    currentTemp: Int?,
     modifier: Modifier = Modifier,
 ) {
     val displayDays = days.take(10)
     val globalLow = displayDays.minOfOrNull { it.lowTemp } ?: 0
     val globalHigh = displayDays.maxOfOrNull { it.highTemp } ?: 1
 
-    Box(modifier = Modifier.fillMaxWidth()) {
-        Column(
-            modifier = modifier.fillMaxWidth(),
-        ) {
-            displayDays.forEachIndexed { index, daily ->
-                DailyForecastRow(
-                    daily = daily,
-                    isToday = daily.date == LocalDate.now(),
-                    globalLow = globalLow,
-                    globalHigh = globalHigh,
-                )
-                if (index < displayDays.lastIndex) {
-                    HorizontalDivider(color = AppTheme.weather.divider, thickness = 0.5.dp)
-                }
+    Column(modifier = modifier.fillMaxWidth()) {
+        displayDays.forEachIndexed { index, daily ->
+            DailyForecastRow(
+                daily = daily,
+                isToday = daily.date == LocalDate.now(),
+                globalLow = globalLow,
+                globalHigh = globalHigh,
+                currentTemp = currentTemp,
+            )
+            if (index < displayDays.lastIndex) {
+                HorizontalDivider(color = AppTheme.weather.divider, thickness = 0.5.dp)
             }
         }
     }
@@ -96,6 +122,7 @@ private fun DailyForecastRow(
     isToday: Boolean,
     globalLow: Int,
     globalHigh: Int,
+    currentTemp: Int?,
     modifier: Modifier = Modifier,
 ) {
     val locale = Locale.getDefault()
@@ -194,7 +221,7 @@ private fun DailyForecastRow(
             highTemp = daily.highTemp,
             globalLow = globalLow,
             globalHigh = globalHigh,
-            currentTemp = if (isToday) 14 else null,
+            currentTemp = if (isToday) currentTemp else null,
             modifier = Modifier
                 .width(80.dp)
                 .height(4.dp),

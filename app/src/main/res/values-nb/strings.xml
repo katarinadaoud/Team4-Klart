@@ -252,4 +252,7 @@
     <string name="widget_hourly_forecast_name">Timesvarsel</string>
     <string name="widget_ten_day_forecast_name">10-dagersvarsel</string>
     <string name="widget_alerts_name">Farevarsler</string>
+    <string name="widget_wind_map_name">Vindkart</string>
+    <string name="widget_precipitation_map_name">Nedbørskart</string>
+    <string name="widget_precipitation_nowcast_name">Nedbør neste 90 min</string>
 </resources>

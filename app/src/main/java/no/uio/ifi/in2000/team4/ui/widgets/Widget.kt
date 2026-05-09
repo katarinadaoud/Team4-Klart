@@ -8,7 +8,10 @@ import no.uio.ifi.in2000.team4.core.model.Coordinates
 import no.uio.ifi.in2000.team4.ui.widgets.weather.alerts.AlertsWidget
 import no.uio.ifi.in2000.team4.ui.widgets.weather.dayForecast.DayForecastWidget
 import no.uio.ifi.in2000.team4.ui.widgets.weather.hourlyForecast.HourlyForecastWidget
+import no.uio.ifi.in2000.team4.ui.widgets.weather.precipitationMap.PrecipitationMapWidget
+import no.uio.ifi.in2000.team4.ui.widgets.weather.precipitationNowcast.PrecipitationNowcastWidget
 import no.uio.ifi.in2000.team4.ui.widgets.weather.tenDayForecast.TenDayForecastWidget
+import no.uio.ifi.in2000.team4.ui.widgets.weather.windMap.WindMapWidget
 
 /**
  * Registry of widgets that can be placed on a screen.
@@ -85,6 +88,33 @@ enum class Widget(
         category = WidgetCategory.WEATHER,
         content = { modifier, key, location ->
             AlertsWidget(modifier, key, location)
+        },
+    ),
+
+    WIND_MAP(
+        displayNameRes = R.string.widget_wind_map_name,
+        size = WidgetSize.WIDE,
+        category = WidgetCategory.WEATHER,
+        content = { modifier, key, location ->
+            WindMapWidget(modifier, key, location)
+        },
+    ),
+
+    PRECIPITATION_MAP(
+        displayNameRes = R.string.widget_precipitation_map_name,
+        size = WidgetSize.WIDE,
+        category = WidgetCategory.WEATHER,
+        content = { modifier, key, location ->
+            PrecipitationMapWidget(modifier, key, location)
+        },
+    ),
+
+    PRECIPITATION_NOWCAST(
+        displayNameRes = R.string.widget_precipitation_nowcast_name,
+        size = WidgetSize.WIDE,
+        category = WidgetCategory.WEATHER,
+        content = { modifier, key, location ->
+            PrecipitationNowcastWidget(modifier, key, location)
         },
     ),
 }

@@ -46,6 +46,7 @@ fun MapScreen(
             uiState = uiState,
             onAlertClick = { viewModel.selectAlert(it) },
             onSeekTo = { viewModel.seekTo(it) },
+            onMapLongPress = { viewModel.selectPlaceAt(it) },
             modifier = Modifier.fillMaxSize(),
         )
 

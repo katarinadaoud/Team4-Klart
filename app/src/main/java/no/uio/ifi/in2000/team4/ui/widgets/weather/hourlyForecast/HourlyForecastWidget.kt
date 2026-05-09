@@ -1,12 +1,19 @@
 package no.uio.ifi.in2000.team4.ui.widgets.weather.hourlyForecast
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Schedule
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -41,8 +48,39 @@ fun HourlyForecastWidget(
         viewModel.updateLocation(location)
     }
 
+    // Match AlertsWidget: while there are no items (initial load), render a
+    // zero-size placeholder rather than empty card chrome that would flash.
+    if (uiState.items.isEmpty()) {
+        Box(modifier = modifier.size(0.dp))
+        return
+    }
+
     WidgetFrame(modifier = modifier) {
-        HourlyForecastWidgetContent(items = uiState.items)
+        Column(modifier = Modifier.fillMaxWidth()) {
+            HourlyForecastHeader()
+            Spacer(Modifier.height(12.dp))
+            HourlyForecastWidgetContent(items = uiState.items)
+        }
+    }
+}
+
+@Composable
+private fun HourlyForecastHeader() {
+    Row(
+        verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        Icon(
+            imageVector = Icons.Filled.Schedule,
+            contentDescription = null,
+            tint = AppTheme.weather.onCardMuted,
+            modifier = Modifier.size(14.dp),
+        )
+        Text(
+            text = stringResource(R.string.home_24_hour_forecast),
+            style = MaterialTheme.typography.labelMedium,
+            color = AppTheme.weather.onCardMuted,
+        )
     }
 }
 

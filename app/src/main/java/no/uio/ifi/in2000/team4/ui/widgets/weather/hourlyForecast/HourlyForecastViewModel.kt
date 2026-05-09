@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import no.uio.ifi.in2000.team4.core.model.Coordinates
@@ -63,17 +64,24 @@ class HourlyForecastViewModel @Inject constructor(
     )
 
     init {
+        // Combine forecast + sunEvents into a single update so we never
+        // rebuild items from a half-updated state (which previously could
+        // happen with two parallel collectors each calling rebuildItems()).
         viewModelScope.launch {
-            forecastQuery.state.collect { state ->
-                _uiState.update { it.copy(forecast = state) }
-                rebuildItems()
-            }
-        }
-        viewModelScope.launch {
-            sunEventsQuery.state.collect { state ->
-                _uiState.update { it.copy(sunEvents = state) }
-                rebuildItems()
-            }
+            combine(
+                forecastQuery.state,
+                sunEventsQuery.state,
+            ) { forecast, sunEvents -> forecast to sunEvents }
+                .collect { (forecast, sunEvents) ->
+                    val items = rebuildItems(forecast, sunEvents)
+                    _uiState.update {
+                        it.copy(
+                            forecast = forecast,
+                            sunEvents = sunEvents,
+                            items = items ?: it.items,
+                        )
+                    }
+                }
         }
     }
 
@@ -84,9 +92,12 @@ class HourlyForecastViewModel @Inject constructor(
         sunEventsQuery.refetch()
     }
 
-    private fun rebuildItems() {
-        val forecast = (_uiState.value.forecast as? QueryState.Success)?.data ?: return
-        val sunEvents = (_uiState.value.sunEvents as? QueryState.Success)?.data ?: emptyList()
+    private fun rebuildItems(
+        forecastState: QueryState<List<WeatherDataPoint>>,
+        sunEventsState: QueryState<List<SunEvent>>,
+    ): List<HourlyItem>? {
+        val forecast = (forecastState as? QueryState.Success)?.data ?: return null
+        val sunEvents = (sunEventsState as? QueryState.Success)?.data ?: emptyList()
 
         val zone = ZoneId.systemDefault()
         val now = Instant.now()
@@ -95,8 +106,7 @@ class HourlyForecastViewModel @Inject constructor(
             instant.isAfter(now.minusSeconds(3600)) &&
                 instant.isBefore(now.plusSeconds(24 * 3600))
         }
-
-        _uiState.update { it.copy(items = buildHourlyItems(next24h, zone, sunEvents)) }
+        return buildHourlyItems(next24h, zone, sunEvents)
     }
 }
 

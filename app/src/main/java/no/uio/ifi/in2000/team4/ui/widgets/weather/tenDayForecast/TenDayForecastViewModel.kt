@@ -31,6 +31,8 @@ data class DailyForecast(
 data class TenDayForecastUiState(
     val location: Coordinates = OSLO,
     val days: List<DailyForecast> = emptyList(),
+    /** Current temperature, used to render the today-marker on the bar. */
+    val currentTemp: Int? = null,
     val forecast: QueryState<List<WeatherDataPoint>> = QueryState.Loading,
 )
 
@@ -50,9 +52,11 @@ class TenDayForecastViewModel @Inject constructor(
         viewModelScope.launch {
             forecastQuery.state.collect { state ->
                 _uiState.update {
+                    val data = (state as? QueryState.Success)?.data
                     it.copy(
                         forecast = state,
-                        days = if (state is QueryState.Success) buildDailyForecast(state.data) else it.days,
+                        days = if (data != null) buildDailyForecast(data) else it.days,
+                        currentTemp = data?.firstOrNull()?.temperature?.toInt() ?: it.currentTemp,
                     )
                 }
             }

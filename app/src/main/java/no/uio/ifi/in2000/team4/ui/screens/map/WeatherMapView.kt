@@ -16,6 +16,8 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import no.uio.ifi.in2000.team4.BuildConfig
+import no.uio.ifi.in2000.team4.core.model.Coordinates
+import no.uio.ifi.in2000.team4.core.model.toCoordinates
 import no.uio.ifi.in2000.team4.core.model.toLatLng
 import no.uio.ifi.in2000.team4.data.weather.datasource.WeatherAnimation
 import no.uio.ifi.in2000.team4.ui.screens.map.shader.addShaderLayer
@@ -57,6 +59,7 @@ fun WeatherMapView(
     uiState: MapUiState,
     onAlertClick: (String) -> Unit,
     onSeekTo: (Int) -> Unit,
+    onMapLongPress: (Coordinates) -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
@@ -253,6 +256,14 @@ fun WeatherMapView(
                         }
 
                         alertId != null
+                    }
+
+                    // Long-press anywhere → reverse-geocode + show place card.
+                    // Returning true would mark the gesture handled and block
+                    // any other long-press listeners; we own the only one.
+                    map.addOnMapLongClickListener { latLng ->
+                        onMapLongPress(latLng.toCoordinates())
+                        true
                     }
                 }
             }

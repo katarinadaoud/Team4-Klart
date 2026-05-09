@@ -27,9 +27,7 @@ import org.maplibre.geojson.FeatureCollection
 import org.maplibre.geojson.MultiPolygon
 import org.maplibre.geojson.Point
 import org.maplibre.geojson.Polygon
-import org.maplibre.turf.TurfConstants
 import org.maplibre.turf.TurfJoins
-import org.maplibre.turf.TurfMeasurement
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -219,6 +217,29 @@ class MapScreenViewModel @Inject constructor(
         }
     }
 
+    /**
+     * Long-press handler: reverse-geocodes [coords] to a [Place] and shows the
+     * weather card for it. If reverse geocoding fails or returns nothing, fall
+     * back to a synthetic place so the user still sees temperature/wind for
+     * the tapped point — the geocoder occasionally has gaps over water and
+     * sparsely populated areas.
+     */
+    fun selectPlaceAt(coords: Coordinates) {
+        viewModelScope.launch {
+            val resolved = runCatching { locationRepository.reverseGeocode(coords) }
+                .getOrNull()
+            val place = resolved?.copy(coordinates = coords) ?: Place(
+                type = "point",
+                name = null,
+                city = null,
+                country = null,
+                countryCode = null,
+                coordinates = coords,
+            )
+            selectPlace(place)
+        }
+    }
+
     fun selectPlace(place: Place) {
         val matchingAlerts = findAlertsAtPoint(
             _uiState.value.alerts,
@@ -302,18 +323,18 @@ private fun buildAlertsGeoJson(alerts: Alerts): String {
     return FeatureCollection.fromFeatures(allFeatures).toJson()
 }
 
-private const val NEARBY_RADIUS_KM = 50.0
-
 /**
- * Finds alerts relevant to [point]: first those whose polygon contains
- * the point, then nearby alerts within [NEARBY_RADIUS_KM] km.
- * Uses MapLibre Turf for point-in-polygon and distance calculations.
+ * Finds alerts whose polygon contains [point]. Uses MapLibre Turf for the
+ * point-in-polygon test. Previously this also returned alerts within 50 km of
+ * the point, but that produced surprising matches — e.g. a forest-fire alert
+ * for "Deler av Sør- og Østlandet" turned up for clicks well outside the
+ * polygon's actual coverage. If we ever need a small buffer for boundary
+ * cases, prefer Turf's `pointToLineDistance` against the polygon outline
+ * (more accurate than `min(vertex distance)`) and a tight radius (≤5 km).
  */
-
 private fun findAlertsAtPoint(alerts: Alerts, point: Coordinates): List<WeatherAlert> {
     val p = Point.fromLngLat(point.longitude, point.latitude)
     val inside = mutableListOf<WeatherAlert>()
-    val nearby = mutableListOf<WeatherAlert>()
 
     for (alert in alerts.alerts) {
         for (area in alert.areas) {
@@ -327,21 +348,10 @@ private fun findAlertsAtPoint(alerts: Alerts, point: Coordinates): List<WeatherA
                 }
                 if (polygons.any { TurfJoins.inside(p, it) }) {
                     inside.add(alert)
-                } else {
-                    val minDist = polygons.minOf { polygon ->
-                        val ring =
-                            polygon.coordinates().firstOrNull() ?: return@minOf Double.MAX_VALUE
-                        ring.minOf { vertex ->
-                            TurfMeasurement.distance(p, vertex, TurfConstants.UNIT_KILOMETERS)
-                        }
-                    }
-                    if (minDist < NEARBY_RADIUS_KM) {
-                        nearby.add(alert)
-                    }
                 }
             }
         }
     }
 
-    return inside + nearby
+    return inside
 }
