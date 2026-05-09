@@ -17,10 +17,17 @@ import java.time.LocalDate
 import java.time.ZoneId
 import javax.inject.Inject
 
+interface TextForecastRepository {
+    suspend fun getForecastForNext24Hours(
+    location: Coordinates,
+    referenceTime: Instant
+    ): List<TextForecast>
+}
+
 class DayTextForecastRepository @Inject constructor(
     private val dataSource: WeatherDatasource
-) {
-    suspend fun getForecastForNext24Hours(
+): TextForecastRepository {
+    override suspend fun getForecastForNext24Hours(
         location: Coordinates,
         referenceTime: Instant
     ): List<TextForecast> {

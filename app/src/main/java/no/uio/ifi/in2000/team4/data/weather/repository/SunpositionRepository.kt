@@ -16,11 +16,19 @@ sealed interface SunEvent {
     data class Sunset(override val time: Instant) : SunEvent
 }
 
+interface SunriseRepository {
+    suspend fun getSunMovement(coordinates: Coordinates): SunMovement
+    suspend fun getSunEventsFor24Hours(
+        coordinates: Coordinates,
+        referenceTime: Instant
+    ): List<SunEvent>
+}
+
 class SunpositionRepository @Inject constructor(
 //    private val sunriseDataSource: SunriseDataSource = SunriseDataSource()
     private val weatherDatasource: WeatherDatasource
-) {
-    suspend fun getSunMovement(coordinates: Coordinates): SunMovement {
+): SunriseRepository {
+    override suspend fun getSunMovement(coordinates: Coordinates): SunMovement {
         // Fetch Today
         val todayResponse = weatherDatasource.fetchSunrise(coordinates, LocalDate.now())
         val todayProps = todayResponse.properties
@@ -42,7 +50,7 @@ class SunpositionRepository @Inject constructor(
         )
     }
 
-    suspend fun getSunEventsFor24Hours(
+    override suspend fun getSunEventsFor24Hours(
         coordinates: Coordinates,
         referenceTime: Instant
     ): List<SunEvent> {
