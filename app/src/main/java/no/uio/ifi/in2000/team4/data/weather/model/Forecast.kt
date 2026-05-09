@@ -4,7 +4,7 @@ import java.time.Instant
 
 data class Forecast (
     override val updatedAt: Instant?,
-//    override val expiresAt: Instant,
+    override val expiresAt: Instant,
     val timeStep: List<ForecastTimeStep>
 
 ): Cachable

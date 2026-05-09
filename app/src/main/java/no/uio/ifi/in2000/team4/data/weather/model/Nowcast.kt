@@ -10,7 +10,7 @@ data class Measurement(
 data class Nowcast(
     val altitude: Double?,
     override val updatedAt: Instant,
-//    override val expiresAt: Instant, TODO: Comment out when retrun type in WeatherDatasource is changed toApiResonse
+    override val expiresAt: Instant,
     val nextHour: NextHour,
     val currentCondition: CurrentCondition,
     val precipitationNext90Minutes: List<NowcastPrecipitation>
