@@ -5,7 +5,7 @@ import java.time.Instant
 
 data class Measurement(
     val amount: Double?,
-    val unit: WeatherUnitDto // Should this be own WeatherUnit class? Perhaps too much duplicate code?
+    val unit: WeatherUnitDto? // Should this be own WeatherUnit class? Perhaps too much duplicate code?
 )
 data class Nowcast(
     val altitude: Double?,

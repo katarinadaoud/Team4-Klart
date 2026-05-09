@@ -3,14 +3,14 @@ package no.uio.ifi.in2000.team4.data.weather.model
 import java.time.Instant
 
 data class Forecast (
-    override val updatedAt: Instant,
+    override val updatedAt: Instant?,
 //    override val expiresAt: Instant,
     val timeStep: List<ForecastTimeStep>
 
 ): Cachable
 
 data class ForecastTimeStep(
-    val time: Instant,
+    val time: Instant?,
     val instant: ForecastInstant,
     val next1Hour: ForecastInterval?,
     val next6Hour: ForecastInterval?,
