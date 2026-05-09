@@ -1,7 +1,7 @@
 package no.uio.ifi.in2000.team4.data.weather.repository
 
 import no.uio.ifi.in2000.team4.core.model.Coordinates
-import no.uio.ifi.in2000.team4.data.weather.datasource.SunriseDataSource
+import no.uio.ifi.in2000.team4.data.weather.datasource.WeatherDatasource
 import no.uio.ifi.in2000.team4.data.weather.model.SunMovement
 import java.time.Duration
 import java.time.Instant
@@ -17,16 +17,17 @@ sealed interface SunEvent {
 }
 
 class SunpositionRepository @Inject constructor(
-    private val sunriseDataSource: SunriseDataSource
+//    private val sunriseDataSource: SunriseDataSource = SunriseDataSource()
+    private val weatherDatasource: WeatherDatasource
 ) {
     suspend fun getSunMovement(coordinates: Coordinates): SunMovement {
         // Fetch Today
-        val todayResponse = sunriseDataSource.getSunriseData(coordinates, LocalDate.now())
+        val todayResponse = weatherDatasource.fetchSunrise(coordinates, LocalDate.now())
         val todayProps = todayResponse.properties
 
         // Fetch Tomorrow
         val tomorrowResponse =
-            sunriseDataSource.getSunriseData(coordinates, LocalDate.now().plusDays(1))
+            weatherDatasource.fetchSunrise(coordinates, LocalDate.now().plusDays(1))
         val tomorrowProps = tomorrowResponse.properties
 
         // Combine the times into lists
@@ -45,9 +46,9 @@ class SunpositionRepository @Inject constructor(
         coordinates: Coordinates,
         referenceTime: Instant
     ): List<SunEvent> {
-        val todayResponse = sunriseDataSource.getSunriseData(coordinates, LocalDate.now())
+        val todayResponse = weatherDatasource.fetchSunrise(coordinates, LocalDate.now())
         val tomorrowResponse =
-            sunriseDataSource.getSunriseData(coordinates, LocalDate.now().plusDays(1))
+            weatherDatasource.fetchSunrise(coordinates, LocalDate.now().plusDays(1))
 
         val endOfWindow = referenceTime.plus(Duration.ofHours(24))
         val events = mutableListOf<SunEvent>()
