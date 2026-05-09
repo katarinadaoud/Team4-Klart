@@ -5,11 +5,17 @@ import java.time.Instant
 data class Forecast (
     override val updatedAt: Instant,
 //    override val expiresAt: Instant,
+    val timeStep: List<ForecastTimeStep>
+
+): Cachable
+
+data class ForecastTimeStep(
+    val time: Instant,
     val instant: ForecastInstant,
     val next1Hour: ForecastInterval?,
     val next6Hour: ForecastInterval?,
     val next12Hour: ForecastInterval?,
-): Cachable
+)
 
 data class ForecastInstant(
     val airTemperature: Measurement,
