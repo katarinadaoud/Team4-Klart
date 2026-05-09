@@ -26,7 +26,7 @@ interface WeatherDatasource {
     suspend fun fetchForecast(coordinates: Coordinates): ForecastResponseDto
     suspend fun fetchNowcast(coordinates: Coordinates): NowcastResponseDto
     suspend fun fetchSunrise(coordinates: Coordinates, date: LocalDate): SunriseResponseDto
-    suspend fun fetchTextForecast(coordinates: Coordinates): TextForecastResponseDto
+    suspend fun fetchTextForecast(): TextForecastResponseDto
 }
 
 class WeatherDatasourceImpl @Inject constructor (
@@ -46,21 +46,22 @@ class WeatherDatasourceImpl @Inject constructor (
     override suspend fun fetchSunrise(coordinates: Coordinates, date: LocalDate): SunriseResponseDto =
         fetchWeatherData(coordinates, sunrisePath, date.toString())
 
-    override suspend fun fetchTextForecast(coordinates: Coordinates): TextForecastResponseDto =
-        fetchWeatherData(coordinates, textForecastPath)
+    override suspend fun fetchTextForecast(): TextForecastResponseDto =
+        fetchWeatherData(coordinates = null, textForecastPath)
 
     private suspend inline fun <reified T> fetchWeatherData(
-        coordinates: Coordinates,
+        coordinates: Coordinates?,
         path: String,
         date: String? = null
     ): T {
         val baseUrl = "https://in2000.api.met.no/weatherapi"
-        val reducedPrecision = coordinates.reducePrecision(4)
 
         val response = client.get(baseUrl + path) {
-            parameter("lat", reducedPrecision.latitude)
-            parameter("lon", reducedPrecision.longitude)
-
+            coordinates?.let {
+                val reducedPrecision = coordinates.reducePrecision(4)
+                parameter("lat", reducedPrecision.latitude)
+                parameter("lon", reducedPrecision.longitude)
+            }
             // TODO: Check date format
             date?.let {
                 parameter("date", date)
