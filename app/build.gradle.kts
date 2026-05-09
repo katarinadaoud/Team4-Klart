@@ -124,10 +124,17 @@ dependencies {
     debugImplementation(libs.androidx.compose.ui.tooling)
     debugImplementation(libs.androidx.compose.ui.test.manifest)
     testImplementation(kotlin("test"))
+    testImplementation(libs.hilt.android.testing)
+    kspTest(libs.hilt.compiler)
 
     tasks.withType<Test> {
         testLogging {
             showStandardStreams = true
+            events("passed", "skipped", "failed")
+        }
+
+        doLast {
+            println("📊 Test report: ${reports.html.entryPoint.toURI()}")
         }
     }
 }
