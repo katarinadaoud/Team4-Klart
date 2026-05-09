@@ -5,6 +5,7 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import no.uio.ifi.in2000.team4.core.model.Coordinates
 import no.uio.ifi.in2000.team4.data.weather.datasource.TextForecastDataSource
+import no.uio.ifi.in2000.team4.data.weather.datasource.WeatherDatasource
 import no.uio.ifi.in2000.team4.data.weather.model.TextForecast
 import no.uio.ifi.in2000.team4.data.weather.model.Timespan
 import org.maplibre.geojson.MultiPolygon
@@ -14,16 +15,17 @@ import org.maplibre.turf.TurfJoins
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
+import javax.inject.Inject
 
-class DayTextForecastRepository(
-    private val dataSource: TextForecastDataSource = TextForecastDataSource()
+class DayTextForecastRepository @Inject constructor(
+    private val dataSource: WeatherDatasource
 ) {
     suspend fun getForecastForNext24Hours(
         location: Coordinates,
         referenceTime: Instant
     ): List<TextForecast> {
         val response = try {
-            dataSource.getTextForecast()
+            dataSource.fetchTextForecast()
         } catch (e: Exception) {
             Log.e("DayTextForecast", "Fetch error", e)
             return emptyList()
