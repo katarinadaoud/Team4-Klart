@@ -23,10 +23,10 @@ data class ApiResponse<T>(
 )
 
 interface WeatherDatasource {
-    suspend fun fetchForecast(coordinates: Coordinates): ApiResponse<ForecastResponseDto>
-    suspend fun fetchNowcast(coordinates: Coordinates): ApiResponse<NowcastResponseDto>
-    suspend fun fetchSunrise(coordinates: Coordinates, date: LocalDate): ApiResponse<SunriseResponseDto>
-    suspend fun fetchTextForecast(coordinates: Coordinates): ApiResponse<TextForecastResponseDto>
+    suspend fun fetchForecast(coordinates: Coordinates): ForecastResponseDto
+    suspend fun fetchNowcast(coordinates: Coordinates): NowcastResponseDto
+    suspend fun fetchSunrise(coordinates: Coordinates, date: LocalDate): SunriseResponseDto
+    suspend fun fetchTextForecast(coordinates: Coordinates): TextForecastResponseDto
 }
 
 class WeatherDatasourceImpl @Inject constructor (
@@ -37,23 +37,23 @@ class WeatherDatasourceImpl @Inject constructor (
     private val sunrisePath = "/sunrise/3.0/sun"
     private val textForecastPath = "/textforecast/3.0/landoverview"
 
-    override suspend fun fetchForecast(coordinates: Coordinates): ApiResponse<ForecastResponseDto> =
+    override suspend fun fetchForecast(coordinates: Coordinates): ForecastResponseDto =
         fetchWeatherData(coordinates, forecastCompletePath)
 
-    override suspend fun fetchNowcast(coordinates: Coordinates): ApiResponse<NowcastResponseDto> =
+    override suspend fun fetchNowcast(coordinates: Coordinates): NowcastResponseDto =
         fetchWeatherData(coordinates, nowcastPath)
 
-    override suspend fun fetchSunrise(coordinates: Coordinates, date: LocalDate): ApiResponse<SunriseResponseDto> =
+    override suspend fun fetchSunrise(coordinates: Coordinates, date: LocalDate): SunriseResponseDto =
         fetchWeatherData(coordinates, sunrisePath, date.toString())
 
-    override suspend fun fetchTextForecast(coordinates: Coordinates): ApiResponse<TextForecastResponseDto> =
+    override suspend fun fetchTextForecast(coordinates: Coordinates): TextForecastResponseDto =
         fetchWeatherData(coordinates, textForecastPath)
 
     private suspend inline fun <reified T> fetchWeatherData(
         coordinates: Coordinates,
         path: String,
         date: String? = null
-    ): ApiResponse<T> {
+    ): T {
         val baseUrl = "https://in2000.api.met.no/weatherapi"
         val reducedPrecision = coordinates.reducePrecision(4)
 
@@ -72,11 +72,13 @@ class WeatherDatasourceImpl @Inject constructor (
                 it.convertRfcDateTimeToInstant()
             }
 
-        return ApiResponse(
-            response = response.body(),
-            fetchedAt = Instant.now(),
-            expiresAt = expiresAt,
-        )
+        return response.body()
+
+//        return ApiResponse(
+//            response = response.body(),
+//            fetchedAt = Instant.now(),
+//            expiresAt = expiresAt,
+//        )
 
     }
 }
