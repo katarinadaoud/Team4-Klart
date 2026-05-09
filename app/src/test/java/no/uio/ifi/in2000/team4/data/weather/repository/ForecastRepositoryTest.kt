@@ -52,7 +52,7 @@ class ForecastRepositoryTest {
 
         result?.timeStep?.forEach { timeStep ->
             println(timeStep.time)
-            println("Insant: Air Temperature: ${timeStep.instant.airTemperature.amount}")
+            println("Instant: Air Temperature: ${timeStep.instant.airTemperature.amount}")
             println("Next_1_Hour symbol code: ${timeStep.next1Hour?.symbolCode}")
             println("Next_6_Hour symbol code: ${timeStep.next6Hour?.symbolCode}")
             println("Next_12_Hour symbol code: ${timeStep.next12Hour?.symbolCode}")
