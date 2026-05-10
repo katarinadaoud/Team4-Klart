@@ -3,6 +3,7 @@ package no.uio.ifi.in2000.team4
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
 import androidx.annotation.StringRes
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
@@ -88,7 +89,9 @@ fun KlartNavigation() {
         NavHost(
             navController = navController,
             startDestination = Route.Home,
-            modifier = Modifier.padding(innerPadding),
+            modifier = Modifier.padding(
+                PaddingValues(bottom = innerPadding.calculateBottomPadding())
+            ),
 
             enterTransition = { EnterTransition.None },
             exitTransition = { ExitTransition.None },

@@ -15,7 +15,6 @@ import no.uio.ifi.in2000.team4.data.weather.model.PrecipitationDetails
 import no.uio.ifi.in2000.team4.data.weather.model.WeatherSymbolCode
 import no.uio.ifi.in2000.team4.data.weather.model.WindDetails
 import no.uio.ifi.in2000.team4.data.weather.model.WindDirection
-import java.time.Instant
 
 fun ForecastResponseDto.toDomain(): Forecast? {
     val meta = properties.meta ?: return null
@@ -86,7 +85,6 @@ fun ForecastResponseDto.toDomain(): Forecast? {
 
     return Forecast(
         updatedAt = updatedAt,
-        expiresAt = Instant.now(), // FIXME: Tmp. solution
         timeStep = steps
     )
 }

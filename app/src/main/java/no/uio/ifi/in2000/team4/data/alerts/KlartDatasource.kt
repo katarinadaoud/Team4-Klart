@@ -18,7 +18,6 @@ class KlartDatasource(val client: HttpClient = KtorClient.client) {
             throw ServerResponseException(response, response.status.description)
         }
 
-        // Ideally we should also handle error responses
         return response.body()
     }
 }

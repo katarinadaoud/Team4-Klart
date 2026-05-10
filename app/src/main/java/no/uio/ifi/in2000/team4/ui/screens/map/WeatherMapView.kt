@@ -16,8 +16,8 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import no.uio.ifi.in2000.team4.BuildConfig
+import no.uio.ifi.in2000.team4.core.model.Coordinates
 import no.uio.ifi.in2000.team4.core.model.toLatLng
-import no.uio.ifi.in2000.team4.data.weather.datasource.WeatherAnimation
 import no.uio.ifi.in2000.team4.ui.screens.map.shader.addShaderLayer
 import no.uio.ifi.in2000.team4.ui.screens.map.shader.setShaderVisible
 import no.uio.ifi.in2000.team4.ui.screens.map.shader.swapShaderTextures
@@ -31,6 +31,7 @@ import org.maplibre.android.maps.MapLibreMap
 import org.maplibre.android.maps.MapView
 import org.maplibre.android.maps.Style
 import org.maplibre.android.style.expressions.Expression
+import org.maplibre.android.style.layers.CircleLayer
 import org.maplibre.android.style.layers.FillLayer
 import org.maplibre.android.style.layers.LineLayer
 import org.maplibre.android.style.layers.Property
@@ -39,7 +40,12 @@ import org.maplibre.android.style.layers.RasterLayer
 import org.maplibre.android.style.sources.GeoJsonSource
 import org.maplibre.android.style.sources.RasterSource
 import org.maplibre.android.style.sources.TileSet
+import org.maplibre.geojson.Feature
+import org.maplibre.geojson.FeatureCollection
+import org.maplibre.geojson.Point
 
+private const val LOCATION_SOURCE_ID = "location-source"
+private const val LOCATION_LAYER_ID = "location-layer"
 private const val WEATHER_SOURCE_ID = "weather-source"
 private const val WEATHER_LAYER_ID = "weather-layer"
 private const val ALERTS_SOURCE_ID = "alerts-source"
@@ -56,6 +62,7 @@ private const val ALERTS_LINE_LAYER_ID = "alerts-line"
 fun WeatherMapView(
     uiState: MapUiState,
     onAlertClick: (String) -> Unit,
+    onMapTap: (Coordinates) -> Unit,
     onSeekTo: (Int) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -87,6 +94,19 @@ fun WeatherMapView(
         }
     }
 
+    // ---- Center camera on selected location ----
+
+    val center = uiState.center
+    LaunchedEffect(center, mapLibreMap) {
+        mapLibreMap?.animateCamera(
+            CameraUpdateFactory.newLatLng(center.toLatLng()),
+            300,
+        )
+        mapLibreMap?.style?.let { style ->
+            updateLocationMarker(style, center)
+        }
+    }
+
     // ---- Derived state ----
 
     val activeLayer = uiState.activeLayer
@@ -94,18 +114,7 @@ fun WeatherMapView(
     val alertsGeoJson = uiState.alertsGeoJson
     val showAlerts = uiState.showAlerts
     val wmsLayer = uiState.wmsLayer
-    val selectedPlace = uiState.selectedPlace
     val weatherAnimation = uiState.weatherAnimation
-
-    // ---- Camera ----
-
-    LaunchedEffect(selectedPlace) {
-        val place = selectedPlace ?: return@LaunchedEffect
-        mapLibreMap?.animateCamera(
-            CameraUpdateFactory.newLatLngZoom(place.coordinates.toLatLng(), 8.0),
-            1000
-        )
-    }
 
     // ---- Shader textures ----
 
@@ -204,12 +213,6 @@ fun WeatherMapView(
                 }
             }
         }
-        if (selectedPlace != null) {
-            mapLibreMap?.animateCamera(
-                CameraUpdateFactory.newLatLngZoom(selectedPlace.coordinates.toLatLng(), 8.0),
-                500
-            )
-        }
     }
 
     // ---- MapView ----
@@ -225,11 +228,25 @@ fun WeatherMapView(
                         .zoom(uiState.zoom)
                         .build()
 
-                    val styleUrl = "https://api.protomaps.com/styles/v5/white/en.json" +
+                    map.uiSettings.setLogoMargins(
+                        map.uiSettings.logoMarginLeft + 40,
+                        map.uiSettings.logoMarginTop,
+                        map.uiSettings.logoMarginRight,
+                        map.uiSettings.logoMarginBottom + 220,
+                    )
+                    map.uiSettings.setAttributionMargins(
+                        map.uiSettings.attributionMarginLeft + 48,
+                        map.uiSettings.attributionMarginTop,
+                        map.uiSettings.attributionMarginRight,
+                        map.uiSettings.attributionMarginBottom + 222,
+                    )
+
+                    val styleUrl = "https://static.klrt.no/map/klart_white.json" +
                             "?key=${BuildConfig.PROTOMAPS_API_KEY}"
 
                     map.setStyle(Style.Builder().fromUri(styleUrl)) { style ->
                         addShaderLayer(style)
+                        addLocationMarkerLayer(style, center)
                         shaderLayerReady = true
 
                         if (wmsLayer != null && activeLayer != MapLayer.PRECIPITATION) {
@@ -250,10 +267,13 @@ fun WeatherMapView(
 
                         if (alertId != null) {
                             onAlertClick(alertId)
+                        } else {
+                            onMapTap(Coordinates(latLng.latitude, latLng.longitude))
                         }
 
-                        alertId != null
+                        true
                     }
+
                 }
             }
         },
@@ -292,6 +312,27 @@ private fun removeAlertsLayer(style: Style) {
     style.removeLayer(ALERTS_LINE_LAYER_ID)
     style.removeLayer(ALERTS_FILL_LAYER_ID)
     style.removeSource(ALERTS_SOURCE_ID)
+}
+
+private fun locationGeoJson(coords: Coordinates): String =
+    FeatureCollection.fromFeature(
+        Feature.fromGeometry(Point.fromLngLat(coords.longitude, coords.latitude))
+    ).toJson()
+
+private fun addLocationMarkerLayer(style: Style, coords: Coordinates) {
+    val source = GeoJsonSource(LOCATION_SOURCE_ID, locationGeoJson(coords))
+    style.addSource(source)
+
+    val circle = CircleLayer(LOCATION_LAYER_ID, LOCATION_SOURCE_ID).withProperties(
+        PropertyFactory.circleRadius(4f),
+        PropertyFactory.circleColor("#2196F3"),
+    )
+    style.addLayer(circle)
+}
+
+private fun updateLocationMarker(style: Style, coords: Coordinates) {
+    val source = style.getSourceAs<GeoJsonSource>(LOCATION_SOURCE_ID) ?: return
+    source.setGeoJson(locationGeoJson(coords))
 }
 
 private fun updateAlertsLayer(style: Style, geoJson: String) {

@@ -12,6 +12,6 @@ fun ProfileScreen(modifier: Modifier = Modifier) {
     Box(
         modifier = modifier
             .fillMaxSize()
-            .background(Color(0xFF0579CB))
+            .background(Color.White)
     )
 }

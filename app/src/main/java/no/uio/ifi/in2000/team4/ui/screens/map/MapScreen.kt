@@ -6,24 +6,27 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.activity.compose.LocalActivity
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.core.view.WindowInsetsControllerCompat
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import no.uio.ifi.in2000.team4.ui.screens.alerts.components.WeatherAlertCard
 import no.uio.ifi.in2000.team4.ui.screens.alerts.components.WeatherAlertCardVariant
 import no.uio.ifi.in2000.team4.ui.screens.map.components.LayerSelector
-import no.uio.ifi.in2000.team4.ui.screens.map.components.MapSearchBar
-import no.uio.ifi.in2000.team4.ui.screens.map.components.PlaceWeatherCard
+import no.uio.ifi.in2000.team4.ui.screens.map.components.LocationDetailDrawer
 import no.uio.ifi.in2000.team4.ui.screens.map.components.TimelineScrubber
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -35,6 +38,15 @@ fun MapScreen(
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
+    val window = LocalActivity.current!!.window
+    DisposableEffect(Unit) {
+        val controller = WindowInsetsControllerCompat(window, window.decorView)
+        val wasLight = controller.isAppearanceLightStatusBars
+
+        controller.isAppearanceLightStatusBars = true
+        onDispose { controller.isAppearanceLightStatusBars = wasLight }
+    }
+
     LaunchedEffect(initialLayer) {
         if (initialLayer != null) {
             viewModel.selectLayer(initialLayer)
@@ -45,20 +57,9 @@ fun MapScreen(
         WeatherMapView(
             uiState = uiState,
             onAlertClick = { viewModel.selectAlert(it) },
+            onMapTap = { viewModel.onMapTap(it) },
             onSeekTo = { viewModel.seekTo(it) },
             modifier = Modifier.fillMaxSize(),
-        )
-
-        MapSearchBar(
-            query = uiState.searchQuery,
-            results = uiState.searchResults,
-            onQueryChange = { viewModel.updateSearchQuery(it) },
-            onPlaceSelected = { viewModel.selectPlace(it) },
-            onClear = { viewModel.dismissPlace() },
-            modifier = Modifier
-                .align(Alignment.TopStart)
-                .fillMaxWidth(0.65f)
-                .padding(16.dp),
         )
 
         LayerSelector(
@@ -66,7 +67,8 @@ fun MapScreen(
             onLayerSelected = { viewModel.selectLayer(it) },
             modifier = Modifier
                 .align(Alignment.TopEnd)
-                .padding(16.dp)
+                .statusBarsPadding()
+                .padding(end = 16.dp)
         )
 
         Column(
@@ -75,18 +77,6 @@ fun MapScreen(
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            val selectedPlace = uiState.selectedPlace
-            if (selectedPlace != null) {
-                PlaceWeatherCard(
-                    place = selectedPlace,
-                    weather = uiState.placeWeather,
-                    alerts = uiState.placeAlerts,
-                    onDismiss = { viewModel.dismissPlace() },
-                    onAlertClick = { viewModel.selectAlert(it.identifier) },
-                    modifier = Modifier.fillMaxWidth(),
-                )
-            }
-
             if (!uiState.showAlerts) {
                 TimelineScrubber(
                     timeLabel = uiState.currentTimeLabel,
@@ -121,5 +111,13 @@ fun MapScreen(
                     .padding(bottom = 32.dp),
             )
         }
+    }
+
+    val tapCoordinates = uiState.tapCoordinates
+    if (tapCoordinates != null) {
+        LocationDetailDrawer(
+            detailState = uiState.tapDetail,
+            onDismiss = { viewModel.dismissTap() },
+        )
     }
 }

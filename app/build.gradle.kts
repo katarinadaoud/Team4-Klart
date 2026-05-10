@@ -111,6 +111,7 @@ dependencies {
     implementation(libs.hilt.android)
     implementation(libs.resaca)
     implementation(libs.resacahilt)
+    implementation(libs.androidx.datastore)
     ksp(libs.hilt.android.compiler)
     coreLibraryDesugaring(libs.desugar.jdk.libs)
     testImplementation(libs.junit)

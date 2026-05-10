@@ -13,17 +13,14 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -39,19 +36,18 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.sebaslogen.resaca.hilt.hiltViewModelScoped
 import no.uio.ifi.in2000.team4.R
-import no.uio.ifi.in2000.team4.data.alerts.models.dtos.WeatherAlert
+import no.uio.ifi.in2000.team4.core.model.Location
 import no.uio.ifi.in2000.team4.data.weather.model.WeatherSymbolCode
-import no.uio.ifi.in2000.team4.ui.components.placesearch.PlaceSearchModal
-import no.uio.ifi.in2000.team4.ui.screens.alerts.components.WeatherAlertCard
-import no.uio.ifi.in2000.team4.ui.screens.alerts.components.WeatherAlertCardVariant
-import no.uio.ifi.in2000.team4.ui.screens.home.components.AlertCard
-import no.uio.ifi.in2000.team4.ui.screens.home.components.CitySelector
 import no.uio.ifi.in2000.team4.ui.screens.home.components.CurrentWeatherHeader
-import no.uio.ifi.in2000.team4.ui.screens.home.components.HourlyForecastCard
-import no.uio.ifi.in2000.team4.ui.screens.home.components.TenDayForecastCard
+import no.uio.ifi.in2000.team4.ui.screens.home.components.CurrentWeatherViewModel
+import no.uio.ifi.in2000.team4.ui.components.placesearch.PlaceSearchModal
+import no.uio.ifi.in2000.team4.ui.screens.home.components.CitySelector
 import no.uio.ifi.in2000.team4.ui.theme.AppTheme
-import no.uio.ifi.in2000.team4.ui.widgets.WidgetFrame
+import no.uio.ifi.in2000.team4.ui.widgets.LocalWidgetNavigation
+import no.uio.ifi.in2000.team4.ui.widgets.Widget
+import no.uio.ifi.in2000.team4.ui.widgets.WidgetNavigation
 
 private val LOCATION_SUMMARY_HEIGHT = 72.dp
 
@@ -64,20 +60,26 @@ fun HomeScreen(
     viewModel: HomeScreenViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-    val location by viewModel.location.collectAsStateWithLifecycle()
     var placeSearchActive by remember { mutableStateOf(false) }
-    var selectedAlert by remember { mutableStateOf<WeatherAlert?>(null) }
+
+    val currentWeatherViewModel: CurrentWeatherViewModel = hiltViewModelScoped("home-current-weather")
+    val currentWeatherState by currentWeatherViewModel.uiState.collectAsStateWithLifecycle()
 
     if (placeSearchActive) {
         PlaceSearchModal(
             onDismissRequest = { placeSearchActive = false },
             onPlaceSelect = { place ->
-                viewModel.setLocation(place.coordinates)
+                viewModel.setLocation(
+                    Location(
+                        name = place.city ?: place.district ?: place.locality ?: place.name ?: "",
+                        coordinates = place.coordinates,
+                        timeZone = "",
+                    )
+                )
                 placeSearchActive = false
             }
         )
     }
-
 
     BoxWithConstraints(
         modifier = modifier
@@ -86,37 +88,41 @@ fun HomeScreen(
     ) {
         val parentHeightPx = with(LocalDensity.current) { maxHeight.toPx() }
 
-        if (uiState.isLoading && uiState.currentTemp == null) {
-            CircularProgressIndicator(
-                modifier = Modifier.align(Alignment.Center),
-                color = AppTheme.weather.onCard
-            )
-        } else {
-            val listState = rememberLazyListState()
+        val listState = rememberLazyListState()
 
-            val heroFadeProgress by remember {
-                derivedStateOf {
-                    val headerItem = listState.layoutInfo.visibleItemsInfo
-                        .firstOrNull { it.key == "fixed" }
-                    if (headerItem == null) {
-                        if (listState.firstVisibleItemIndex > 1) 1f else 0f
-                    } else {
-                        (-headerItem.offset.toFloat() / headerItem.size.toFloat()).coerceIn(
-                            0f,
-                            1f
-                        ) * 0.75f
-                    }
+        val heroFadeProgress by remember {
+            derivedStateOf {
+                val headerItem = listState.layoutInfo.visibleItemsInfo
+                    .firstOrNull { it.key == "fixed" }
+                if (headerItem == null) {
+                    if (listState.firstVisibleItemIndex > 1) 1f else 0f
+                } else {
+                    (-headerItem.offset.toFloat() / headerItem.size.toFloat()).coerceIn(
+                        0f,
+                        1f
+                    ) * 0.75f
                 }
             }
-            val locationSummaryAlpha by remember {
-                derivedStateOf { (heroFadeProgress * 2f).coerceIn(0f, 1f) }
-            }
-            val topPadding by remember {
-                derivedStateOf { LOCATION_SUMMARY_HEIGHT * locationSummaryAlpha }
-            }
+        }
+        val locationSummaryAlpha by remember {
+            derivedStateOf { (heroFadeProgress * 2f).coerceIn(0f, 1f) }
+        }
+        val topPadding by remember {
+            derivedStateOf { LOCATION_SUMMARY_HEIGHT * locationSummaryAlpha }
+        }
 
+        val widgetNavigation = remember(onOpenWindMap, onOpenPrecipitationMap) {
+            WidgetNavigation(
+                openWindMap = onOpenWindMap,
+                openPrecipitationMap = onOpenPrecipitationMap,
+            )
+        }
+
+        CompositionLocalProvider(LocalWidgetNavigation provides widgetNavigation) {
             LazyColumn(
-                modifier = Modifier.fillMaxSize(),
+                modifier = Modifier
+                    .fillMaxSize()
+                    .statusBarsPadding(),
                 state = listState,
                 contentPadding = PaddingValues(
                     top = topPadding,
@@ -142,121 +148,44 @@ fun HomeScreen(
 
                     Box(modifier = Modifier.alpha(1f - heroFadeProgress)) {
                         CurrentWeatherHeader(
-                            temperature = uiState.currentTemp,
-                            weatherSymbol = uiState.weatherSymbol,
-                            highTemp = uiState.highTemp,
-                            lowTemp = uiState.lowTemp
+                            key = "home-current-weather",
                         )
                     }
-                }
 
-                item {
-                    Spacer(Modifier.height(8.dp))
+                    Spacer(Modifier.height(32.dp))
+
+                    Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                        Widget.ALERTS.content(Modifier, "home-alerts")
+                        Widget.PRECIPITATION_NOWCAST.content(Modifier, "home-precip-nowcast")
+                    }
                 }
 
                 item(key = "hourly") {
-                    WidgetFrame {
-                        HourlyForecastCard(
-                            hourlyItems = uiState.hourlyItems,
-                        )
-                    }
+                    Widget.HOURLY_FORECAST.content(Modifier, "home-hourly")
                 }
 
                 item(key = "daily") {
-                    WidgetFrame {
-                        TenDayForecastCard(
-                            dailyForecast = uiState.dailyForecast,
-                        )
-                    }
+                    Widget.TEN_DAY_FORECAST.content(Modifier, "home-daily")
                 }
 
-                item {
-                    Spacer(Modifier.height(400.dp))
-                }
-
-//                item(key = "wind_map") {
-//                    WindMapCard(
-//                        location = location,
-//                        locationLabel = uiState.locationName
-//                            ?: stringResource(R.string.default_location_name),
-//                        headerPushPx = 0f,
-//                        headerAlpha = 1f,
-//                        onClick = onOpenWindMap,
-//                        modifier = Modifier
-//                            .fillMaxWidth()
-//                            .padding(horizontal = 20.dp),
-//                    )
-//                }
-//
-//                item(key = "precip_map") {
-//                    PrecipitationMapCard(
-//                        location = location,
-//                        locationLabel = uiState.locationName
-//                            ?: stringResource(R.string.default_location_name),
-//                        headerPushPx = 0f,
-//                        headerAlpha = 1f,
-//                        onClick = onOpenPrecipitationMap,
-//                        modifier = Modifier
-//                            .fillMaxWidth()
-//                            .padding(horizontal = 20.dp),
-//                    )
-//
-//                }
-//
-//                item(key = "precipitation") {
-//                    PrecipitationCard(
-//                        precipitation = uiState.precipitationNowcast,
-//                        modifier = Modifier
-//                            .fillMaxWidth()
-//                            .padding(horizontal = 20.dp)
-//                    )
-//                }
-
-                if (uiState.alerts.isNotEmpty()) {
-                    item(key = "alerts") {
-                        AlertCard(
-                            alerts = uiState.alerts,
-                            onClick = { selectedAlert = it },
-                            headerPushPx = 0f,
-                            headerAlpha = 1f,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(horizontal = 20.dp),
-                        )
-                    }
+                item(key = "wind_map") {
+                    Widget.WIND_MAP.content(Modifier, "home-wind-map")
                 }
             }
-
-            PinnedLocationSummary(
-                cityName = uiState.locationName
-                    ?: stringResource(R.string.default_location_name),
-                temperature = uiState.currentTemp,
-                weatherSymbol = uiState.weatherSymbol,
-                alpha = locationSummaryAlpha,
-                skyColors = AppTheme.weather.skyGradient,
-                parentHeightPx = parentHeightPx,
-                modifier = Modifier.align(Alignment.TopCenter)
-            )
         }
-    }
 
-    val alert = selectedAlert
-    if (alert != null) {
-        val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = false)
-        ModalBottomSheet(
-            onDismissRequest = { selectedAlert = null },
-            sheetState = sheetState,
-        ) {
-            WeatherAlertCard(
-                alert = alert,
-                variant = WeatherAlertCardVariant.Detailed,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .verticalScroll(rememberScrollState())
-                    .padding(horizontal = 16.dp)
-                    .padding(bottom = 32.dp),
-            )
-        }
+        PinnedLocationSummary(
+            cityName = uiState.locationName
+                ?: stringResource(R.string.default_location_name),
+            temperature = currentWeatherState.currentTemp,
+            weatherSymbol = currentWeatherState.weatherSymbol,
+            alpha = locationSummaryAlpha,
+            skyColors = AppTheme.weather.skyGradient,
+            parentHeightPx = parentHeightPx,
+            modifier = Modifier
+                .align(Alignment.TopCenter)
+                .statusBarsPadding()
+        )
     }
 }
 
@@ -302,7 +231,6 @@ private fun PinnedLocationSummary(
                 color = AppTheme.weather.onCard
             )
 
-
             Text(
                 text = summary,
                 style = MaterialTheme.typography.bodyLarge,
@@ -311,5 +239,3 @@ private fun PinnedLocationSummary(
         }
     }
 }
-
-

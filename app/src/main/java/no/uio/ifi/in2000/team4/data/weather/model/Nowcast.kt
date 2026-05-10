@@ -9,12 +9,11 @@ data class Measurement(
 )
 data class Nowcast(
     val altitude: Double?,
-    override val updatedAt: Instant,
-    override val expiresAt: Instant,
+    val updatedAt: Instant,
     val nextHour: NextHour,
     val currentCondition: CurrentCondition,
     val precipitationNext90Minutes: List<NowcastPrecipitation>
-): Cachable
+)
 
 data class NextHour(
     val weatherSymbol: WeatherSymbolCode,
@@ -27,7 +26,6 @@ data class NowcastPrecipitation(
 )
 
 data class CurrentCondition(
-//    val time: Instant,
     val airTemperature: Measurement,
     val precipitationRate: Measurement,
     val relativeHumidity: Measurement,

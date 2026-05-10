@@ -28,7 +28,7 @@ data class ForecastMetaDto(
     @SerialName("updated_at")
     val updatedAt: String? = null,
 
-    val units: ForecastUnitsDto // ForecastUnits is defined in UnitsDtos.kt
+    val units: ForecastUnitsDto
 )
 
 @Serializable

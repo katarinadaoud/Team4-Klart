@@ -1,9 +1,11 @@
 package no.uio.ifi.in2000.team4.core.model
 
+import kotlinx.serialization.Serializable
 import org.maplibre.android.geometry.LatLng
 import kotlin.math.pow
 import kotlin.math.round
 
+@Serializable
 data class Coordinates(
     val latitude: Double,
     val longitude: Double,

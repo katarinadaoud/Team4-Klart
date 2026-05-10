@@ -10,16 +10,9 @@ import no.uio.ifi.in2000.team4.data.weather.dto.ForecastResponseDto
 import no.uio.ifi.in2000.team4.data.weather.dto.NowcastResponseDto
 import no.uio.ifi.in2000.team4.data.weather.dto.SunriseResponseDto
 import no.uio.ifi.in2000.team4.data.weather.dto.TextForecastResponseDto
-import java.time.Instant
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import javax.inject.Inject
-
-data class ApiResponse<T>(
-    val response: T,
-    val fetchedAt: Instant,
-    val expiresAt: Instant?,
-)
 
 interface WeatherDatasource {
     suspend fun fetchForecast(coordinates: Coordinates): ForecastResponseDto
@@ -68,18 +61,6 @@ class WeatherDatasourceImpl @Inject constructor (
             }
         }
 
-//        val expiresAt = response.headers[HttpHeaders.Expires]
-//            ?.let { // Is it safe to assume that expires is always present?
-//                it.convertRfcDateTimeToInstant()
-//            }
-
         return response.body()
-
-//        return ApiResponse(
-//            response = response.body(),
-//            fetchedAt = Instant.now(),
-//            expiresAt = expiresAt,
-//        )
-
     }
 }
