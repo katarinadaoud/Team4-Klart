@@ -28,8 +28,7 @@
     <string name="home_precipitation_map_title">NEDBØRSKART</string>
 
     <string name="error_with_message">Feil: %s</string>
-    <string name="unit_meters_above_sea">moh.</string>
-    <string name="text_forecast_title">Værvarsel for neste døgn</string>
+<string name="text_forecast_title">Værvarsel for neste døgn</string>
 
     <!-- Current weather -->
     <string name="weather_symbol_unknown">Ukjent</string>
@@ -256,7 +255,6 @@
     <string name="widget_precipitation_map_name">Nedbørskart</string>
     <string name="widget_precipitation_nowcast_name">Nedbør neste 90 min</string>
     <string name="map_detail_wind">Vindstyrke</string>
-    <string name="map_detail_gust">Vindkast</string>
     <string name="map_detail_precip">Nedbør nå</string>
     <string name="map_detail_next_hour_precip">Nedbør neste time</string>
 </resources>
