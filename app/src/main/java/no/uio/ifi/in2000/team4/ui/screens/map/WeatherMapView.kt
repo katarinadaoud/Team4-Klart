@@ -234,11 +234,19 @@ fun WeatherMapView(
                         map.uiSettings.logoMarginRight,
                         map.uiSettings.logoMarginBottom + 220,
                     )
+
                     map.uiSettings.setAttributionMargins(
                         map.uiSettings.attributionMarginLeft + 48,
                         map.uiSettings.attributionMarginTop,
                         map.uiSettings.attributionMarginRight,
                         map.uiSettings.attributionMarginBottom + 222,
+                    )
+
+                    map.uiSettings.setCompassMargins(
+                        map.uiSettings.compassMarginLeft,
+                        map.uiSettings.compassMarginTop + 280,
+                        map.uiSettings.compassMarginRight + 26,
+                        map.uiSettings.compassMarginBottom,
                     )
 
                     val styleUrl = "https://static.klrt.no/map/klart_white.json" +
