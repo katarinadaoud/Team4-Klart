@@ -19,7 +19,6 @@ import no.uio.ifi.in2000.team4.data.weather.model.WeatherDataPoint
 import no.uio.ifi.in2000.team4.data.weather.model.WeatherSymbolCode
 import no.uio.ifi.in2000.team4.data.weather.repository.SunEvent
 import no.uio.ifi.in2000.team4.data.weather.repository.SunpositionRepository
-import no.uio.ifi.in2000.team4.data.weather.repository.WeatherRepository
 import no.uio.ifi.in2000.team4.ui.utils.location.OSLO
 import java.time.Instant
 import java.time.LocalDate
@@ -64,7 +63,6 @@ data class DailyForecast(
 
 @HiltViewModel
 class HomeScreenViewModel @Inject constructor(
-    private val weatherRepository: WeatherRepository,
     private val locationRepository: LocationRepositoryInterface,
     private val sunpositionRepository: SunpositionRepository,
     private val alertsRepository: AlertsRepository
@@ -81,15 +79,6 @@ class HomeScreenViewModel @Inject constructor(
         viewModelScope
     )
 
-    private val currentWeatherQuery = Query(
-        function = { weatherRepository.getCurrentWeather(_location.value) },
-        viewModelScope
-    )
-
-    private val forecastQuery = Query(
-        function = { weatherRepository.getLocationForecast(_location.value) },
-        viewModelScope
-    )
 
     private val sunriseQuery = Query(
         function = {
@@ -98,11 +87,6 @@ class HomeScreenViewModel @Inject constructor(
                 Instant.now()
             )
         },
-        viewModelScope
-    )
-
-    private val precipitationQuery = Query(
-        function = { weatherRepository.getNowcastPrecipitation(_location.value) },
         viewModelScope
     )
 
@@ -125,64 +109,6 @@ class HomeScreenViewModel @Inject constructor(
                     }
 
                     else -> {}
-                }
-            }
-        }
-
-        viewModelScope.launch {
-            currentWeatherQuery.state.collect { state ->
-                when (state) {
-                    is QueryState.Loading -> _uiState.update { it.copy(isLoading = true) }
-                    is QueryState.Error -> _uiState.update {
-                        it.copy(isLoading = false, error = state.exception.message)
-                    }
-
-                    is QueryState.Success -> {
-                        val weather = state.data
-                        _uiState.update {
-                            it.copy(
-                                currentTemp = weather?.temperature?.toInt(),
-                                currentWindSpeed = weather?.windSpeed,
-                                currentHumidity = weather?.humidity,
-                                weatherSymbol = weather?.weatherSymbol,
-                                isLoading = false,
-                                error = null
-                            )
-                        }
-                    }
-                }
-            }
-        }
-
-        viewModelScope.launch {
-            forecastQuery.state.collect { state ->
-                when (state) {
-                    is QueryState.Success -> rebuildHourlyAndDaily(state.data)
-                    else -> {}
-                }
-            }
-        }
-
-        viewModelScope.launch {
-            sunriseQuery.state.collect { state ->
-                when (state) {
-                    is QueryState.Success -> {
-                        // When sun times arrive, rebuild hourly items if forecast is ready
-                        val forecastState = forecastQuery.state.value
-                        if (forecastState is QueryState.Success) {
-                            rebuildHourlyAndDaily(forecastState.data)
-                        }
-                    }
-
-                    else -> {}
-                }
-            }
-        }
-
-        viewModelScope.launch {
-            precipitationQuery.state.collect { state ->
-                if (state is QueryState.Success) {
-                    _uiState.update { it.copy(precipitationNowcast = state.data) }
                 }
             }
         }
@@ -302,19 +228,13 @@ class HomeScreenViewModel @Inject constructor(
     fun setLocation(location: Coordinates) {
         _location.value = location
         placeQuery.refetch()
-        currentWeatherQuery.refetch()
-        forecastQuery.refetch()
         sunriseQuery.refetch()
-        precipitationQuery.refetch()
         alertsQuery.refetch()
     }
 
     fun refresh() {
-        currentWeatherQuery.refetch()
-        forecastQuery.refetch()
         placeQuery.refetch()
         sunriseQuery.refetch()
-        precipitationQuery.refetch()
         alertsQuery.refetch()
     }
 }

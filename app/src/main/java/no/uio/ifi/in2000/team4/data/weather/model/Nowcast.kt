@@ -1,18 +1,20 @@
 package no.uio.ifi.in2000.team4.data.weather.model
 
+import no.uio.ifi.in2000.team4.data.weather.dto.WeatherUnitDto
 import java.time.Instant
 
 data class Measurement(
     val amount: Double?,
-    val unit: String
+    val unit: WeatherUnitDto? // Should this be own WeatherUnit class? Perhaps too much duplicate code?
 )
 data class Nowcast(
     val altitude: Double?,
-    val updatedAt: Instant,
+    override val updatedAt: Instant,
+    override val expiresAt: Instant,
     val nextHour: NextHour,
     val currentCondition: CurrentCondition,
     val precipitationNext90Minutes: List<NowcastPrecipitation>
-)
+): Cachable
 
 data class NextHour(
     val weatherSymbol: WeatherSymbolCode,

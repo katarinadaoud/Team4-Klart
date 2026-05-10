@@ -21,7 +21,6 @@ import no.uio.ifi.in2000.team4.data.geocoding.models.Place
 import no.uio.ifi.in2000.team4.data.weather.datasource.WeatherAnimation
 import no.uio.ifi.in2000.team4.data.weather.datasource.WeatherShaderDatasource
 import no.uio.ifi.in2000.team4.data.weather.model.WeatherDataPoint
-import no.uio.ifi.in2000.team4.data.weather.repository.WeatherRepository
 import no.uio.ifi.in2000.team4.core.model.Coordinates
 import no.uio.ifi.in2000.team4.ui.utils.location.OSLO
 import org.maplibre.geojson.FeatureCollection
@@ -93,7 +92,6 @@ data class MapUiState(
 
 @HiltViewModel
 class MapScreenViewModel @Inject constructor(
-    private val weatherRepository: WeatherRepository,
     private val alertsRepository: AlertsRepository,
     private val locationRepository: LocationRepository,
 ) : ViewModel() {
@@ -235,15 +233,6 @@ class MapScreenViewModel @Inject constructor(
             zoom = 8.0,
             placeAlerts = matchingAlerts,
         )
-
-        viewModelScope.launch {
-            try {
-                val weather = weatherRepository.getCurrentWeather(place.coordinates)
-                _uiState.value = _uiState.value.copy(placeWeather = weather)
-            } catch (e: Exception) {
-                Log.e("MapScreenViewModel", "Failed to fetch weather for place", e)
-            }
-        }
     }
 
     fun dismissPlace() {

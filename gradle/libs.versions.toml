@@ -11,18 +11,18 @@ espressoCore = "3.7.0"
 lifecycleRuntimeKtx = "2.10.0"
 activityCompose = "1.13.0"
 kotlin = "2.3.21"
-composeBom = "2026.03.01"
+composeBom = "2026.04.01"
 material3 = "1.4.0"
 navigationCompose = "2.9.8"
 ktor = "3.4.3"
-maplibre = "13.0.2"
+maplibre = "13.1.0"
 secretsPlugin = "2.0.1"
 playServicesLocation = "21.3.0"
 kotlinxCoroutinesPlayServices = "1.10.2"
-foundationLayout = "1.10.6"
+foundationLayout = "1.11.0"
 roomKtx = "2.8.4"
 kotlinx-coroutines = "1.10.2"
-runtime = "1.10.6"
+runtime = "1.11.0"
 kotlinxDatetime = "0.7.1"
 resaca = "5.0.1"
 
@@ -68,6 +68,8 @@ hilt-android-compiler = { module = "com.google.dagger:hilt-android-compiler", ve
 androidx-hilt-navigation-compose = { module = "androidx.hilt:hilt-navigation-compose", version.ref = "hiltNavigationCompose" }
 resaca = { module = "io.github.sebaslogen:resaca", version.ref = "resaca" }
 resacahilt = { module = "io.github.sebaslogen:resacahilt", version.ref = "resaca" }
+hilt-android-testing = { group = "com.google.dagger", name = "hilt-android-testing", version.ref = "hilt" }
+hilt-compiler = { group = "com.google.dagger", name = "hilt-compiler", version.ref = "hilt" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }

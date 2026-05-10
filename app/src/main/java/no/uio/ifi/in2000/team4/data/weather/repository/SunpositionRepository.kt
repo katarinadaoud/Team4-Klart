@@ -1,7 +1,7 @@
 package no.uio.ifi.in2000.team4.data.weather.repository
 
 import no.uio.ifi.in2000.team4.core.model.Coordinates
-import no.uio.ifi.in2000.team4.data.weather.datasource.SunriseDataSource
+import no.uio.ifi.in2000.team4.data.weather.datasource.WeatherDatasource
 import no.uio.ifi.in2000.team4.data.weather.model.SunMovement
 import java.time.Duration
 import java.time.Instant
@@ -16,17 +16,26 @@ sealed interface SunEvent {
     data class Sunset(override val time: Instant) : SunEvent
 }
 
+interface SunriseRepository {
+    suspend fun getSunMovement(coordinates: Coordinates): SunMovement
+    suspend fun getSunEventsFor24Hours(
+        coordinates: Coordinates,
+        referenceTime: Instant
+    ): List<SunEvent>
+}
+
 class SunpositionRepository @Inject constructor(
-    private val sunriseDataSource: SunriseDataSource
-) {
-    suspend fun getSunMovement(coordinates: Coordinates): SunMovement {
+//    private val sunriseDataSource: SunriseDataSource = SunriseDataSource()
+    private val weatherDatasource: WeatherDatasource
+): SunriseRepository {
+    override suspend fun getSunMovement(coordinates: Coordinates): SunMovement {
         // Fetch Today
-        val todayResponse = sunriseDataSource.getSunriseData(coordinates, LocalDate.now())
+        val todayResponse = weatherDatasource.fetchSunrise(coordinates, LocalDate.now())
         val todayProps = todayResponse.properties
 
         // Fetch Tomorrow
         val tomorrowResponse =
-            sunriseDataSource.getSunriseData(coordinates, LocalDate.now().plusDays(1))
+            weatherDatasource.fetchSunrise(coordinates, LocalDate.now().plusDays(1))
         val tomorrowProps = tomorrowResponse.properties
 
         // Combine the times into lists
@@ -41,13 +50,13 @@ class SunpositionRepository @Inject constructor(
         )
     }
 
-    suspend fun getSunEventsFor24Hours(
+    override suspend fun getSunEventsFor24Hours(
         coordinates: Coordinates,
         referenceTime: Instant
     ): List<SunEvent> {
-        val todayResponse = sunriseDataSource.getSunriseData(coordinates, LocalDate.now())
+        val todayResponse = weatherDatasource.fetchSunrise(coordinates, LocalDate.now())
         val tomorrowResponse =
-            sunriseDataSource.getSunriseData(coordinates, LocalDate.now().plusDays(1))
+            weatherDatasource.fetchSunrise(coordinates, LocalDate.now().plusDays(1))
 
         val endOfWindow = referenceTime.plus(Duration.ofHours(24))
         val events = mutableListOf<SunEvent>()

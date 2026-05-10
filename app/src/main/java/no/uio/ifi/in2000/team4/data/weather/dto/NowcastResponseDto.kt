@@ -7,78 +7,53 @@ import no.uio.ifi.in2000.team4.data.weather.model.WeatherSymbolCode
 @Serializable
 data class NowcastResponseDto(
     val type: String,
-    val geometry: NowcastGeometry,
-    val properties: NowcastProperties
+    val geometry: NowcastGeometryDto,
+    val properties: NowcastPropertiesDto
 )
 
 @Serializable
-data class NowcastGeometry(
+data class NowcastGeometryDto(
     val type: String? = null,
     val coordinates: List<Double>? = null
 )
 
 @Serializable
-data class NowcastProperties(
-    val meta: NowcastMeta? = null,
-    val timeseries: List<NowcastEntry>
+data class NowcastPropertiesDto(
+    val meta: NowcastMetaDto? = null,
+    val timeseries: List<NowcastEntryDto>
 )
 
 @Serializable
-data class NowcastMeta(
+data class NowcastMetaDto(
     @SerialName("updated_at")
     val updatedAt: String,
-    val units: NowcastUnits,
+    val units: NowcastUnitsDto, // NowcastUnits is defined in UnitsDtos.kt
 
     @SerialName("radar_coverage")
     val radarCoverage: String? = null
 )
 
-// TODO: Create enums for units
 @Serializable
-data class NowcastUnits(
-    @SerialName("air_temperature")
-    val airTemperature: String,
-
-    @SerialName("precipitation_amount")
-    val precipitationAmount: String,
-
-    @SerialName("precipitation_rate")
-    val precipitationRate: String,
-
-    @SerialName("relative_humidity")
-    val relativeHumidity: String,
-
-    @SerialName("wind_from_direction")
-    val windFromDirection: String,
-
-    @SerialName("wind_speed")
-    val windSpeed: String,
-
-    @SerialName("wind_speed_of_gust")
-    val windSpeedOfGust: String
-)
-
-@Serializable
-data class NowcastEntry(
+data class NowcastEntryDto(
     val time: String,
-    val data: NowcastData
+    val data: NowcastDataDto
 )
 
 @Serializable
-data class NowcastData(
-    val instant: NowcastInstant,
+data class NowcastDataDto(
+    val instant: NowcastInstantDto,
 
     @SerialName("next_1_hours")
-    val next1hours: NowcastNext1Hours? = null
+    val next1hours: NowcastNext1HoursDto? = null
 )
 
 @Serializable
-data class NowcastInstant(
-    val details: NowcastDetails
+data class NowcastInstantDto(
+    val details: NowcastDetailsDto
 )
 
 @Serializable
-data class NowcastDetails(
+data class NowcastDetailsDto(
     @SerialName("air_temperature")
     val airTemperature: Double? = null,
 
@@ -99,19 +74,19 @@ data class NowcastDetails(
 )
 
 @Serializable
-data class NowcastNext1Hours(
-    val summary: NowcastSummary,
-    val details: NextHourNowcastDetails
+data class NowcastNext1HoursDto(
+    val summary: NowcastSummaryDto,
+    val details: NextHourNowcastDetailsDto
 )
 
 @Serializable
-data class NowcastSummary(
+data class NowcastSummaryDto(
     @SerialName("symbol_code")
     val symbolCode: WeatherSymbolCode = WeatherSymbolCode.UNKNOWN
 )
 
 @Serializable
-data class NextHourNowcastDetails(
+data class NextHourNowcastDetailsDto(
     @SerialName("precipitation_amount")
     val precipitationAmount: Double? = null
 )

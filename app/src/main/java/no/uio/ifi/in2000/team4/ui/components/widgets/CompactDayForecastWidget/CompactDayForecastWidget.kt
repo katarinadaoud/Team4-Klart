@@ -55,9 +55,9 @@ class CompactDayForecastWidget : Widget {
         val uiState by viewModel.uiState.collectAsState()
 
         // Load data when the widget enters the composition or location changes
-        LaunchedEffect(location) {
-            viewModel.loadForecast(location)
-        }
+//        LaunchedEffect(location) {
+//            viewModel.loadForecast(location)
+//        }
 
         // Use a Surface directly since we cannot wrap with the "Widget" interface
         Surface(

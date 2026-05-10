@@ -1,0 +1,271 @@
+{
+  "type": "Feature",
+  "geometry": {
+    "type": "Point",
+    "coordinates": [
+      10.7457,
+      59.9088,
+      4
+    ]
+  },
+  "properties": {
+    "meta": {
+      "updated_at": "2026-05-04T06:42:35Z",
+      "units": {
+        "air_temperature": "celsius",
+        "precipitation_amount": "mm",
+        "precipitation_rate": "mm/h",
+        "relative_humidity": "%",
+        "wind_from_direction": "degrees",
+        "wind_speed": "m/s",
+        "wind_speed_of_gust": "m/s"
+      },
+      "radar_coverage": "ok"
+    },
+    "timeseries": [
+      {
+        "time": "2026-05-04T06:45:00Z",
+        "data": {
+          "instant": {
+            "details": {
+              "air_temperature": 10.9,
+              "precipitation_rate": 0.2,
+              "relative_humidity": 46.9,
+              "wind_from_direction": 275.2,
+              "wind_speed": 2.6,
+              "wind_speed_of_gust": 5.2
+            }
+          },
+          "next_1_hours": {
+            "summary": {
+              "symbol_code": "clearsky_day"
+            },
+            "details": {
+              "precipitation_amount": 0.0
+            }
+          }
+        }
+      },
+      {
+        "time": "2026-05-04T06:50:00Z",
+        "data": {
+          "instant": {
+            "details": {
+              "precipitation_rate": 0.0
+            }
+          }
+        }
+      },
+      {
+        "time": "2026-05-04T06:55:00Z",
+        "data": {
+          "instant": {
+            "details": {
+              "precipitation_rate": 0.0
+            }
+          }
+        }
+      },
+      {
+        "time": "2026-05-04T07:00:00Z",
+        "data": {
+          "instant": {
+            "details": {
+              "precipitation_rate": 0.0
+            }
+          }
+        }
+      },
+      {
+        "time": "2026-05-04T07:05:00Z",
+        "data": {
+          "instant": {
+            "details": {
+              "precipitation_rate": 0.0
+            }
+          }
+        }
+      },
+      {
+        "time": "2026-05-04T07:10:00Z",
+        "data": {
+          "instant": {
+            "details": {
+              "precipitation_rate": 0.0
+            }
+          }
+        }
+      },
+      {
+        "time": "2026-05-04T07:15:00Z",
+        "data": {
+          "instant": {
+            "details": {
+              "precipitation_rate": 0.0
+            }
+          }
+        }
+      },
+      {
+        "time": "2026-05-04T07:20:00Z",
+        "data": {
+          "instant": {
+            "details": {
+              "precipitation_rate": 0.0
+            }
+          }
+        }
+      },
+      {
+        "time": "2026-05-04T07:25:00Z",
+        "data": {
+          "instant": {
+            "details": {
+              "precipitation_rate": 0.0
+            }
+          }
+        }
+      },
+      {
+        "time": "2026-05-04T07:30:00Z",
+        "data": {
+          "instant": {
+            "details": {
+              "precipitation_rate": 0.0
+            }
+          }
+        }
+      },
+      {
+        "time": "2026-05-04T07:35:00Z",
+        "data": {
+          "instant": {
+            "details": {
+              "precipitation_rate": 0.0
+            }
+          }
+        }
+      },
+      {
+        "time": "2026-05-04T07:40:00Z",
+        "data": {
+          "instant": {
+            "details": {
+              "precipitation_rate": 0.0
+            }
+          }
+        }
+      },
+      {
+        "time": "2026-05-04T07:45:00Z",
+        "data": {
+          "instant": {
+            "details": {
+              "precipitation_rate": 0.0
+            }
+          }
+        }
+      },
+      {
+        "time": "2026-05-04T07:50:00Z",
+        "data": {
+          "instant": {
+            "details": {
+              "precipitation_rate": 0.0
+            }
+          }
+        }
+      },
+      {
+        "time": "2026-05-04T07:55:00Z",
+        "data": {
+          "instant": {
+            "details": {
+              "precipitation_rate": 0.0
+            }
+          }
+        }
+      },
+      {
+        "time": "2026-05-04T08:00:00Z",
+        "data": {
+          "instant": {
+            "details": {
+              "precipitation_rate": 0.0
+            }
+          }
+        }
+      },
+      {
+        "time": "2026-05-04T08:05:00Z",
+        "data": {
+          "instant": {
+            "details": {
+              "precipitation_rate": 0.0
+            }
+          }
+        }
+      },
+      {
+        "time": "2026-05-04T08:10:00Z",
+        "data": {
+          "instant": {
+            "details": {
+              "precipitation_rate": 0.0
+            }
+          }
+        }
+      },
+      {
+        "time": "2026-05-04T08:15:00Z",
+        "data": {
+          "instant": {
+            "details": {
+              "precipitation_rate": 0.0
+            }
+          }
+        }
+      },
+      {
+        "time": "2026-05-04T08:20:00Z",
+        "data": {
+          "instant": {
+            "details": {
+              "precipitation_rate": 0.0
+            }
+          }
+        }
+      },
+      {
+        "time": "2026-05-04T08:25:00Z",
+        "data": {
+          "instant": {
+            "details": {
+              "precipitation_rate": 0.0
+            }
+          }
+        }
+      },
+      {
+        "time": "2026-05-04T08:30:00Z",
+        "data": {
+          "instant": {
+            "details": {
+              "precipitation_rate": 0.0
+            }
+          }
+        }
+      },
+      {
+        "time": "2026-05-04T08:35:00Z",
+        "data": {
+          "instant": {
+            "details": {
+              "precipitation_rate": 0.0
+            }
+          }
+        }
+      }
+    ]
+  }
+}
