@@ -151,10 +151,13 @@ fun HomeScreen(
                             key = "home-current-weather",
                         )
                     }
-                }
 
-                item {
-                    Spacer(Modifier.height(8.dp))
+                    Spacer(Modifier.height(32.dp))
+
+                    Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                        Widget.ALERTS.content(Modifier, "home-alerts")
+                        Widget.PRECIPITATION_NOWCAST.content(Modifier, "home-precip-nowcast")
+                    }
                 }
 
                 item(key = "hourly") {
@@ -167,18 +170,6 @@ fun HomeScreen(
 
                 item(key = "wind_map") {
                     Widget.WIND_MAP.content(Modifier, "home-wind-map")
-                }
-
-                item(key = "precip_map") {
-                    Widget.PRECIPITATION_MAP.content(Modifier, "home-precip-map")
-                }
-
-                item(key = "precip_nowcast") {
-                    Widget.PRECIPITATION_NOWCAST.content(Modifier, "home-precip-nowcast")
-                }
-
-                item(key = "alerts") {
-                    Widget.ALERTS.content(Modifier, "home-alerts")
                 }
             }
         }

@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -48,15 +49,13 @@ fun PrecipitationNowcastWidget(
     val viewModel: PrecipitationNowcastViewModel = hiltViewModelScoped(key)
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
-    WidgetFrame(modifier = modifier) {
-        PrecipitationNowcastWidgetContent(points = uiState.points)
-    }
+    PrecipitationNowcastWidgetContent(modifier = modifier, points = uiState.points)
 }
 
 @Composable
 fun PrecipitationNowcastWidgetContent(
-    points: List<PrecipitationPoint>,
     modifier: Modifier = Modifier,
+    points: List<PrecipitationPoint>,
 ) {
     val now = Instant.now()
     val cutoff = now.plusSeconds(NOWCAST_WINDOW_MINUTES * 60)
@@ -67,70 +66,59 @@ fun PrecipitationNowcastWidgetContent(
     val maxRate = window.maxOfOrNull { it.rate } ?: 0.0
     val hasRain = maxRate > 0.0
 
-    Column(modifier = modifier.fillMaxWidth()) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text(
-                text = if (hasRain) {
-                    stringResource(R.string.home_precipitation_title)
-                } else {
-                    stringResource(R.string.home_precipitation_no_rain)
-                },
-                modifier = Modifier.weight(1f),
-                style = TextStyle(
-                    fontSize = 15.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    color = AppTheme.weather.onCard,
-                ),
-            )
-            if (hasRain) {
+    if(!hasRain) {
+        return
+    }
+
+    WidgetFrame(modifier = modifier) {
+        Column(modifier = modifier.fillMaxWidth()) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
                 Text(
                     text = stringResource(R.string.home_precipitation_peak, maxRate),
-                    style = TextStyle(
-                        fontSize = 13.sp,
-                        color = AppTheme.weather.onCardMuted,
-                    ),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = AppTheme.weather.onCard
                 )
             }
-        }
 
-        Spacer(Modifier.height(16.dp))
+            Spacer(Modifier.height(8.dp))
 
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(96.dp),
-        ) {
-            PrecipitationChart(
-                points = window,
-                windowStart = now,
-                windowEnd = cutoff,
-                maxRate = if (maxRate > 0) maxRate else MAX_RATE_FALLBACK,
-                modifier = Modifier.fillMaxSize(),
-            )
-        }
-
-        Spacer(Modifier.height(8.dp))
-
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-        ) {
-            X_AXIS_LABELS.forEachIndexed { index, label ->
-                val text = when (index) {
-                    0 -> stringResource(R.string.home_precipitation_now)
-                    X_AXIS_LABELS.lastIndex -> stringResource(R.string.home_precipitation_90min)
-                    else -> label
-                }
-                Text(
-                    text = text,
-                    style = TextStyle(
-                        fontSize = 12.sp,
-                        color = AppTheme.weather.onCardMuted,
-                    ),
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(38.dp),
+            ) {
+                PrecipitationChart(
+                    points = window,
+                    windowStart = now,
+                    windowEnd = cutoff,
+                    maxRate = maxRate,
+                    modifier = Modifier.fillMaxSize(),
                 )
+            }
+
+            Spacer(Modifier.height(8.dp))
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+            ) {
+                X_AXIS_LABELS.forEachIndexed { index, label ->
+                    val text = when (index) {
+                        0 -> stringResource(R.string.home_precipitation_now)
+                        X_AXIS_LABELS.lastIndex -> stringResource(R.string.home_precipitation_90min)
+                        else -> label
+                    }
+                    Text(
+                        text = text,
+                        style = TextStyle(
+                            fontSize = 12.sp,
+                            color = AppTheme.weather.onCardMuted,
+                        ),
+                    )
+                }
             }
         }
     }

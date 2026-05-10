@@ -17,7 +17,7 @@
     <string name="home_precipitation_no_rain">Ingen nedbør ventet neste 90 minutter</string>
     <string name="home_precipitation_now">Nå</string>
     <string name="home_precipitation_90min">90 min</string>
-    <string name="home_precipitation_peak">Maks %.1f mm/t</string>
+    <string name="home_precipitation_peak">Nedbør er ventet i løpet av de neste 90 minuttene med en topp på %.1f mm/t</string>
     <string name="home_today">I dag</string>
     <string name="home_wind_speed_short">%.0fm/s</string>
     <string name="home_sunset">Sol ned</string>

@@ -19,7 +19,7 @@
     <string name="home_precipitation_no_rain">No precipitation expected next 90 minutes</string>
     <string name="home_precipitation_now">Now</string>
     <string name="home_precipitation_90min">90 min</string>
-    <string name="home_precipitation_peak">Peak %.1f mm/h</string>
+    <string name="home_precipitation_peak">Precipitation is expected in the next 90 minutes with a peak of %.1f mm/h</string>
     <string name="home_today">Today</string>
     <string name="home_wind_speed_short">%.0fm/s</string>
     <string name="home_sunset">Sunset</string>
