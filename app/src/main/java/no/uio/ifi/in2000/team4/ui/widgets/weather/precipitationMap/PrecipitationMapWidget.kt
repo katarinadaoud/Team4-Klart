@@ -35,10 +35,13 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.sebaslogen.resaca.hilt.hiltViewModelScoped
 import no.uio.ifi.in2000.team4.BuildConfig
 import no.uio.ifi.in2000.team4.R
 import no.uio.ifi.in2000.team4.core.model.Coordinates
 import no.uio.ifi.in2000.team4.core.model.toLatLng
+import no.uio.ifi.in2000.team4.ui.utils.location.OSLO
 import no.uio.ifi.in2000.team4.ui.screens.map.WmsLayer
 import no.uio.ifi.in2000.team4.ui.theme.AppTheme
 import no.uio.ifi.in2000.team4.ui.widgets.LocalWidgetNavigation
@@ -58,20 +61,14 @@ import org.maplibre.android.style.sources.TileSet
 private const val PRECIP_SOURCE_ID = "home-precip-source"
 private const val PRECIP_LAYER_ID = "home-precip-layer"
 
-/**
- * Stateless precipitation-map widget. Tapping anywhere on the card opens the
- * Maps tab with the precipitation layer pre-selected via [LocalWidgetNavigation].
- *
- * The [key] parameter is unused; kept to satisfy the [Widget.content] signature.
- */
-@Suppress("UNUSED_PARAMETER")
 @Composable
 fun PrecipitationMapWidget(
     modifier: Modifier = Modifier,
     key: String,
-    location: Coordinates,
 ) {
     val nav = LocalWidgetNavigation.current
+    val viewModel: PrecipitationMapViewModel = hiltViewModelScoped(key)
+    val location by viewModel.location.collectAsStateWithLifecycle(initialValue = OSLO)
 
     WidgetFrame(modifier = modifier, onClick = nav.openPrecipitationMap) {
         Column(modifier = Modifier.fillMaxWidth()) {

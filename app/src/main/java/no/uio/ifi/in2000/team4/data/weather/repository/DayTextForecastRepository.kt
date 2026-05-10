@@ -4,7 +4,6 @@ import android.util.Log
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import no.uio.ifi.in2000.team4.core.model.Coordinates
-import no.uio.ifi.in2000.team4.data.weather.datasource.TextForecastDataSource
 import no.uio.ifi.in2000.team4.data.weather.datasource.WeatherDatasource
 import no.uio.ifi.in2000.team4.data.weather.model.TextForecast
 import no.uio.ifi.in2000.team4.data.weather.model.Timespan

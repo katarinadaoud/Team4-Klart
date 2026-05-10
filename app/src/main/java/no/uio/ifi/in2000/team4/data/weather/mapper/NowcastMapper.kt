@@ -53,7 +53,6 @@ fun NowcastResponseDto.toDomain(): Nowcast? {
     return Nowcast(
         altitude = altitudeFromResponse ?: 0.0,
         updatedAt = updatedAt,
-        expiresAt = Instant.now(), // FIXME: Tmp. solution
         nextHour = nextHour,
         currentCondition = currentCondition,
         precipitationNext90Minutes = precipitationPoints,

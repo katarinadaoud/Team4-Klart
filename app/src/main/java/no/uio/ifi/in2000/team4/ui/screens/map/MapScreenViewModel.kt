@@ -20,7 +20,7 @@ import no.uio.ifi.in2000.team4.data.geocoding.LocationRepository
 import no.uio.ifi.in2000.team4.data.geocoding.models.Place
 import no.uio.ifi.in2000.team4.data.weather.datasource.WeatherAnimation
 import no.uio.ifi.in2000.team4.data.weather.datasource.WeatherShaderDatasource
-import no.uio.ifi.in2000.team4.data.weather.model.WeatherDataPoint
+import no.uio.ifi.in2000.team4.data.weather.model.ForecastTimeStep
 import no.uio.ifi.in2000.team4.core.model.Coordinates
 import no.uio.ifi.in2000.team4.ui.utils.location.OSLO
 import org.maplibre.geojson.FeatureCollection
@@ -60,7 +60,7 @@ data class MapUiState(
     val searchQuery: String = "",
     val searchResults: List<Place> = emptyList(),
     val selectedPlace: Place? = null,
-    val placeWeather: WeatherDataPoint? = null,
+    val placeWeather: ForecastTimeStep? = null,
     val placeAlerts: List<WeatherAlert> = emptyList(),
     val isSearching: Boolean = false,
     val weatherAnimation: WeatherAnimation? = null,

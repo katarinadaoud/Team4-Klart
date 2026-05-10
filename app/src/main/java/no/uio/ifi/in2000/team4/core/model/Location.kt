@@ -1,7 +1,9 @@
 package no.uio.ifi.in2000.team4.core.model
 
+import kotlinx.serialization.Serializable
 import no.uio.ifi.in2000.team4.ui.utils.location.OSLO
 
+@Serializable
 data class Location(
     val name: String,
     val displayName: String? = null,

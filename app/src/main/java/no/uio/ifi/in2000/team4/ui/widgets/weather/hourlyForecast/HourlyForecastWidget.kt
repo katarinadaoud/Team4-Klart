@@ -17,7 +17,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -29,24 +28,19 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.sebaslogen.resaca.hilt.hiltViewModelScoped
 import no.uio.ifi.in2000.team4.R
-import no.uio.ifi.in2000.team4.core.model.Coordinates
 import no.uio.ifi.in2000.team4.data.weather.model.WeatherSymbolCode
 import no.uio.ifi.in2000.team4.ui.components.WeatherSymbol
 import no.uio.ifi.in2000.team4.ui.theme.AppTheme
+import no.uio.ifi.in2000.team4.data.weather.useCase.HourlyItem
 import no.uio.ifi.in2000.team4.ui.widgets.WidgetFrame
 
 @Composable
 fun HourlyForecastWidget(
     modifier: Modifier = Modifier,
     key: String,
-    location: Coordinates,
 ) {
     val viewModel: HourlyForecastViewModel = hiltViewModelScoped(key)
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-
-    LaunchedEffect(location) {
-        viewModel.updateLocation(location)
-    }
 
     // Match AlertsWidget: while there are no items (initial load), render a
     // zero-size placeholder rather than empty card chrome that would flash.
@@ -67,7 +61,7 @@ fun HourlyForecastWidget(
 @Composable
 private fun HourlyForecastHeader() {
     Row(
-        verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+        verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         Icon(

@@ -22,7 +22,6 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -42,7 +41,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.sebaslogen.resaca.hilt.hiltViewModelScoped
 import no.uio.ifi.in2000.team4.R
-import no.uio.ifi.in2000.team4.core.model.Coordinates
 import no.uio.ifi.in2000.team4.data.alerts.models.dtos.WeatherAlert
 import no.uio.ifi.in2000.team4.ui.screens.alerts.components.WeatherAlertCard
 import no.uio.ifi.in2000.team4.ui.screens.alerts.components.WeatherAlertCardVariant
@@ -69,14 +67,9 @@ private val HEADER_HEIGHT = 45.dp
 fun AlertsWidget(
     modifier: Modifier = Modifier,
     key: String,
-    location: Coordinates,
 ) {
     val viewModel: AlertsWidgetViewModel = hiltViewModelScoped(key)
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-
-    LaunchedEffect(location) {
-        viewModel.updateLocation(location)
-    }
 
     val alerts = uiState.alerts
     if (alerts.isEmpty()) {
@@ -240,7 +233,7 @@ private fun DangerLevelChip(
         }
         Spacer(Modifier.width(6.dp))
         Text(
-            text = label.uppercase(Locale.getDefault()),
+            text = label.uppercase(),
             style = TextStyle(
                 fontSize = 11.sp,
                 fontWeight = FontWeight.Bold,

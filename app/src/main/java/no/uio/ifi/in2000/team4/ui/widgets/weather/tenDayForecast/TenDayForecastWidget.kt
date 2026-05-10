@@ -18,7 +18,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -37,26 +36,21 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.sebaslogen.resaca.hilt.hiltViewModelScoped
 import no.uio.ifi.in2000.team4.R
-import no.uio.ifi.in2000.team4.core.model.Coordinates
 import no.uio.ifi.in2000.team4.ui.components.WeatherSymbol
 import no.uio.ifi.in2000.team4.ui.theme.AppTheme
+import no.uio.ifi.in2000.team4.data.weather.useCase.DailyForecast
 import no.uio.ifi.in2000.team4.ui.widgets.WidgetFrame
 import java.time.LocalDate
-import java.util.Locale
 import java.time.format.TextStyle as JavaTextStyle
+import androidx.compose.ui.platform.LocalLocale
 
 @Composable
 fun TenDayForecastWidget(
     modifier: Modifier = Modifier,
     key: String,
-    location: Coordinates,
 ) {
     val viewModel: TenDayForecastViewModel = hiltViewModelScoped(key)
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-
-    LaunchedEffect(location) {
-        viewModel.updateLocation(location)
-    }
 
     WidgetFrame(modifier = modifier) {
         Column(modifier = Modifier.fillMaxWidth()) {
@@ -125,7 +119,7 @@ private fun DailyForecastRow(
     currentTemp: Int?,
     modifier: Modifier = Modifier,
 ) {
-    val locale = Locale.getDefault()
+    val locale = LocalLocale.current.platformLocale
     val dayLabel = if (isToday) {
         stringResource(R.string.home_today)
     } else {
@@ -141,13 +135,13 @@ private fun DailyForecastRow(
     val symbolName = daily.weatherSymbol
         ?.let { stringResource(it.displayNameRes()) }
         ?: stringResource(R.string.weather_symbol_unknown)
-    val rowDescription = if (daily.windSpeed != null) {
+    val rowDescription = if (daily.maxGust != null) {
         stringResource(
             R.string.cd_daily_forecast,
             dayLabelAccessible,
             daily.lowTemp,
             daily.highTemp,
-            daily.windSpeed,
+            daily.maxGust,
             symbolName,
         )
     } else {
@@ -187,7 +181,7 @@ private fun DailyForecastRow(
 
         Spacer(Modifier.width(8.dp))
 
-        if (daily.windSpeed != null && daily.windSpeed > 3.0) {
+        if (daily.maxGust != null && daily.maxGust > 10.0) {
             Spacer(Modifier.width(12.dp))
             Icon(
                 imageVector = Icons.Filled.Air,
@@ -197,7 +191,7 @@ private fun DailyForecastRow(
             )
             Spacer(Modifier.width(2.dp))
             Text(
-                text = stringResource(R.string.home_wind_speed_short, daily.windSpeed),
+                text = stringResource(R.string.home_wind_speed_short, daily.maxGust),
                 style = MaterialTheme.typography.bodyMedium,
                 color = AppTheme.weather.onCardMuted,
                 modifier = Modifier.width(48.dp),

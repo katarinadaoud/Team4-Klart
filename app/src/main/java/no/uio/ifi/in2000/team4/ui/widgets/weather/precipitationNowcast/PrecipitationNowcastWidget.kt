@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -27,7 +26,6 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.sebaslogen.resaca.hilt.hiltViewModelScoped
 import no.uio.ifi.in2000.team4.R
-import no.uio.ifi.in2000.team4.core.model.Coordinates
 import no.uio.ifi.in2000.team4.data.weather.model.PrecipitationPoint
 import no.uio.ifi.in2000.team4.ui.theme.AppTheme
 import no.uio.ifi.in2000.team4.ui.widgets.WidgetFrame
@@ -46,14 +44,9 @@ private val X_AXIS_LABELS = listOf("0", "15", "30", "45", "60", "75", "90")
 fun PrecipitationNowcastWidget(
     modifier: Modifier = Modifier,
     key: String,
-    location: Coordinates,
 ) {
     val viewModel: PrecipitationNowcastViewModel = hiltViewModelScoped(key)
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-
-    LaunchedEffect(location) {
-        viewModel.updateLocation(location)
-    }
 
     WidgetFrame(modifier = modifier) {
         PrecipitationNowcastWidgetContent(points = uiState.points)

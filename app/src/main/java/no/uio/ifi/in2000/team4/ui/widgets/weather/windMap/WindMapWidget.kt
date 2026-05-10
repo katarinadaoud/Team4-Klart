@@ -35,10 +35,13 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.sebaslogen.resaca.hilt.hiltViewModelScoped
 import no.uio.ifi.in2000.team4.BuildConfig
 import no.uio.ifi.in2000.team4.R
 import no.uio.ifi.in2000.team4.core.model.Coordinates
 import no.uio.ifi.in2000.team4.core.model.toLatLng
+import no.uio.ifi.in2000.team4.ui.utils.location.OSLO
 import no.uio.ifi.in2000.team4.ui.screens.map.WmsLayer
 import no.uio.ifi.in2000.team4.ui.theme.AppTheme
 import no.uio.ifi.in2000.team4.ui.widgets.LocalWidgetNavigation
@@ -58,22 +61,14 @@ import org.maplibre.android.style.sources.TileSet
 private const val WIND_SOURCE_ID = "home-wind-source"
 private const val WIND_LAYER_ID = "home-wind-layer"
 
-/**
- * Stateless wind-map widget. Tapping anywhere on the card jumps to the Maps
- * tab with the wind layer pre-selected via [LocalWidgetNavigation].
- *
- * No ViewModel — the widget owns its MapLibre [MapView] internally and reads
- * navigation from CompositionLocal. The [key] parameter is unused but kept to
- * satisfy the [Widget.content] signature.
- */
-@Suppress("UNUSED_PARAMETER")
 @Composable
 fun WindMapWidget(
     modifier: Modifier = Modifier,
     key: String,
-    location: Coordinates,
 ) {
     val nav = LocalWidgetNavigation.current
+    val viewModel: WindMapViewModel = hiltViewModelScoped(key)
+    val location by viewModel.location.collectAsStateWithLifecycle(initialValue = OSLO)
 
     WidgetFrame(modifier = modifier, onClick = nav.openWindMap) {
         Column(modifier = Modifier.fillMaxWidth()) {
@@ -87,9 +82,6 @@ fun WindMapWidget(
             ) {
                 EmbeddedWindMap(location = location)
                 LocationPinDot(modifier = Modifier.align(Alignment.Center))
-                // MapLibre swallows touches even with all gestures disabled,
-                // so a transparent overlay is what actually lets the parent
-                // Surface ripple/onClick fire on the map area.
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
@@ -136,8 +128,6 @@ private fun EmbeddedWindMap(location: Coordinates) {
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
     val mapView = remember {
-        // textureMode=true so the map composes correctly under Compose-overlaid
-        // content; SurfaceView mode would draw on its own window.
         val options = MapLibreMapOptions.createFromAttributes(context).textureMode(true)
         MapView(context, options)
     }

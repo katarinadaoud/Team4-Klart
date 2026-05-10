@@ -7,48 +7,44 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import no.uio.ifi.in2000.team4.core.model.Coordinates
-import no.uio.ifi.in2000.team4.data.query.Query
 import no.uio.ifi.in2000.team4.data.query.QueryState
+import no.uio.ifi.in2000.team4.data.weather.model.Nowcast
 import no.uio.ifi.in2000.team4.data.weather.model.PrecipitationPoint
-import no.uio.ifi.in2000.team4.data.weather.repository.WeatherRepository
-import no.uio.ifi.in2000.team4.ui.utils.location.OSLO
+import no.uio.ifi.in2000.team4.data.weather.repository.ForecastRepository
 import javax.inject.Inject
 
 data class PrecipitationNowcastUiState(
-    val location: Coordinates = OSLO,
     val points: List<PrecipitationPoint> = emptyList(),
-    val query: QueryState<List<PrecipitationPoint>> = QueryState.Loading,
+    val query: QueryState<Nowcast> = QueryState.Loading,
 )
 
 @HiltViewModel
 class PrecipitationNowcastViewModel @Inject constructor(
-    private val weatherRepository: WeatherRepository,
+    private val forecastRepository: ForecastRepository,
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(PrecipitationNowcastUiState())
     val uiState = _uiState.asStateFlow()
 
-    private val nowcastQuery = Query(
-        function = { weatherRepository.getNowcastPrecipitation(_uiState.value.location) },
-        scope = viewModelScope,
-    )
-
     init {
         viewModelScope.launch {
-            nowcastQuery.state.collect { state ->
+            forecastRepository.nowcastFlow.collect { state ->
                 _uiState.update {
                     it.copy(
                         query = state,
-                        points = if (state is QueryState.Success) state.data else it.points,
+                        points = if (state is QueryState.Success) {
+                            state.data.precipitationNext90Minutes.map { p ->
+                                PrecipitationPoint(
+                                    time = p.time,
+                                    rate = p.measurement.amount ?: 0.0,
+                                )
+                            }
+                        } else {
+                            it.points
+                        },
                     )
                 }
             }
         }
     }
 
-    fun updateLocation(location: Coordinates) {
-        if (_uiState.value.location == location) return
-        _uiState.update { it.copy(location = location) }
-        nowcastQuery.refetch()
-    }
 }

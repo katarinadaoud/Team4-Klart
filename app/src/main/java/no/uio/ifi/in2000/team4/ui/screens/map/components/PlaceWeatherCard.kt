@@ -28,12 +28,12 @@ import androidx.core.graphics.toColorInt
 import no.uio.ifi.in2000.team4.data.alerts.models.dtos.WeatherAlert
 import no.uio.ifi.in2000.team4.R
 import no.uio.ifi.in2000.team4.data.geocoding.models.Place
-import no.uio.ifi.in2000.team4.data.weather.model.WeatherDataPoint
+import no.uio.ifi.in2000.team4.data.weather.model.ForecastTimeStep
 
 @Composable
 fun PlaceWeatherCard(
     place: Place,
-    weather: WeatherDataPoint?,
+    weather: ForecastTimeStep?,
     alerts: List<WeatherAlert>,
     onDismiss: () -> Unit,
     onAlertClick: (WeatherAlert) -> Unit,
@@ -71,22 +71,27 @@ fun PlaceWeatherCard(
                         .padding(top = 8.dp),
                     horizontalArrangement = Arrangement.spacedBy(24.dp),
                 ) {
-                    WeatherDetail(
-                        label = stringResource(R.string.weather_label_temperature),
-                        stringResource(R.string.format_temperature_celsius,weather.temperature)
-                    )
-
-                    if (weather.windSpeed != null) {
+                    val temp = weather.instant.airTemperature.amount
+                    if (temp != null) {
                         WeatherDetail(
-                            label = stringResource(R.string.weather_label_wind),
-                            value = stringResource(R.string.format_wind_speed, weather.windSpeed)
+                            label = stringResource(R.string.weather_label_temperature),
+                            value = stringResource(R.string.format_temperature_celsius, temp)
                         )
                     }
 
-                    if (weather.humidity != null) {
+                    val wind = weather.instant.wind.speed.amount
+                    if (wind != null) {
+                        WeatherDetail(
+                            label = stringResource(R.string.weather_label_wind),
+                            value = stringResource(R.string.format_wind_speed, wind)
+                        )
+                    }
+
+                    val humidity = weather.instant.humidity.amount
+                    if (humidity != null) {
                         WeatherDetail(
                             label = stringResource(R.string.weather_label_humidity),
-                            value = stringResource(R.string.format_humidity_percent,weather.humidity)
+                            value = stringResource(R.string.format_humidity_percent, humidity)
                         )
                     }
                 }
@@ -109,7 +114,7 @@ fun PlaceWeatherCard(
                             .clip(RoundedCornerShape(6.dp))
                             .clickable { onAlertClick(alert) }
                             .background(
-                                Color(alert.type.color.toColorInt()).copy(
+                                Color(alert.level.color.toColorInt()).copy(
                                     alpha = 0.15f
                                 )
                             )
@@ -120,7 +125,7 @@ fun PlaceWeatherCard(
                         Icon(
                             Icons.Default.Warning,
                             contentDescription = null,
-                            tint = Color(alert.type.color.toColorInt()),
+                            tint = Color(alert.level.color.toColorInt()),
                         )
                         Column {
                             Text(

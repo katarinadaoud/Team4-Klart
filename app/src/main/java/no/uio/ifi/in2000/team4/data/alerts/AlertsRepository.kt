@@ -16,7 +16,6 @@ class AlertsRepository @Inject constructor() {
         return klartDatasource.getAlerts()
     }
 
-    // Same thing as we do with textalerts
     suspend fun getAlertsForLocation(location: Coordinates): List<WeatherAlert> {
         val alertsResponse = getAlerts()
         val point = Point.fromLngLat(location.longitude, location.latitude)

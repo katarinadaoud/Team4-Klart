@@ -5,8 +5,7 @@ import java.time.OffsetDateTime
 import java.time.format.DateTimeParseException
 
 fun String?.toInstantOrNull(): Instant? = try {
-//    this?.let(Instant::parse)
     this?.let { OffsetDateTime.parse(it).toInstant() }
-} catch (e: DateTimeParseException) {
+} catch (_: DateTimeParseException) {
     null
 }
