@@ -5,6 +5,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import no.uio.ifi.in2000.team4.core.model.Coordinates
 import no.uio.ifi.in2000.team4.core.model.Location
+import no.uio.ifi.in2000.team4.data.query.QueryState
 import no.uio.ifi.in2000.team4.data.weather.datasource.WeatherDatasource
 import no.uio.ifi.in2000.team4.data.weather.mapper.toDomain
 import no.uio.ifi.in2000.team4.data.weather.model.Cachable
@@ -14,6 +15,7 @@ import no.uio.ifi.in2000.team4.data.weather.model.TextForecast
 import java.time.Instant
 import java.time.LocalDate
 import javax.inject.Inject
+import kotlin.coroutines.cancellation.CancellationException
 
 class ForecastRepository @Inject constructor(
     private val weatherDatasource: WeatherDatasource,
@@ -26,17 +28,17 @@ class ForecastRepository @Inject constructor(
 //    val coordinates = currentLocation.coordinates
 
     // --- Flows / (Current Location Cache) --- //
-    private val _nowcastFlow = MutableStateFlow<Nowcast?>(null)
-    val nowcastFlow: StateFlow<Nowcast?> = _nowcastFlow.asStateFlow()
+    private val _nowcastFlow = MutableStateFlow<QueryState<Nowcast>>(QueryState.Loading)
+    val nowcastFlow: StateFlow<QueryState<Nowcast>> = _nowcastFlow.asStateFlow()
 
-    private val _forecastFlow = MutableStateFlow<Forecast?>(null)
-    val forecastFlow: StateFlow<Forecast?> = _forecastFlow.asStateFlow()
+    private val _forecastFlow = MutableStateFlow<QueryState<Forecast>>(QueryState.Loading)
+    val forecastFlow: StateFlow<QueryState<Forecast>> = _forecastFlow.asStateFlow()
 
-    private val _sunriseFlow = MutableStateFlow<SunEvent?>(null)
-    val sunriseFlow: StateFlow<SunEvent?> = _sunriseFlow.asStateFlow()
+    private val _sunriseFlow = MutableStateFlow<QueryState<List<SunEvent>>>(QueryState.Loading)
+    val sunriseFlow: StateFlow<QueryState<List<SunEvent>>> = _sunriseFlow.asStateFlow()
 
-    private val _textForecastFlow = MutableStateFlow<List<TextForecast>>(emptyList())
-    val textForecastFlow: StateFlow<List<TextForecast>> = _textForecastFlow.asStateFlow()
+    private val _textForecastFlow = MutableStateFlow<QueryState<List<TextForecast>>>(QueryState.Loading)
+    val textForecastFlow: StateFlow<QueryState<List<TextForecast>>> = _textForecastFlow.asStateFlow()
 
     // --- Update methods ---
     suspend fun getLatestWeatherData() {
@@ -46,37 +48,41 @@ class ForecastRepository @Inject constructor(
         refreshTextForecastIfExpired(currentLocation.coordinates)
     }
 
+    // Remove before merge
+    // Regarding loading state in data fetching:
+    // Should the existing data remain visible until new data is available,
+    // or should some form of loading indicator be shown instead?
+    // Keeping the existing data may provide a better UI experience.
+
     private suspend fun refreshNowcastIfExpired(coordinates: Coordinates) {
-        if (isCacheExpired(_nowcastFlow.value)) {
-            _nowcastFlow.value = getNowcast(currentLocation.coordinates)
-        }
+//        if (isCacheExpired(_nowcastFlow.value)) { // comment back in after cache is implemented
+        _nowcastFlow.value = QueryState.Loading
+        _nowcastFlow.value = getNowcast(currentLocation.coordinates)
+//        }
     }
 
     private suspend fun refreshForecastIfExpired(coordinates: Coordinates) {
-        if (isCacheExpired(_forecastFlow.value)) {
-            _forecastFlow.value = getForecast(currentLocation.coordinates)
-        }
+//        if (isCacheExpired(_forecastFlow.value)) { // comment back in after cache is implemented
+        _forecastFlow.value = QueryState.Loading
+        _forecastFlow.value = getForecast(currentLocation.coordinates)
+//        }
     }
 
-private suspend fun refreshSunriseIfExpired(coordinates: Coordinates) {
-    getSunrise(
-        coordinates = coordinates,
-        date = LocalDate.now()
-    )
-    // TODO: Change to lines below after Sun models are made cachable
-
-//        if (isCacheExpired(_sunriseFlow.value)) {
-//            _sunriseFlow.value = getSunrise(currentLocation.coordinates)
-}
+    private suspend fun refreshSunriseIfExpired(coordinates: Coordinates) {
+//        if (isCacheExpired(_forecastFlow.value)) { // comment back in after cache is implemented
+        _sunriseFlow.value = QueryState.Loading
+        _sunriseFlow.value = getSunrise(
+            currentLocation.coordinates,
+            date = LocalDate.now()
+        )
+//      }
+    }
 
     private suspend fun refreshTextForecastIfExpired(coordinates: Coordinates) {
-        getTextForecast(coordinates)
-
-    // TODO: Change to lines below after TextForecast models are made cachable
-
-    //        if (isCacheExpired(_textForecastFlow.value.firstOrNull())) {
-//            _textForecastFlow.value = getTextForecast(currentLocation.coordinates)
-//        }
+//        if (isCacheExpired(_forecastFlow.value)) { // comment back in after cache is implemented
+        _textForecastFlow.value = QueryState.Loading
+        _textForecastFlow.value = getTextForecast(currentLocation.coordinates)
+//      }
     }
 
     // --- Get method for Map Marker ---
@@ -89,25 +95,71 @@ private suspend fun refreshSunriseIfExpired(coordinates: Coordinates) {
     }
 
     // --- Private get methods ---
-    // private is commented out util WeatherRepository is deleted
-    /*private*/ suspend fun getNowcast(coordinates: Coordinates): Nowcast? {
-        val responseDto = weatherDatasource.fetchNowcast(coordinates) // Add QueryState her
+    private suspend fun getNowcast(coordinates: Coordinates): QueryState<Nowcast> = try {
+        val responseDto = weatherDatasource.fetchNowcast(coordinates)
+        val nowcastModel = responseDto.toDomain()
 
-        return responseDto.toDomain()
+        if (nowcastModel != null) {
+            QueryState.Success(nowcastModel)
+        } else {
+            QueryState.Error(Exception("Data from API is missing"))
+        }
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        return QueryState.Error(e)
     }
+
     // private is commented out util WeatherRepository is deleted
-    /*private*/ suspend fun getForecast(coordinates: Coordinates): Forecast? =
-        weatherDatasource.fetchForecast(coordinates).toDomain()
+    private suspend fun getForecast(coordinates: Coordinates): QueryState<Forecast> = try {
+        val responseDto = weatherDatasource.fetchForecast(coordinates)
+        val forecastModel = responseDto.toDomain()
 
-    private suspend fun getSunrise(coordinates: Coordinates, date: LocalDate): List<SunEvent> =
-        sunriseRepository.getSunEventsFor24Hours(coordinates, Instant.now())
+        if (forecastModel != null) {
+            QueryState.Success(forecastModel)
+        } else {
+            QueryState.Error(Exception("Data from API is missing"))
+        }
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        return QueryState.Error(e)
+    }
 
-    private suspend fun getTextForecast(coordinates: Coordinates): List<TextForecast> {
-        return textForecastRepository.getForecastForNext24Hours(
-            coordinates,
-            Instant.now()
+    private suspend fun getSunrise(
+        coordinates: Coordinates, date: LocalDate
+    ): QueryState<List<SunEvent>> = try {
+        val sunriseModel = sunriseRepository.getSunEventsFor24Hours(
+            coordinates, Instant.now()
         )
+
+        if (sunriseModel != null) {
+            QueryState.Success(sunriseModel)
+        } else {
+            QueryState.Error(Exception("Data from API is missing"))
+        }
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        return QueryState.Error(e)
     }
+
+    private suspend fun getTextForecast(coordinates: Coordinates): QueryState<List<TextForecast>> =
+        try {
+            val textForecastModel = textForecastRepository.getForecastForNext24Hours(
+                coordinates, Instant.now()
+            )
+
+            if (textForecastModel != null) {
+                QueryState.Success(textForecastModel)
+            } else {
+                QueryState.Error(Exception("Data from API is missing"))
+            }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            return QueryState.Error(e)
+        }
 
     private fun isCacheExpired(cacheable: Cachable?): Boolean =
         cacheable == null || (Instant.now() > cacheable.expiresAt)
