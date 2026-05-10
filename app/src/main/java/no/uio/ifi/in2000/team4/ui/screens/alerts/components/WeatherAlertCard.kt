@@ -49,7 +49,6 @@ fun WeatherAlertCard(
                 contentDescription = stringResource(alert.level.labelRes),
                 modifier = Modifier.size(48.dp),
             )
-            LevelIndicator(level = alert.level)
 
             Column {
                 Text(
@@ -107,7 +106,7 @@ fun AlertDetails(modifier: Modifier = Modifier, alert: WeatherAlert) {
 
 
         val areaNames = alert.areas.joinToString(", ") { it.name }
-        if (areaNames.length > 125) {
+        if (areaNames.length > 75) {
             Column {
                 Text(stringResource(R.string.alert_section_areas), fontWeight = FontWeight.Medium)
                 Text(areaNames, lineHeight = 1.2.em)

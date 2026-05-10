@@ -255,4 +255,8 @@
     <string name="widget_wind_map_name">Vindkart</string>
     <string name="widget_precipitation_map_name">Nedbørskart</string>
     <string name="widget_precipitation_nowcast_name">Nedbør neste 90 min</string>
+    <string name="map_detail_wind">Vindstyrke</string>
+    <string name="map_detail_gust">Vindkast</string>
+    <string name="map_detail_precip">Nedbør nå</string>
+    <string name="map_detail_next_hour_precip">Nedbør neste time</string>
 </resources>

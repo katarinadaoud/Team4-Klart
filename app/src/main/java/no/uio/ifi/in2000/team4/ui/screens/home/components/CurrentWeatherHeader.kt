@@ -1,4 +1,4 @@
-package no.uio.ifi.in2000.team4.ui.components.currentweather
+package no.uio.ifi.in2000.team4.ui.screens.home.components
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.MaterialTheme

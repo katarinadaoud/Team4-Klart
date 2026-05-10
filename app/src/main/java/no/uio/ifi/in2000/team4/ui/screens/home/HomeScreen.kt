@@ -40,8 +40,8 @@ import com.sebaslogen.resaca.hilt.hiltViewModelScoped
 import no.uio.ifi.in2000.team4.R
 import no.uio.ifi.in2000.team4.core.model.Location
 import no.uio.ifi.in2000.team4.data.weather.model.WeatherSymbolCode
-import no.uio.ifi.in2000.team4.ui.components.currentweather.CurrentWeatherHeader
-import no.uio.ifi.in2000.team4.ui.components.currentweather.CurrentWeatherViewModel
+import no.uio.ifi.in2000.team4.ui.screens.home.components.CurrentWeatherHeader
+import no.uio.ifi.in2000.team4.ui.screens.home.components.CurrentWeatherViewModel
 import no.uio.ifi.in2000.team4.ui.components.placesearch.PlaceSearchModal
 import no.uio.ifi.in2000.team4.ui.screens.home.components.CitySelector
 import no.uio.ifi.in2000.team4.ui.theme.AppTheme

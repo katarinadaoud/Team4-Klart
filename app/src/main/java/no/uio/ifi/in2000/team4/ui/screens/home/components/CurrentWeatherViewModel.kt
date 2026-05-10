@@ -1,4 +1,4 @@
-package no.uio.ifi.in2000.team4.ui.components.currentweather
+package no.uio.ifi.in2000.team4.ui.screens.home.components
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope

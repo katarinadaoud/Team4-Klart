@@ -18,7 +18,6 @@ import no.uio.ifi.in2000.team4.data.weather.model.Forecast
 import no.uio.ifi.in2000.team4.data.weather.model.Nowcast
 import no.uio.ifi.in2000.team4.data.weather.model.TextForecast
 import java.time.Instant
-import java.time.LocalDate
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlin.coroutines.cancellation.CancellationException
@@ -77,8 +76,8 @@ class ForecastRepository @Inject constructor(
     }
 
     // --- Get method for Map Marker ---
-    suspend fun getMapMarkerNowcast(coordinates: Coordinates) {
-        getNowcast(coordinates)
+    suspend fun getMapMarkerNowcast(coordinates: Coordinates): QueryState<Nowcast> {
+        return getNowcast(coordinates)
     }
 
     // --- Private get methods ---
