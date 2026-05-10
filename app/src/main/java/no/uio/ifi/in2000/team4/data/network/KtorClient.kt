@@ -1,5 +1,9 @@
 package no.uio.ifi.in2000.team4.data.network
 
+import dagger.Module
+import dagger.Provides
+import dagger.hilt.InstallIn
+import dagger.hilt.components.SingletonComponent
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.HttpClientEngine
 import io.ktor.client.engine.okhttp.OkHttp
@@ -17,6 +21,7 @@ import no.uio.ifi.in2000.team4.data.geojson.FeatureCollectionSerializer
 import no.uio.ifi.in2000.team4.data.geojson.FeatureSerializer
 import org.maplibre.geojson.Feature
 import org.maplibre.geojson.FeatureCollection
+import javax.inject.Singleton
 
 val PermissiveJson = Json {
     prettyPrint = true
@@ -50,4 +55,12 @@ object KtorClient {
     }
 
     val client = clientWithEngine(OkHttp.create())
+}
+
+@Module
+@InstallIn(SingletonComponent::class)
+object NetworkModule {
+    @Provides
+    @Singleton
+    fun provideHttpClient(): HttpClient = KtorClient.client
 }

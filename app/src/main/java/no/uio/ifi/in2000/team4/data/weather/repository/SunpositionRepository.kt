@@ -7,6 +7,7 @@ import java.time.Duration
 import java.time.Instant
 import java.time.LocalDate
 import java.time.OffsetDateTime
+import javax.inject.Inject
 
 sealed interface SunEvent {
     val time: Instant
@@ -15,8 +16,8 @@ sealed interface SunEvent {
     data class Sunset(override val time: Instant) : SunEvent
 }
 
-class SunpositionRepository(
-    private val sunriseDataSource: SunriseDataSource = SunriseDataSource()
+class SunpositionRepository @Inject constructor(
+    private val sunriseDataSource: SunriseDataSource
 ) {
     suspend fun getSunMovement(coordinates: Coordinates): SunMovement {
         // Fetch Today

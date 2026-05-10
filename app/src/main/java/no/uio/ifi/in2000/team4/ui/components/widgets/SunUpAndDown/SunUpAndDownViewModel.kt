@@ -2,6 +2,7 @@ package no.uio.ifi.in2000.team4.ui.components.widgets
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.asStateFlow
@@ -17,6 +18,7 @@ import java.time.LocalDate
 import java.time.OffsetDateTime
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
+import javax.inject.Inject
 
 // --- PURE UI MODEL ---
 data class SunEventsModel(
@@ -30,8 +32,10 @@ data class SunUiState(
 )
 
 // --- VIEWMODEL ---
-class SunUpAndDownViewModel : ViewModel() {
-    private val sunpositionRepository = SunpositionRepository()
+@HiltViewModel
+class SunUpAndDownViewModel @Inject constructor(
+    private val sunpositionRepository: SunpositionRepository
+) : ViewModel() {
 
     private val _uiState = MutableStateFlow(SunUiState())
     val uiState = _uiState.asStateFlow()

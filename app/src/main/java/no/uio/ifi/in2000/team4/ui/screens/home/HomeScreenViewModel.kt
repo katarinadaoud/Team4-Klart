@@ -2,6 +2,7 @@ package no.uio.ifi.in2000.team4.ui.screens.home
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -10,11 +11,9 @@ import kotlinx.coroutines.launch
 import no.uio.ifi.in2000.team4.core.model.Coordinates
 import no.uio.ifi.in2000.team4.data.alerts.AlertsRepository
 import no.uio.ifi.in2000.team4.data.alerts.models.dtos.WeatherAlert
-import no.uio.ifi.in2000.team4.data.geocoding.LocationRepository
+import no.uio.ifi.in2000.team4.data.geocoding.LocationRepositoryInterface
 import no.uio.ifi.in2000.team4.data.query.Query
 import no.uio.ifi.in2000.team4.data.query.QueryState
-import no.uio.ifi.in2000.team4.data.weather.datasource.ForecastDataSource
-import no.uio.ifi.in2000.team4.data.weather.datasource.NowcastDataSource
 import no.uio.ifi.in2000.team4.data.weather.model.PrecipitationPoint
 import no.uio.ifi.in2000.team4.data.weather.model.WeatherDataPoint
 import no.uio.ifi.in2000.team4.data.weather.model.WeatherSymbolCode
@@ -25,6 +24,7 @@ import no.uio.ifi.in2000.team4.ui.utils.location.OSLO
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
+import javax.inject.Inject
 
 data class HomeUiState(
     val locationName: String? = null,
@@ -62,16 +62,13 @@ data class DailyForecast(
     val precipitation: Boolean
 )
 
-// TODO: migrate to @HiltViewModel once LocationRepository/SunpositionRepository
-//       and their datasources gain @Inject constructors.
-class HomeScreenViewModel : ViewModel() {
-    private val weatherRepository = WeatherRepository(
-        nowcastDataSource = NowcastDataSource(),
-        forecastDataSource = ForecastDataSource(),
-    )
-    private val locationRepository = LocationRepository()
-    private val sunpositionRepository = SunpositionRepository()
-    private val alertsRepository = AlertsRepository()
+@HiltViewModel
+class HomeScreenViewModel @Inject constructor(
+    private val weatherRepository: WeatherRepository,
+    private val locationRepository: LocationRepositoryInterface,
+    private val sunpositionRepository: SunpositionRepository,
+    private val alertsRepository: AlertsRepository
+) : ViewModel() {
 
     private val _location = MutableStateFlow(OSLO)
     val location: StateFlow<Coordinates> = _location.asStateFlow()

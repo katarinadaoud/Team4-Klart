@@ -3,7 +3,6 @@ package no.uio.ifi.in2000.team4.ui.widgets.weather.dayForecast
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
-import jakarta.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
@@ -15,6 +14,7 @@ import no.uio.ifi.in2000.team4.data.weather.model.Nowcast
 import no.uio.ifi.in2000.team4.data.weather.repository.NowcastRepository
 import no.uio.ifi.in2000.team4.ui.utils.location.OSLO
 import java.time.Instant
+import javax.inject.Inject
 
 data class DayForecastUiState(
     val time: Instant = Instant.now(),

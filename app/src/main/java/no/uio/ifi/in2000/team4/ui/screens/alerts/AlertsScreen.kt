@@ -22,8 +22,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
 import no.uio.ifi.in2000.team4.R
 import no.uio.ifi.in2000.team4.data.query.QueryState
 import no.uio.ifi.in2000.team4.ui.screens.alerts.components.CountrySelector
@@ -34,7 +34,7 @@ import no.uio.ifi.in2000.team4.ui.theme.Typography
 @Composable
 fun AlertsScreen(
     modifier: Modifier = Modifier,
-    viewModel: AlertsScreenViewModel = viewModel()
+    viewModel: AlertsScreenViewModel = hiltViewModel()
 ) {
     val selectedCountry by viewModel.selectedCountry.collectAsStateWithLifecycle()
     val data by viewModel.filteredAlerts.collectAsStateWithLifecycle()
