@@ -2,4 +2,10 @@
 <resources>
 
     <style name="Theme.Team4" parent="android:Theme.Material.Light.NoActionBar" />
+
+    <style name="Theme.Team4.Splash" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/splash_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/logo</item>
+        <item name="postSplashScreenTheme">@style/Theme.Team4</item>
+    </style>
 </resources>

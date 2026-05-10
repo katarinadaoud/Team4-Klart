@@ -112,6 +112,7 @@ dependencies {
     implementation(libs.resaca)
     implementation(libs.resacahilt)
     implementation(libs.androidx.datastore)
+    implementation(libs.androidx.core.splashscreen)
     ksp(libs.hilt.android.compiler)
     coreLibraryDesugaring(libs.desugar.jdk.libs)
     testImplementation(libs.junit)
