@@ -59,11 +59,3 @@ object KtorClient {
 
     val client = clientWithEngine(OkHttp.create())
 }
-
-@Module
-@InstallIn(SingletonComponent::class)
-object NetworkModule {
-    @Provides
-    @Singleton
-    fun provideHttpClient(): HttpClient = KtorClient.client
-}

@@ -11,7 +11,6 @@ import no.uio.ifi.in2000.team4.core.model.Coordinates
 import no.uio.ifi.in2000.team4.data.query.Query
 import no.uio.ifi.in2000.team4.data.query.QueryState
 import no.uio.ifi.in2000.team4.data.weather.model.Nowcast
-import no.uio.ifi.in2000.team4.data.weather.repository.NowcastRepository
 import no.uio.ifi.in2000.team4.ui.utils.location.OSLO
 import java.time.Instant
 import javax.inject.Inject
@@ -24,32 +23,32 @@ data class DayForecastUiState(
 
 @HiltViewModel
 class DayForecastViewModel @Inject constructor(
-    private val nowcastRepository: NowcastRepository
+//    private val nowcastRepository: NowcastRepository
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(DayForecastUiState())
     val uiState = _uiState.asStateFlow()
-
-    val nowcast =
-        Query(
-            function = { nowcastRepository.getWeather(_uiState.value.location).nowcast },
-            viewModelScope
-        )
-
-    init {
-        viewModelScope.launch {
-            nowcast.state.collect { queryState ->
-                _uiState.update { it.copy(nowcast = nowcast.state.value) }
-            }
-        }
-    }
+//
+//    val nowcast =
+//        Query(
+//            function = { nowcastRepository.getWeather(_uiState.value.location).nowcast },
+//            viewModelScope
+//        )
+//
+//    init {
+//        viewModelScope.launch {
+//            nowcast.state.collect { queryState ->
+//                _uiState.update { it.copy(nowcast = nowcast.state.value) }
+//            }
+//        }
+//    }
 
     fun updateLocation(location: Coordinates) {
         _uiState.update { it.copy(location = location) }
-        nowcast.refetch()
+//        nowcast.refetch()
     }
 
     fun updatetime(time: Instant) {
         _uiState.update { it.copy(time = time) }
-        nowcast.refetch()
+//        nowcast.refetch()
     }
 }
