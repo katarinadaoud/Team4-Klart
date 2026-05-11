@@ -43,7 +43,6 @@ import no.uio.ifi.in2000.team4.ui.widgets.WidgetFrame
 import java.time.LocalDate
 import java.time.format.TextStyle as JavaTextStyle
 import androidx.compose.ui.platform.LocalLocale
-import java.time.ZoneId
 
 @Composable
 fun TenDayForecastWidget(

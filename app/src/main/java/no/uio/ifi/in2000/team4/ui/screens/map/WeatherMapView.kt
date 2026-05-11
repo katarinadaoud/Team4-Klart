@@ -1,20 +1,18 @@
 package no.uio.ifi.in2000.team4.ui.screens.map
 
 import android.graphics.PointF
+import android.view.ViewGroup
+import androidx.activity.compose.LocalActivity
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.withFrameMillis
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.viewinterop.AndroidView
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.LifecycleEventObserver
-import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.compose.LifecycleResumeEffect
+import dagger.hilt.android.EntryPointAccessors
 import no.uio.ifi.in2000.team4.BuildConfig
 import no.uio.ifi.in2000.team4.core.model.Coordinates
 import no.uio.ifi.in2000.team4.core.model.toLatLng
@@ -27,8 +25,6 @@ import no.uio.ifi.in2000.team4.ui.screens.map.shader.updateShaderNextTexture
 import no.uio.ifi.in2000.team4.ui.screens.map.shader.updateShaderTexture
 import org.maplibre.android.camera.CameraPosition
 import org.maplibre.android.camera.CameraUpdateFactory
-import org.maplibre.android.maps.MapLibreMap
-import org.maplibre.android.maps.MapView
 import org.maplibre.android.maps.Style
 import org.maplibre.android.style.expressions.Expression
 import org.maplibre.android.style.layers.CircleLayer
@@ -66,31 +62,29 @@ fun WeatherMapView(
     onSeekTo: (Int) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val context = LocalContext.current
-    val lifecycleOwner = LocalLifecycleOwner.current
+    val activity = LocalActivity.current!!
 
-    val mapView = remember { MapView(context) }
-    var mapLibreMap by remember { mutableStateOf<MapLibreMap?>(null) }
-    var shaderLayerReady by remember { mutableStateOf(false) }
+    val holder = remember(activity) {
+        EntryPointAccessors
+            .fromActivity(activity, MapViewHolderEntryPoint::class.java)
+            .mapViewHolder()
+    }
+    val mapView = holder.mapView
+    val mapLibreMap = holder.mapLibreMap
+    val shaderLayerReady = holder.isStyleInitialized
 
-    // ---- Lifecycle ----
 
-    DisposableEffect(lifecycleOwner) {
-        mapView.onCreate(null)
-        val observer = LifecycleEventObserver { _, event ->
-            when (event) {
-                Lifecycle.Event.ON_START -> mapView.onStart()
-                Lifecycle.Event.ON_RESUME -> mapView.onResume()
-                Lifecycle.Event.ON_PAUSE -> mapView.onPause()
-                Lifecycle.Event.ON_STOP -> mapView.onStop()
-                Lifecycle.Event.ON_DESTROY -> mapView.onDestroy()
-                else -> {}
-            }
-        }
-        lifecycleOwner.lifecycle.addObserver(observer)
-        onDispose {
-            lifecycleOwner.lifecycle.removeObserver(observer)
-            mapView.onDestroy()
+    val entryKey = remember { Any() }
+    val currentOnAlertClick by rememberUpdatedState(onAlertClick)
+    val currentOnMapTap by rememberUpdatedState(onMapTap)
+
+    LifecycleResumeEffect(mapView) {
+        mapView.onStart()
+        mapView.onResume()
+
+        onPauseOrDispose {
+            mapView.onPause()
+            mapView.onStop()
         }
     }
 
@@ -118,19 +112,23 @@ fun WeatherMapView(
 
     // ---- Shader textures ----
 
-    LaunchedEffect(weatherAnimation, shaderLayerReady) {
+    LaunchedEffect(weatherAnimation, shaderLayerReady, entryKey) {
         if (!shaderLayerReady) return@LaunchedEffect
-        val anim = weatherAnimation
-        if (anim == null) {
+
+        if (weatherAnimation == null) {
             mapView.queueEvent { setShaderVisible(false) }
             mapLibreMap?.triggerRepaint()
             return@LaunchedEffect
         }
-        val first = anim.frames.getOrNull(0) ?: return@LaunchedEffect
-        val second = anim.frames.getOrNull(1) ?: first
+
+        val first = weatherAnimation.frames.getOrNull(0) ?: return@LaunchedEffect
+        val second = weatherAnimation.frames.getOrNull(1) ?: first
+
         mapView.queueEvent {
             setShaderVisible(true)
-            updateShaderBounds(anim.sw, anim.se, anim.ne, anim.nw)
+            updateShaderBounds(
+                weatherAnimation.sw, weatherAnimation.se,
+                weatherAnimation.ne, weatherAnimation.nw)
             updateShaderTexture(first.width, first.height, first.pixels)
             updateShaderNextTexture(second.width, second.height, second.pixels)
             updateShaderBlendFactor(0f)
@@ -139,7 +137,7 @@ fun WeatherMapView(
     }
 
     // Hard-swap on manual seek (no cross-fade, instant jump).
-    LaunchedEffect(currentTimeIndex, weatherAnimation, shaderLayerReady) {
+    LaunchedEffect(currentTimeIndex, weatherAnimation, shaderLayerReady, entryKey) {
         if (!shaderLayerReady) return@LaunchedEffect
         val anim = weatherAnimation ?: return@LaunchedEffect
         if (uiState.isPlaying) return@LaunchedEffect
@@ -156,7 +154,7 @@ fun WeatherMapView(
     // ---- Cross-fade animation loop ----
 
     val isPlaying = uiState.isPlaying
-    LaunchedEffect(isPlaying, weatherAnimation, shaderLayerReady) {
+    LaunchedEffect(isPlaying, weatherAnimation, shaderLayerReady, entryKey) {
         if (!isPlaying || !shaderLayerReady) return@LaunchedEffect
         val anim = weatherAnimation ?: return@LaunchedEffect
         if (anim.frames.size < 2) return@LaunchedEffect
@@ -219,71 +217,73 @@ fun WeatherMapView(
 
     AndroidView(
         factory = {
-            mapView.apply {
-                getMapAsync { map ->
-                    mapLibreMap = map
+            // The held MapView may still be attached to the previous composition's
+            // wrapper FrameLayout; detach before re-parenting.
+            (mapView.parent as? ViewGroup)?.removeView(mapView)
 
-                    map.cameraPosition = CameraPosition.Builder()
-                        .target(uiState.center.toLatLng())
-                        .zoom(uiState.zoom)
-                        .build()
+            mapView.getMapAsync { map ->
+                // A previous composition may have already finished initialization
+                // (its callback fired into the holder). The held map and style are
+                // still valid — just bail.
+                if (holder.mapLibreMap != null) return@getMapAsync
 
-                    map.uiSettings.setLogoMargins(
-                        map.uiSettings.logoMarginLeft + 40,
-                        map.uiSettings.logoMarginTop,
-                        map.uiSettings.logoMarginRight,
-                        map.uiSettings.logoMarginBottom + 225,
-                    )
+                holder.mapLibreMap = map
 
-                    map.uiSettings.setAttributionMargins(
-                        map.uiSettings.attributionMarginLeft + 48,
-                        map.uiSettings.attributionMarginTop,
-                        map.uiSettings.attributionMarginRight,
-                        map.uiSettings.attributionMarginBottom + 227,
-                    )
+                map.cameraPosition = CameraPosition.Builder()
+                    .target(uiState.center.toLatLng())
+                    .zoom(uiState.zoom)
+                    .build()
 
-                    map.uiSettings.setCompassMargins(
-                        map.uiSettings.compassMarginLeft,
-                        map.uiSettings.compassMarginTop + 280,
-                        map.uiSettings.compassMarginRight + 26,
-                        map.uiSettings.compassMarginBottom,
-                    )
+                map.uiSettings.setLogoMargins(
+                    map.uiSettings.logoMarginLeft + 40,
+                    map.uiSettings.logoMarginTop,
+                    map.uiSettings.logoMarginRight,
+                    map.uiSettings.logoMarginBottom + 225,
+                )
 
-                    val styleUrl = "https://static.klrt.no/map/klart_white.json" +
-                            "?key=${BuildConfig.PROTOMAPS_API_KEY}"
+                map.uiSettings.setAttributionMargins(
+                    map.uiSettings.attributionMarginLeft + 48,
+                    map.uiSettings.attributionMarginTop,
+                    map.uiSettings.attributionMarginRight,
+                    map.uiSettings.attributionMarginBottom + 227,
+                )
 
-                    map.setStyle(Style.Builder().fromUri(styleUrl)) { style ->
-                        addShaderLayer(style)
-                        addLocationMarkerLayer(style, center)
-                        shaderLayerReady = true
+                map.uiSettings.setCompassMargins(
+                    map.uiSettings.compassMarginLeft,
+                    map.uiSettings.compassMarginTop + 280,
+                    map.uiSettings.compassMarginRight + 26,
+                    map.uiSettings.compassMarginBottom,
+                )
 
-                        if (wmsLayer != null && activeLayer != MapLayer.PRECIPITATION) {
-                            addWeatherLayer(style, wmsLayer, null)
-                        } else if (alertsGeoJson != null && showAlerts) {
-                            updateAlertsLayer(style, alertsGeoJson)
-                        }
+                val styleUrl = "https://static.klrt.no/map/klart_white.json" +
+                        "?key=${BuildConfig.PROTOMAPS_API_KEY}"
+
+                map.setStyle(Style.Builder().fromUri(styleUrl)) { style ->
+                    addShaderLayer(style)
+                    addLocationMarkerLayer(style, center)
+                    holder.isStyleInitialized = true
+
+                    if (wmsLayer != null && activeLayer != MapLayer.PRECIPITATION) {
+                        addWeatherLayer(style, wmsLayer, null)
+                    } else if (alertsGeoJson != null && showAlerts) {
+                        updateAlertsLayer(style, alertsGeoJson)
                     }
+                }
 
-                    map.addOnMapClickListener { latLng ->
-                        val screenPoint = map.projection.toScreenLocation(latLng)
-                        val features = map.queryRenderedFeatures(
-                            PointF(screenPoint.x, screenPoint.y),
-                            ALERTS_FILL_LAYER_ID,
-                        )
-                        val alertId = features.firstOrNull()
-                            ?.getStringProperty("alertId")
-
-                        if (alertId != null) {
-                            onAlertClick(alertId)
-                        } else {
-                            onMapTap(Coordinates(latLng.latitude, latLng.longitude))
-                        }
-
-                        true
-                    }
-
+                map.addOnMapClickListener { latLng ->
+                    val screenPoint = map.projection.toScreenLocation(latLng)
+                    val features = map.queryRenderedFeatures(
+                        PointF(screenPoint.x, screenPoint.y),
+                        ALERTS_FILL_LAYER_ID,
+                    )
+                    val alertId = features.firstOrNull()?.getStringProperty("alertId")
+                    if (alertId != null) currentOnAlertClick(alertId)
+                    else currentOnMapTap(Coordinates(latLng.latitude, latLng.longitude))
+                    true
                 }
             }
+
+            mapView
         },
         modifier = modifier,
     )

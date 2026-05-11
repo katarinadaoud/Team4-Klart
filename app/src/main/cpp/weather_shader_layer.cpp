@@ -303,7 +303,7 @@ public:
         glBindBuffer(GL_ARRAY_BUFFER, vbo);
 
         glEnableVertexAttribArray(loc_aPos);
-        glVertexAttribPointer(loc_aPos, 2, GL_FLOAT, GL_FALSE, 4 * sizeof(GLfloat), (void *) 0);
+        glVertexAttribPointer(loc_aPos, 2, GL_FLOAT, GL_FALSE, 4 * sizeof(GLfloat), (void *) nullptr);
 
         glEnableVertexAttribArray(loc_aTexCoord);
         glVertexAttribPointer(loc_aTexCoord, 2, GL_FLOAT, GL_FALSE, 4 * sizeof(GLfloat),
@@ -432,6 +432,10 @@ Java_no_uio_ifi_in2000_team4_ui_screens_map_shader_WeatherShaderBridge_nativeSet
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
 
+    // Textures have one byte per pixel. If this is not set, the texture
+    // will be garbled randomly.
+    glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
+
     // Greyscale PNG → single-channel LUMINANCE texture.  LUMINANCE is
     // deprecated in core GL but Android GLES 3.0 still accepts it, and
     // using it lets the shader read the value from `.r` without any
@@ -465,6 +469,9 @@ Java_no_uio_ifi_in2000_team4_ui_screens_map_shader_WeatherShaderBridge_nativeSet
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+
+    // See nativeSetTexture above for why this is necessary.
+    glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
 
     glTexImage2D(GL_TEXTURE_2D, 0, GL_LUMINANCE, width, height, 0,
                  GL_LUMINANCE, GL_UNSIGNED_BYTE, data);
