@@ -8,6 +8,7 @@ import no.uio.ifi.in2000.team4.data.weather.repository.SunEvent
 import no.uio.ifi.in2000.team4.ui.utils.toPreferredUnit
 import java.time.Instant
 import java.time.ZoneId
+import java.util.Locale
 import javax.inject.Inject
 
 sealed interface HourlyItem {
@@ -34,7 +35,7 @@ class GetHourlyForecastUseCase @Inject constructor() {
         val next24h = forecast.timeStep.filter { step ->
             val time = step.time ?: return@filter false
             time.isAfter(now.minusSeconds(3600)) &&
-                time.isBefore(now.plusSeconds(24 * 3600))
+                    time.isBefore(now.plusSeconds(24 * 3600))
         }
         return buildHourlyItems(next24h, zone, sunEvents, prefs)
     }
@@ -52,7 +53,8 @@ internal fun buildHourlyItems(
 
     fun emitSunEvent(event: SunEvent) {
         val zoned = event.time.atZone(zone)
-        val label = "%d:%02d".format(zoned.hour, zoned.minute)
+        // Her sikrer vi at 06:00 alltid forblir "6:00" uansett OS-språk:
+        val label = String.format(Locale.ENGLISH, "%d:%02d", zoned.hour, zoned.minute)
         items += when (event) {
             is SunEvent.Sunrise -> HourlyItem.Sunrise(label)
             is SunEvent.Sunset -> HourlyItem.Sunset(label)
@@ -62,7 +64,9 @@ internal fun buildHourlyItems(
     hourlyData.forEachIndexed { index, step ->
         val time = step.time ?: return@forEachIndexed
         val zoned = time.atZone(zone)
-        val label = if (index == 0) "now" else "%d".format(zoned.hour)
+
+        // Sikrer at klokkeslett (time) forblir vestlige tall i visningen:
+        val label = if (index == 0) "now" else String.format(Locale.ENGLISH, "%d", zoned.hour)
 
         while (sunEventIndex < sortedEvents.size &&
             sortedEvents[sunEventIndex].time.isBefore(zoned.toInstant())
