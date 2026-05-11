@@ -6,7 +6,7 @@
     <!-- Navigation -->
     <string name="nav_home">主页</string>
     <string name="nav_maps">地图</string>
-    <string name="nav_profile">个人</string>
+    <string name="nav_profile">我的</string>
 
     <!-- Home screen -->
     <string name="home_title">天气</string>
@@ -39,11 +39,11 @@
 
     <!-- Alerts screen -->
     <string name="alerts_title">警报</string>
-    <string name="alerts_empty_state">无激活警报</string>
+    <string name="alerts_empty_state">当前没有警报</string>
 
     <!-- Alert detail sections -->
     <string name="alert_section_impacts">影响</string>
-    <string name="alert_section_instructions">指示</string>
+    <string name="alert_section_instructions">建议</string>
     <string name="alert_section_description">描述</string>
     <string name="alert_section_areas">区域</string>
 
@@ -85,8 +85,8 @@
     <string name="state_error">错误</string>
 
     <!-- Coordinates (DemoWidget2) -->
-    <string name="label_latitude">纬度: %.6f°</string>
-    <string name="label_longitude">经度: %.6f°</string>
+    <string name="label_latitude">纬度:%.6f°</string>
+    <string name="label_longitude">经度:%.6f°</string>
 
     <!-- Map layers -->
     <string name="map_layer_precipitation">降水</string>
@@ -101,13 +101,13 @@
     <string name="awareness_type_fog">雾</string>
     <string name="awareness_type_high_temperature">高温</string>
     <string name="awareness_type_low_temperature">低温</string>
-    <string name="awareness_type_coastal_event">沿海事件</string>
+    <string name="awareness_type_coastal_event">沿海灾害</string>
     <string name="awareness_type_forest_fire">森林火灾</string>
     <string name="awareness_type_avalanches">雪崩</string>
     <string name="awareness_type_rain">雨</string>
     <string name="awareness_type_flooding">洪水</string>
     <string name="awareness_type_rain_flood">雨水洪涝</string>
-    <string name="awareness_type_marine_hazard">海上风险</string>
+    <string name="awareness_type_marine_hazard">海上灾害</string>
     <string name="awareness_type_drought">干旱</string>
 
     <!-- Awareness levels -->
@@ -177,7 +177,7 @@
     <string name="weather_symbol_partlycloudy_day">局部多云</string>
     <string name="weather_symbol_partlycloudy_night">局部多云</string>
     <string name="weather_symbol_partlycloudy_polartwilight">局部多云</string>
-    <string name="weather_symbol_cloudy">多云</string>
+    <string name="weather_symbol_cloudy">阴</string>
     <string name="weather_symbol_lightrainshowers_day">阵小雨</string>
     <string name="weather_symbol_lightrainshowers_night">阵小雨</string>
     <string name="weather_symbol_lightrainshowers_polartwilight">阵小雨</string>
@@ -187,15 +187,15 @@
     <string name="weather_symbol_heavyrainshowers_day">阵大雨</string>
     <string name="weather_symbol_heavyrainshowers_night">阵大雨</string>
     <string name="weather_symbol_heavyrainshowers_polartwilight">阵大雨</string>
-    <string name="weather_symbol_lightrainshowersandthunder_day">阵小雨伴雷电</string>
-    <string name="weather_symbol_lightrainshowersandthunder_night">阵小雨伴雷电</string>
-    <string name="weather_symbol_lightrainshowersandthunder_polartwilight">阵小雨伴雷电</string>
-    <string name="weather_symbol_rainshowersandthunder_day">阵雨伴雷电</string>
-    <string name="weather_symbol_rainshowersandthunder_night">阵雨伴雷电</string>
-    <string name="weather_symbol_rainshowersandthunder_polartwilight">阵雨伴雷电</string>
-    <string name="weather_symbol_heavyrainshowersandthunder_day">阵大雨伴雷电</string>
-    <string name="weather_symbol_heavyrainshowersandthunder_night">阵大雨伴雷电</string>
-    <string name="weather_symbol_heavyrainshowersandthunder_polartwilight">阵大雨伴雷电</string>
+    <string name="weather_symbol_lightrainshowersandthunder_day">小雷阵雨</string>
+    <string name="weather_symbol_lightrainshowersandthunder_night">小雷阵雨</string>
+    <string name="weather_symbol_lightrainshowersandthunder_polartwilight">小雷阵雨</string>
+    <string name="weather_symbol_rainshowersandthunder_day">雷阵雨</string>
+    <string name="weather_symbol_rainshowersandthunder_night">雷阵雨</string>
+    <string name="weather_symbol_rainshowersandthunder_polartwilight">雷阵雨</string>
+    <string name="weather_symbol_heavyrainshowersandthunder_day">强雷阵雨</string>
+    <string name="weather_symbol_heavyrainshowersandthunder_night">强雷阵雨</string>
+    <string name="weather_symbol_heavyrainshowersandthunder_polartwilight">强雷阵雨</string>
     <string name="weather_symbol_lightsleetshowers_day">阵小雨夹雪</string>
     <string name="weather_symbol_lightsleetshowers_night">阵小雨夹雪</string>
     <string name="weather_symbol_lightsleetshowers_polartwilight">阵小雨夹雪</string>
@@ -233,7 +233,7 @@
     <string name="weather_symbol_heavysnowshowersandthunder_night">阵大雪伴雷电</string>
     <string name="weather_symbol_heavysnowshowersandthunder_polartwilight">阵大雪伴雷电</string>
     <string name="weather_symbol_lightrain">小雨</string>
-    <string name="weather_symbol_rain">雨</string>
+    <string name="weather_symbol_rain">中雨</string>
     <string name="weather_symbol_heavyrain">大雨</string>
     <string name="weather_symbol_lightrainandthunder">小雨伴雷电</string>
     <string name="weather_symbol_rainandthunder">雨伴雷电</string>
