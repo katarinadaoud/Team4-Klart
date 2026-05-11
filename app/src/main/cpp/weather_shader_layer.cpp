@@ -65,12 +65,12 @@ vec3 radarColor(float t) {
     vec3 c3 = vec3(0.71, 0.33, 1.00);
     vec3 c4 = vec3(0.1, 0.25, 0.70);
 
-    if (t < 0.15) return c0;
-    if (t < 0.18) return mix(c0, c1, (t - 0.15) / 0.03);
-    if (t < 0.24) return c1;
-    if (t < 0.36) return mix(c1, c2, (t - 0.24) / 0.12);
-    if (t < 0.68) return mix(c2, c3, (t - 0.36) / 0.32);
-    return mix(c3, c4, (t - 0.68) / 0.32);
+    if (t < 0.08) return c0;
+    if (t < 0.11) return mix(c0, c1, (t - 0.08) / 0.03);
+    if (t < 0.16) return c1;
+    if (t < 0.26) return mix(c1, c2, (t - 0.16) / 0.10);
+    if (t < 0.52) return mix(c2, c3, (t - 0.26) / 0.26);
+    return mix(c3, c4, (t - 0.52) / 0.48);
 }
 
 void main() {
@@ -78,7 +78,9 @@ void main() {
     float tB = texture2D(u_nextWeatherTexture, v_texCoord).r;
     float t  = mix(tA, tB, u_t);
 
-    float alpha = min(smoothstep(0.08, 0.2, t), 0.5);
+    float alpha = mix(0.35, 0.8, t);
+    if(t < 0.05) { alpha = 0.0; }
+
     gl_FragColor = vec4(radarColor(t), alpha);
 
 //    float opacity = 1.0;

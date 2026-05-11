@@ -167,10 +167,6 @@ fun HomeScreen(
                 item(key = "daily") {
                     Widget.TEN_DAY_FORECAST.content(Modifier, "home-daily")
                 }
-
-                item(key = "wind_map") {
-                    Widget.WIND_MAP.content(Modifier, "home-wind-map")
-                }
             }
         }
 

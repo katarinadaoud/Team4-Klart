@@ -68,7 +68,7 @@ fun MapScreen(
             modifier = Modifier
                 .align(Alignment.TopEnd)
                 .statusBarsPadding()
-                .padding(end = 16.dp)
+                .padding(top = 10.dp, end = 16.dp)
         )
 
         Column(

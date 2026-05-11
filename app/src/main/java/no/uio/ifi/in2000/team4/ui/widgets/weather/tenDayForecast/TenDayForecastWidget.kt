@@ -43,6 +43,7 @@ import no.uio.ifi.in2000.team4.ui.widgets.WidgetFrame
 import java.time.LocalDate
 import java.time.format.TextStyle as JavaTextStyle
 import androidx.compose.ui.platform.LocalLocale
+import java.time.ZoneId
 
 @Composable
 fun TenDayForecastWidget(
@@ -124,7 +125,7 @@ private fun DailyForecastRow(
         stringResource(R.string.home_today)
     } else {
         daily.date.dayOfWeek.getDisplayName(JavaTextStyle.SHORT, locale)
-            .replaceFirstChar { it.uppercase() } + "."
+            .replaceFirstChar { it.uppercase() }
     }
     val dayLabelAccessible = if (isToday) {
         stringResource(R.string.home_today)
@@ -179,9 +180,9 @@ private fun DailyForecastRow(
             Spacer(Modifier.size(28.dp))
         }
 
-        Spacer(Modifier.width(8.dp))
+        Spacer(Modifier.width(14.dp))
 
-        if (daily.maxGust != null && daily.maxGust > 10.0) {
+        if (daily.maxGust != null && daily.maxGust >= 10.0) {
             Spacer(Modifier.width(12.dp))
             Icon(
                 imageVector = Icons.Filled.Air,

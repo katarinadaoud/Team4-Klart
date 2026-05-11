@@ -232,14 +232,14 @@ fun WeatherMapView(
                         map.uiSettings.logoMarginLeft + 40,
                         map.uiSettings.logoMarginTop,
                         map.uiSettings.logoMarginRight,
-                        map.uiSettings.logoMarginBottom + 220,
+                        map.uiSettings.logoMarginBottom + 225,
                     )
 
                     map.uiSettings.setAttributionMargins(
                         map.uiSettings.attributionMarginLeft + 48,
                         map.uiSettings.attributionMarginTop,
                         map.uiSettings.attributionMarginRight,
-                        map.uiSettings.attributionMarginBottom + 222,
+                        map.uiSettings.attributionMarginBottom + 227,
                     )
 
                     map.uiSettings.setCompassMargins(
@@ -332,8 +332,8 @@ private fun addLocationMarkerLayer(style: Style, coords: Coordinates) {
     style.addSource(source)
 
     val circle = CircleLayer(LOCATION_LAYER_ID, LOCATION_SOURCE_ID).withProperties(
-        PropertyFactory.circleRadius(4f),
-        PropertyFactory.circleColor("#2196F3"),
+        PropertyFactory.circleRadius(7f),
+        PropertyFactory.circleColor("#1873E4"),
     )
     style.addLayer(circle)
 }

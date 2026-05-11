@@ -44,11 +44,6 @@ import no.uio.ifi.in2000.team4.ui.screens.alerts.components.alertWarningIcon
 import no.uio.ifi.in2000.team4.ui.screens.alerts.components.composeColor
 import no.uio.ifi.in2000.team4.ui.theme.AppTheme
 import no.uio.ifi.in2000.team4.ui.widgets.WidgetFrame
-import java.time.Instant
-import java.time.ZoneId
-import java.time.format.DateTimeFormatter
-import java.util.Locale
-
 
 /**
  * Weather alerts widget. Owns its own bottom-sheet detail view because the
@@ -175,12 +170,4 @@ fun AlertsWidgetContent(
             }
         }
     }
-}
-
-
-private fun formatStartTime(iso: String): String {
-    val fmt = DateTimeFormatter.ofPattern("EEE d MMM, HH:mm", Locale.getDefault())
-    return runCatching {
-        Instant.parse(iso).atZone(ZoneId.systemDefault()).format(fmt)
-    }.getOrDefault(iso)
 }
