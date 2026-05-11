@@ -1,4 +1,6 @@
 <resources>
+    <string name="app_name" translatable="false">Klart</string>
+
     <string name="now">Nå</string>
 
     <!-- Navigation -->
@@ -11,17 +13,17 @@
     <string name="home_refresh_all">Oppdater alle</string>
     <string name="home_high_low">H: %1$d° · L: %2$d°</string>
     <string name="home_10_day_forecast">10-DAGERSVARSEL</string>
-    <string name="home_24_hour_forecast">TIMESVARSEL</string>
+    <string name="home_24_hour_forecast">24-TIMERSVARSEL</string>
     <string name="home_precipitation_section_title">NEDBØR</string>
-    <string name="home_precipitation_title">Nedbør ventet neste 90 minutter</string>
-    <string name="home_precipitation_no_rain">Ingen nedbør ventet neste 90 minutter</string>
+    <string name="home_precipitation_title">Nedbør ventet de neste 90 minuttene</string>
+    <string name="home_precipitation_no_rain">Ingen nedbør ventet de neste 90 minuttene</string>
     <string name="home_precipitation_now">Nå</string>
     <string name="home_precipitation_90min">90 min</string>
-    <string name="home_precipitation_peak">Nedbør er ventet i løpet av de neste 90 minuttene med en topp på %.1f mm/t</string>
+    <string name="home_precipitation_peak">Nedbør ventet de neste 90 minuttene med en topp på %.1f mm/t</string>
     <string name="home_today">I dag</string>
     <string name="home_wind_speed_short">%.0fm/s</string>
-    <string name="home_sunset">Sol ned</string>
-    <string name="home_sunrise">Sol opp</string>
+    <string name="home_sunset">Solnedgang</string>
+    <string name="home_sunrise">Soloppgang</string>
     <string name="home_summary_wind">Vind %.0f m/s</string>
     <string name="home_summary_humidity">Fuktighet %d%%</string>
     <string name="home_wind_map_title">VINDKART</string>
@@ -58,7 +60,7 @@
     <string name="weather_label_humidity">Fuktighet</string>
     <string name="format_temperature_celsius">%.0f°C</string>
     <string name="format_temperature_degrees">%.0f°</string>
-    <string name="format_wind_speed">%.1f m/s</string>
+    <string name="format_wind_speed">%.0f m/s</string>
     <string name="format_humidity_percent">%.0f%%</string>
 
     <!-- Profile screen -->
@@ -73,7 +75,7 @@
     <string name="profile_temperature_fahrenheit">°F</string>
     <string name="profile_language_title">Språk</string>
     <string name="profile_language_description">Språk brukt i appens grensesnitt.</string>
-    
+
 
     <string name="auto">Auto</string>
     <string name="night">Natt</string>
@@ -115,11 +117,6 @@
     <string name="map_layer_wind">Vind</string>
     <string name="map_layer_alerts">Farevarsler</string>
 
-    <!-- Astronomy events -->
-    <string name="astronomy_sunrise">Solen går opp</string>
-    <string name="astronomy_sunset">Solen går ned</string>
-    <string name="forecast_title">Langtidsvarsel</string>
-
     <!-- Awareness types (hazard categories) -->
     <string name="awareness_type_wind">Vind</string>
     <string name="awareness_type_snow_ice">Snø eller is</string>
@@ -127,7 +124,7 @@
     <string name="awareness_type_fog">Tåke</string>
     <string name="awareness_type_high_temperature">Høy temperatur</string>
     <string name="awareness_type_low_temperature">Lav temperatur</string>
-    <string name="awareness_type_coastal_event">Kyst-hendelse</string>
+    <string name="awareness_type_coastal_event">Kysthendelse</string>
     <string name="awareness_type_forest_fire">Skogbrann</string>
     <string name="awareness_type_avalanches">Snøskred</string>
     <string name="awareness_type_rain">Regn</string>
@@ -140,9 +137,14 @@
     <string name="awareness_level_minor">Mindre alvorlig</string>
     <string name="awareness_level_moderate">Moderat</string>
     <string name="awareness_level_severe">Alvorlig</string>
-    <string name="awareness_level_extreme">Ekstremt</string>
+    <string name="awareness_level_extreme">Ekstrem</string>
 
-    <!-- Country names: only override those that differ in Norwegian -->
+    <!-- Astronomy events -->
+    <string name="astronomy_sunrise">Soloppgang</string>
+    <string name="astronomy_sunset">Solnedgang</string>
+    <string name="forecast_title">Langtidsvarsel</string>
+
+    <!-- Country names -->
     <string name="country_all">Alle</string>
     <string name="country_norway">Norge</string>
     <string name="country_andorra">Andorra</string>
@@ -184,8 +186,10 @@
     <string name="country_ukraine">Ukraina</string>
     <string name="country_united_kingdom">Storbritannia</string>
 
+    <string name="no_forecast_for_area">Ingen detaljert varsel tilgjengelig for dette området.</string>
+
+
     <!-- Weather symbol display names -->
-    <string name="no_forecast_for_area">Ingen varsel for dette området</string>
     <string name="weather_symbol_clearsky_day">Klarvær</string>
     <string name="weather_symbol_clearsky_night">Klarvær</string>
     <string name="weather_symbol_clearsky_polartwilight">Klarvær</string>
@@ -269,8 +273,6 @@
     <string name="weather_symbol_snowandthunder">Snø og torden</string>
     <string name="weather_symbol_heavysnowandthunder">Kraftig snø og torden</string>
     <string name="weather_symbol_fog">Tåke</string>
-    <string name="default_location_name">Oslo</string>
-    <string name="last_updated">Oppdatert: %1$s</string>
 
     <!-- Widgets -->
     <string name="widget_day_forecast_name">24-timersvarsel</string>
@@ -280,6 +282,8 @@
     <string name="widget_wind_map_name">Vindkart</string>
     <string name="widget_precipitation_map_name">Nedbørskart</string>
     <string name="widget_precipitation_nowcast_name">Nedbør neste 90 min</string>
+    <string name="default_location_name">Oslo</string>
+    <string name="last_updated">Oppdatert: %1$s</string>
     <string name="map_detail_wind">Vindstyrke</string>
     <string name="map_detail_precip">Nedbør nå</string>
     <string name="map_detail_next_hour_precip">Nedbør neste time</string>

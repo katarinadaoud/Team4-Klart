@@ -1,0 +1,268 @@
+<resources>
+    <string name="app_name" translatable="false">Klart</string>
+
+    <string name="now">الآن</string>
+
+    <!-- Navigation -->
+    <string name="nav_home">الرئيسية</string>
+    <string name="nav_maps">الخرائط</string>
+    <string name="nav_profile">الملف الشخصي</string>
+
+    <!-- Home screen -->
+    <string name="home_title">الطقس</string>
+    <string name="home_refresh_all">تحديث الكل</string>
+    <string name="home_high_low">الأعلى: %1$d° · الأدنى: %2$d°</string>
+    <string name="home_10_day_forecast">توقعات 10 أيام</string>
+    <string name="home_24_hour_forecast">توقعات 24 ساعة</string>
+    <string name="home_precipitation_section_title">الهطول</string>
+    <string name="home_precipitation_title">يُتوقع هطول خلال الـ 90 دقيقة القادمة</string>
+    <string name="home_precipitation_no_rain">لا يُتوقع هطول خلال الـ 90 دقيقة القادمة</string>
+    <string name="home_precipitation_now">الآن</string>
+    <string name="home_precipitation_90min">90 دقيقة</string>
+    <string name="home_precipitation_peak">يُتوقع هطول خلال الـ 90 دقيقة القادمة، بذروة %.1f مم/ساعة</string>
+    <string name="home_today">اليوم</string>
+    <string name="home_wind_speed_short">%.0f م/ث</string>
+    <string name="home_sunset">غروب الشمس</string>
+    <string name="home_sunrise">شروق الشمس</string>
+    <string name="home_summary_wind">الرياح %.0f م/ث</string>
+    <string name="home_summary_humidity">الرطوبة %d%%</string>
+    <string name="home_wind_map_title">خريطة الرياح</string>
+    <string name="home_precipitation_map_title">خريطة الهطول</string>
+    <string name="home_alert_section_title">تحذير جوي</string>
+    <string name="home_alert_started">بدأ %1$s</string>
+    <string name="home_alert_more">‏+%1$d تحذيرات إضافية</string>
+
+    <string name="error_with_message">خطأ: %s</string>
+
+    <!-- Current weather -->
+    <string name="weather_symbol_unknown">غير معروف</string>
+
+    <!-- Alerts screen -->
+    <string name="alerts_title">التحذيرات</string>
+    <string name="alerts_empty_state">لا توجد تحذيرات نشطة</string>
+
+    <!-- Alert detail sections -->
+    <string name="alert_section_impacts">التأثيرات</string>
+    <string name="alert_section_instructions">التعليمات</string>
+    <string name="alert_section_description">الوصف</string>
+    <string name="alert_section_areas">المناطق</string>
+
+    <!-- Place weather card -->
+    <string name="place_unknown">موقع غير معروف</string>
+    <string name="place_weather_loading">جارٍ جلب الطقس…</string>
+    <string name="weather_label_temperature">درجة الحرارة</string>
+    <string name="weather_label_wind">الرياح</string>
+    <string name="weather_label_humidity">الرطوبة</string>
+    <string name="format_temperature_celsius">%.0f°م</string>
+    <string name="format_temperature_degrees">%.0f°</string>
+    <string name="format_wind_speed">%.0f م/ث</string>
+    <string name="format_humidity_percent">%.0f%%</string>
+
+    <!-- Search -->
+    <string name="search_placeholder">بحث</string>
+    <string name="map_search_placeholder">ابحث عن مكان…</string>
+
+    <!-- Content descriptions -->
+    <string name="cd_close">إغلاق</string>
+    <string name="cd_clear_search">مسح</string>
+    <string name="cd_search_locations">البحث عن مواقع</string>
+    <string name="cd_my_location">موقعي</string>
+    <string name="cd_pause">إيقاف مؤقت</string>
+    <string name="cd_play">تشغيل</string>
+    <string name="cd_select_country">اختر دولة</string>
+    <string name="cd_navbar_icon">رمز %s</string>
+
+    <!-- Accessibility (TalkBack) descriptions for HomeScreen cards -->
+    <string name="cd_hourly_now">الآن، %1$d درجة، %2$s</string>
+    <string name="cd_hourly_hour">الساعة %1$s، %2$d درجة، %3$s</string>
+    <string name="cd_sunrise_at">شروق الشمس في %1$s</string>
+    <string name="cd_sunset_at">غروب الشمس في %1$s</string>
+    <string name="cd_daily_forecast">%1$s، الصغرى %2$d، الكبرى %3$d درجة، الرياح %4$.0f متر في الثانية، %5$s</string>
+    <string name="cd_daily_forecast_no_wind">%1$s، الصغرى %2$d، الكبرى %3$d درجة، %4$s</string>
+
+    <!-- Query states (shared) -->
+    <string name="state_loading">جارٍ التحميل</string>
+    <string name="state_error">خطأ</string>
+
+    <!-- Coordinates (DemoWidget2) -->
+    <string name="label_latitude">خط العرض: %.6f°</string>
+    <string name="label_longitude">خط الطول: %.6f°</string>
+
+    <!-- Map layers -->
+    <string name="map_layer_precipitation">الهطول</string>
+    <string name="map_layer_temperature">درجة الحرارة</string>
+    <string name="map_layer_wind">الرياح</string>
+    <string name="map_layer_alerts">التحذيرات</string>
+
+    <!-- Awareness types (hazard categories) -->
+    <string name="awareness_type_wind">رياح</string>
+    <string name="awareness_type_snow_ice">ثلج أو جليد</string>
+    <string name="awareness_type_thunderstorm">عاصفة رعدية</string>
+    <string name="awareness_type_fog">ضباب</string>
+    <string name="awareness_type_high_temperature">درجة حرارة مرتفعة</string>
+    <string name="awareness_type_low_temperature">درجة حرارة منخفضة</string>
+    <string name="awareness_type_coastal_event">حدث ساحلي</string>
+    <string name="awareness_type_forest_fire">حرائق الغابات</string>
+    <string name="awareness_type_avalanches">انهيارات ثلجية</string>
+    <string name="awareness_type_rain">مطر</string>
+    <string name="awareness_type_flooding">فيضان</string>
+    <string name="awareness_type_rain_flood">فيضان مطري</string>
+    <string name="awareness_type_marine_hazard">خطر بحري</string>
+    <string name="awareness_type_drought">جفاف</string>
+
+    <!-- Awareness levels -->
+    <string name="awareness_level_minor">طفيف</string>
+    <string name="awareness_level_moderate">متوسط</string>
+    <string name="awareness_level_severe">شديد</string>
+    <string name="awareness_level_extreme">بالغ الخطورة</string>
+
+    <!-- Astronomy events -->
+    <string name="astronomy_sunrise">شروق الشمس</string>
+    <string name="astronomy_sunset">غروب الشمس</string>
+    <string name="text_forecast_title">توقعات الـ 24 ساعة القادمة</string>
+    <string name="forecast_title">التوقعات طويلة المدى</string>
+
+    <!-- Country names -->
+    <string name="country_all">الكل</string>
+    <string name="country_norway">النرويج</string>
+    <string name="country_andorra">أندورا</string>
+    <string name="country_austria">النمسا</string>
+    <string name="country_belgium">بلجيكا</string>
+    <string name="country_bosnia_and_herzegovina">البوسنة والهرسك</string>
+    <string name="country_bulgaria">بلغاريا</string>
+    <string name="country_croatia">كرواتيا</string>
+    <string name="country_cyprus">قبرص</string>
+    <string name="country_czechia">التشيك</string>
+    <string name="country_denmark">الدنمارك</string>
+    <string name="country_estonia">إستونيا</string>
+    <string name="country_finland">فنلندا</string>
+    <string name="country_france">فرنسا</string>
+    <string name="country_germany">ألمانيا</string>
+    <string name="country_greece">اليونان</string>
+    <string name="country_hungary">المجر</string>
+    <string name="country_iceland">آيسلندا</string>
+    <string name="country_ireland">أيرلندا</string>
+    <string name="country_israel">إسرائيل</string>
+    <string name="country_italy">إيطاليا</string>
+    <string name="country_latvia">لاتفيا</string>
+    <string name="country_lithuania">ليتوانيا</string>
+    <string name="country_luxembourg">لوكسمبورغ</string>
+    <string name="country_malta">مالطا</string>
+    <string name="country_moldova">مولدوفا</string>
+    <string name="country_montenegro">الجبل الأسود</string>
+    <string name="country_netherlands">هولندا</string>
+    <string name="country_north_macedonia">مقدونيا الشمالية</string>
+    <string name="country_poland">بولندا</string>
+    <string name="country_portugal">البرتغال</string>
+    <string name="country_romania">رومانيا</string>
+    <string name="country_serbia">صربيا</string>
+    <string name="country_slovakia">سلوفاكيا</string>
+    <string name="country_slovenia">سلوفينيا</string>
+    <string name="country_spain">إسبانيا</string>
+    <string name="country_sweden">السويد</string>
+    <string name="country_switzerland">سويسرا</string>
+    <string name="country_ukraine">أوكرانيا</string>
+    <string name="country_united_kingdom">المملكة المتحدة</string>
+
+    <string name="no_forecast_for_area">لا تتوفر توقعات مفصلة لهذه المنطقة.</string>
+
+
+    <!-- Weather symbol display names -->
+    <string name="weather_symbol_clearsky_day">سماء صافية</string>
+    <string name="weather_symbol_clearsky_night">سماء صافية</string>
+    <string name="weather_symbol_clearsky_polartwilight">سماء صافية</string>
+    <string name="weather_symbol_fair_day">طقس جميل</string>
+    <string name="weather_symbol_fair_night">طقس جميل</string>
+    <string name="weather_symbol_fair_polartwilight">طقس جميل</string>
+    <string name="weather_symbol_partlycloudy_day">غائم جزئيًا</string>
+    <string name="weather_symbol_partlycloudy_night">غائم جزئيًا</string>
+    <string name="weather_symbol_partlycloudy_polartwilight">غائم جزئيًا</string>
+    <string name="weather_symbol_cloudy">غائم</string>
+    <string name="weather_symbol_lightrainshowers_day">زخات مطر خفيفة</string>
+    <string name="weather_symbol_lightrainshowers_night">زخات مطر خفيفة</string>
+    <string name="weather_symbol_lightrainshowers_polartwilight">زخات مطر خفيفة</string>
+    <string name="weather_symbol_rainshowers_day">زخات مطر</string>
+    <string name="weather_symbol_rainshowers_night">زخات مطر</string>
+    <string name="weather_symbol_rainshowers_polartwilight">زخات مطر</string>
+    <string name="weather_symbol_heavyrainshowers_day">زخات مطر غزيرة</string>
+    <string name="weather_symbol_heavyrainshowers_night">زخات مطر غزيرة</string>
+    <string name="weather_symbol_heavyrainshowers_polartwilight">زخات مطر غزيرة</string>
+    <string name="weather_symbol_lightrainshowersandthunder_day">زخات مطر خفيفة ورعد</string>
+    <string name="weather_symbol_lightrainshowersandthunder_night">زخات مطر خفيفة ورعد</string>
+    <string name="weather_symbol_lightrainshowersandthunder_polartwilight">زخات مطر خفيفة ورعد</string>
+    <string name="weather_symbol_rainshowersandthunder_day">زخات مطر ورعد</string>
+    <string name="weather_symbol_rainshowersandthunder_night">زخات مطر ورعد</string>
+    <string name="weather_symbol_rainshowersandthunder_polartwilight">زخات مطر ورعد</string>
+    <string name="weather_symbol_heavyrainshowersandthunder_day">زخات مطر غزيرة ورعد</string>
+    <string name="weather_symbol_heavyrainshowersandthunder_night">زخات مطر غزيرة ورعد</string>
+    <string name="weather_symbol_heavyrainshowersandthunder_polartwilight">زخات مطر غزيرة ورعد</string>
+    <string name="weather_symbol_lightsleetshowers_day">زخات مطر ثلجي خفيفة</string>
+    <string name="weather_symbol_lightsleetshowers_night">زخات مطر ثلجي خفيفة</string>
+    <string name="weather_symbol_lightsleetshowers_polartwilight">زخات مطر ثلجي خفيفة</string>
+    <string name="weather_symbol_sleetshowers_day">زخات مطر ثلجي</string>
+    <string name="weather_symbol_sleetshowers_night">زخات مطر ثلجي</string>
+    <string name="weather_symbol_sleetshowers_polartwilight">زخات مطر ثلجي</string>
+    <string name="weather_symbol_heavysleetshowers_day">زخات مطر ثلجي غزيرة</string>
+    <string name="weather_symbol_heavysleetshowers_night">زخات مطر ثلجي غزيرة</string>
+    <string name="weather_symbol_heavysleetshowers_polartwilight">زخات مطر ثلجي غزيرة</string>
+    <string name="weather_symbol_lightssleetshowersandthunder_day">زخات مطر ثلجي خفيفة ورعد</string>
+    <string name="weather_symbol_lightssleetshowersandthunder_night">زخات مطر ثلجي خفيفة ورعد</string>
+    <string name="weather_symbol_lightssleetshowersandthunder_polartwilight">زخات مطر ثلجي خفيفة ورعد</string>
+    <string name="weather_symbol_sleetshowersandthunder_day">زخات مطر ثلجي ورعد</string>
+    <string name="weather_symbol_sleetshowersandthunder_night">زخات مطر ثلجي ورعد</string>
+    <string name="weather_symbol_sleetshowersandthunder_polartwilight">زخات مطر ثلجي ورعد</string>
+    <string name="weather_symbol_heavysleetshowersandthunder_day">زخات مطر ثلجي غزيرة ورعد</string>
+    <string name="weather_symbol_heavysleetshowersandthunder_night">زخات مطر ثلجي غزيرة ورعد</string>
+    <string name="weather_symbol_heavysleetshowersandthunder_polartwilight">زخات مطر ثلجي غزيرة ورعد</string>
+    <string name="weather_symbol_lightsnowshowers_day">زخات ثلج خفيفة</string>
+    <string name="weather_symbol_lightsnowshowers_night">زخات ثلج خفيفة</string>
+    <string name="weather_symbol_lightsnowshowers_polartwilight">زخات ثلج خفيفة</string>
+    <string name="weather_symbol_snowshowers_day">زخات ثلج</string>
+    <string name="weather_symbol_snowshowers_night">زخات ثلج</string>
+    <string name="weather_symbol_snowshowers_polartwilight">زخات ثلج</string>
+    <string name="weather_symbol_heavysnowshowers_day">زخات ثلج كثيفة</string>
+    <string name="weather_symbol_heavysnowshowers_night">زخات ثلج كثيفة</string>
+    <string name="weather_symbol_heavysnowshowers_polartwilight">زخات ثلج كثيفة</string>
+    <string name="weather_symbol_lightssnowshowersandthunder_day">زخات ثلج خفيفة ورعد</string>
+    <string name="weather_symbol_lightssnowshowersandthunder_night">زخات ثلج خفيفة ورعد</string>
+    <string name="weather_symbol_lightssnowshowersandthunder_polartwilight">زخات ثلج خفيفة ورعد</string>
+    <string name="weather_symbol_snowshowersandthunder_day">زخات ثلج ورعد</string>
+    <string name="weather_symbol_snowshowersandthunder_night">زخات ثلج ورعد</string>
+    <string name="weather_symbol_snowshowersandthunder_polartwilight">زخات ثلج ورعد</string>
+    <string name="weather_symbol_heavysnowshowersandthunder_day">زخات ثلج كثيفة ورعد</string>
+    <string name="weather_symbol_heavysnowshowersandthunder_night">زخات ثلج كثيفة ورعد</string>
+    <string name="weather_symbol_heavysnowshowersandthunder_polartwilight">زخات ثلج كثيفة ورعد</string>
+    <string name="weather_symbol_lightrain">مطر خفيف</string>
+    <string name="weather_symbol_rain">مطر</string>
+    <string name="weather_symbol_heavyrain">مطر غزير</string>
+    <string name="weather_symbol_lightrainandthunder">مطر خفيف ورعد</string>
+    <string name="weather_symbol_rainandthunder">مطر ورعد</string>
+    <string name="weather_symbol_heavyrainandthunder">مطر غزير ورعد</string>
+    <string name="weather_symbol_lightsleet">مطر ثلجي خفيف</string>
+    <string name="weather_symbol_sleet">مطر ثلجي</string>
+    <string name="weather_symbol_heavysleet">مطر ثلجي غزير</string>
+    <string name="weather_symbol_lightsleetandthunder">مطر ثلجي خفيف ورعد</string>
+    <string name="weather_symbol_sleetandthunder">مطر ثلجي ورعد</string>
+    <string name="weather_symbol_heavysleetandthunder">مطر ثلجي غزير ورعد</string>
+    <string name="weather_symbol_lightsnow">ثلج خفيف</string>
+    <string name="weather_symbol_snow">ثلج</string>
+    <string name="weather_symbol_heavysnow">ثلج كثيف</string>
+    <string name="weather_symbol_lightsnowandthunder">ثلج خفيف ورعد</string>
+    <string name="weather_symbol_snowandthunder">ثلج ورعد</string>
+    <string name="weather_symbol_heavysnowandthunder">ثلج كثيف ورعد</string>
+    <string name="weather_symbol_fog">ضباب</string>
+
+    <!-- Widgets -->
+    <string name="widget_day_forecast_name">توقعات 24 ساعة</string>
+    <string name="widget_hourly_forecast_name">توقعات بالساعة</string>
+    <string name="widget_ten_day_forecast_name">توقعات 10 أيام</string>
+    <string name="widget_alerts_name">تحذيرات جوية</string>
+    <string name="widget_wind_map_name">خريطة الرياح</string>
+    <string name="widget_precipitation_map_name">خريطة الهطول</string>
+    <string name="widget_precipitation_nowcast_name">توقعات الهطول الفورية</string>
+    <string name="default_location_name">أوسلو</string>
+    <string name="last_updated">آخر تحديث: %1$s</string>
+    <string name="map_detail_wind">سرعة الرياح</string>
+    <string name="map_detail_precip">الهطول الآن</string>
+    <string name="map_detail_next_hour_precip">الهطول الساعة القادمة</string>
+</resources>

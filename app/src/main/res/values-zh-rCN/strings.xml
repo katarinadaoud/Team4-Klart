@@ -1,0 +1,268 @@
+<resources>
+    <string name="app_name" translatable="false">Klart</string>
+
+    <string name="now">现在</string>
+
+    <!-- Navigation -->
+    <string name="nav_home">主页</string>
+    <string name="nav_maps">地图</string>
+    <string name="nav_profile">个人</string>
+
+    <!-- Home screen -->
+    <string name="home_title">天气</string>
+    <string name="home_refresh_all">全部刷新</string>
+    <string name="home_high_low">最高 %1$d° · 最低 %2$d°</string>
+    <string name="home_10_day_forecast">10 天预报</string>
+    <string name="home_24_hour_forecast">24 小时预报</string>
+    <string name="home_precipitation_section_title">降水</string>
+    <string name="home_precipitation_title">未来 90 分钟将有降水</string>
+    <string name="home_precipitation_no_rain">未来 90 分钟无降水</string>
+    <string name="home_precipitation_now">现在</string>
+    <string name="home_precipitation_90min">90 分钟</string>
+    <string name="home_precipitation_peak">未来 90 分钟将有降水,峰值 %.1f 毫米/小时</string>
+    <string name="home_today">今天</string>
+    <string name="home_wind_speed_short">%.0f 米/秒</string>
+    <string name="home_sunset">日落</string>
+    <string name="home_sunrise">日出</string>
+    <string name="home_summary_wind">风速 %.0f 米/秒</string>
+    <string name="home_summary_humidity">湿度 %d%%</string>
+    <string name="home_wind_map_title">风力地图</string>
+    <string name="home_precipitation_map_title">降水地图</string>
+    <string name="home_alert_section_title">天气警报</string>
+    <string name="home_alert_started">开始于 %1$s</string>
+    <string name="home_alert_more">另有 %1$d 条警报</string>
+
+    <string name="error_with_message">错误:%s</string>
+
+    <!-- Current weather -->
+    <string name="weather_symbol_unknown">未知</string>
+
+    <!-- Alerts screen -->
+    <string name="alerts_title">警报</string>
+    <string name="alerts_empty_state">无激活警报</string>
+
+    <!-- Alert detail sections -->
+    <string name="alert_section_impacts">影响</string>
+    <string name="alert_section_instructions">指示</string>
+    <string name="alert_section_description">描述</string>
+    <string name="alert_section_areas">区域</string>
+
+    <!-- Place weather card -->
+    <string name="place_unknown">未知地点</string>
+    <string name="place_weather_loading">正在获取天气…</string>
+    <string name="weather_label_temperature">温度</string>
+    <string name="weather_label_wind">风</string>
+    <string name="weather_label_humidity">湿度</string>
+    <string name="format_temperature_celsius">%.0f°C</string>
+    <string name="format_temperature_degrees">%.0f°</string>
+    <string name="format_wind_speed">%.0f 米/秒</string>
+    <string name="format_humidity_percent">%.0f%%</string>
+
+    <!-- Search -->
+    <string name="search_placeholder">搜索</string>
+    <string name="map_search_placeholder">搜索地点…</string>
+
+    <!-- Content descriptions -->
+    <string name="cd_close">关闭</string>
+    <string name="cd_clear_search">清除</string>
+    <string name="cd_search_locations">搜索地点</string>
+    <string name="cd_my_location">我的位置</string>
+    <string name="cd_pause">暂停</string>
+    <string name="cd_play">播放</string>
+    <string name="cd_select_country">选择国家</string>
+    <string name="cd_navbar_icon">%s 图标</string>
+
+    <!-- Accessibility (TalkBack) descriptions for HomeScreen cards -->
+    <string name="cd_hourly_now">现在,%1$d 度,%2$s</string>
+    <string name="cd_hourly_hour">%1$s 时,%2$d 度,%3$s</string>
+    <string name="cd_sunrise_at">%1$s 日出</string>
+    <string name="cd_sunset_at">%1$s 日落</string>
+    <string name="cd_daily_forecast">%1$s,最低 %2$d 度,最高 %3$d 度,风速 %4$.0f 米每秒,%5$s</string>
+    <string name="cd_daily_forecast_no_wind">%1$s,最低 %2$d 度,最高 %3$d 度,%4$s</string>
+
+    <!-- Query states (shared) -->
+    <string name="state_loading">加载中</string>
+    <string name="state_error">错误</string>
+
+    <!-- Coordinates (DemoWidget2) -->
+    <string name="label_latitude">纬度: %.6f°</string>
+    <string name="label_longitude">经度: %.6f°</string>
+
+    <!-- Map layers -->
+    <string name="map_layer_precipitation">降水</string>
+    <string name="map_layer_temperature">气温</string>
+    <string name="map_layer_wind">风</string>
+    <string name="map_layer_alerts">警报</string>
+
+    <!-- Awareness types (hazard categories) -->
+    <string name="awareness_type_wind">大风</string>
+    <string name="awareness_type_snow_ice">雪或冰</string>
+    <string name="awareness_type_thunderstorm">雷暴</string>
+    <string name="awareness_type_fog">雾</string>
+    <string name="awareness_type_high_temperature">高温</string>
+    <string name="awareness_type_low_temperature">低温</string>
+    <string name="awareness_type_coastal_event">沿海事件</string>
+    <string name="awareness_type_forest_fire">森林火灾</string>
+    <string name="awareness_type_avalanches">雪崩</string>
+    <string name="awareness_type_rain">雨</string>
+    <string name="awareness_type_flooding">洪水</string>
+    <string name="awareness_type_rain_flood">雨水洪涝</string>
+    <string name="awareness_type_marine_hazard">海上风险</string>
+    <string name="awareness_type_drought">干旱</string>
+
+    <!-- Awareness levels -->
+    <string name="awareness_level_minor">轻微</string>
+    <string name="awareness_level_moderate">中等</string>
+    <string name="awareness_level_severe">严重</string>
+    <string name="awareness_level_extreme">极端</string>
+
+    <!-- Astronomy events -->
+    <string name="astronomy_sunrise">日出</string>
+    <string name="astronomy_sunset">日落</string>
+    <string name="text_forecast_title">未来 24 小时预报</string>
+    <string name="forecast_title">长期预报</string>
+
+    <!-- Country names -->
+    <string name="country_all">全部</string>
+    <string name="country_norway">挪威</string>
+    <string name="country_andorra">安道尔</string>
+    <string name="country_austria">奥地利</string>
+    <string name="country_belgium">比利时</string>
+    <string name="country_bosnia_and_herzegovina">波斯尼亚和黑塞哥维那</string>
+    <string name="country_bulgaria">保加利亚</string>
+    <string name="country_croatia">克罗地亚</string>
+    <string name="country_cyprus">塞浦路斯</string>
+    <string name="country_czechia">捷克</string>
+    <string name="country_denmark">丹麦</string>
+    <string name="country_estonia">爱沙尼亚</string>
+    <string name="country_finland">芬兰</string>
+    <string name="country_france">法国</string>
+    <string name="country_germany">德国</string>
+    <string name="country_greece">希腊</string>
+    <string name="country_hungary">匈牙利</string>
+    <string name="country_iceland">冰岛</string>
+    <string name="country_ireland">爱尔兰</string>
+    <string name="country_israel">以色列</string>
+    <string name="country_italy">意大利</string>
+    <string name="country_latvia">拉脱维亚</string>
+    <string name="country_lithuania">立陶宛</string>
+    <string name="country_luxembourg">卢森堡</string>
+    <string name="country_malta">马耳他</string>
+    <string name="country_moldova">摩尔多瓦</string>
+    <string name="country_montenegro">黑山</string>
+    <string name="country_netherlands">荷兰</string>
+    <string name="country_north_macedonia">北马其顿</string>
+    <string name="country_poland">波兰</string>
+    <string name="country_portugal">葡萄牙</string>
+    <string name="country_romania">罗马尼亚</string>
+    <string name="country_serbia">塞尔维亚</string>
+    <string name="country_slovakia">斯洛伐克</string>
+    <string name="country_slovenia">斯洛文尼亚</string>
+    <string name="country_spain">西班牙</string>
+    <string name="country_sweden">瑞典</string>
+    <string name="country_switzerland">瑞士</string>
+    <string name="country_ukraine">乌克兰</string>
+    <string name="country_united_kingdom">英国</string>
+
+    <string name="no_forecast_for_area">该地区暂无详细预报。</string>
+
+
+    <!-- Weather symbol display names -->
+    <string name="weather_symbol_clearsky_day">晴</string>
+    <string name="weather_symbol_clearsky_night">晴</string>
+    <string name="weather_symbol_clearsky_polartwilight">晴</string>
+    <string name="weather_symbol_fair_day">晴朗</string>
+    <string name="weather_symbol_fair_night">晴朗</string>
+    <string name="weather_symbol_fair_polartwilight">晴朗</string>
+    <string name="weather_symbol_partlycloudy_day">局部多云</string>
+    <string name="weather_symbol_partlycloudy_night">局部多云</string>
+    <string name="weather_symbol_partlycloudy_polartwilight">局部多云</string>
+    <string name="weather_symbol_cloudy">多云</string>
+    <string name="weather_symbol_lightrainshowers_day">阵小雨</string>
+    <string name="weather_symbol_lightrainshowers_night">阵小雨</string>
+    <string name="weather_symbol_lightrainshowers_polartwilight">阵小雨</string>
+    <string name="weather_symbol_rainshowers_day">阵雨</string>
+    <string name="weather_symbol_rainshowers_night">阵雨</string>
+    <string name="weather_symbol_rainshowers_polartwilight">阵雨</string>
+    <string name="weather_symbol_heavyrainshowers_day">阵大雨</string>
+    <string name="weather_symbol_heavyrainshowers_night">阵大雨</string>
+    <string name="weather_symbol_heavyrainshowers_polartwilight">阵大雨</string>
+    <string name="weather_symbol_lightrainshowersandthunder_day">阵小雨伴雷电</string>
+    <string name="weather_symbol_lightrainshowersandthunder_night">阵小雨伴雷电</string>
+    <string name="weather_symbol_lightrainshowersandthunder_polartwilight">阵小雨伴雷电</string>
+    <string name="weather_symbol_rainshowersandthunder_day">阵雨伴雷电</string>
+    <string name="weather_symbol_rainshowersandthunder_night">阵雨伴雷电</string>
+    <string name="weather_symbol_rainshowersandthunder_polartwilight">阵雨伴雷电</string>
+    <string name="weather_symbol_heavyrainshowersandthunder_day">阵大雨伴雷电</string>
+    <string name="weather_symbol_heavyrainshowersandthunder_night">阵大雨伴雷电</string>
+    <string name="weather_symbol_heavyrainshowersandthunder_polartwilight">阵大雨伴雷电</string>
+    <string name="weather_symbol_lightsleetshowers_day">阵小雨夹雪</string>
+    <string name="weather_symbol_lightsleetshowers_night">阵小雨夹雪</string>
+    <string name="weather_symbol_lightsleetshowers_polartwilight">阵小雨夹雪</string>
+    <string name="weather_symbol_sleetshowers_day">阵雨夹雪</string>
+    <string name="weather_symbol_sleetshowers_night">阵雨夹雪</string>
+    <string name="weather_symbol_sleetshowers_polartwilight">阵雨夹雪</string>
+    <string name="weather_symbol_heavysleetshowers_day">阵大雨夹雪</string>
+    <string name="weather_symbol_heavysleetshowers_night">阵大雨夹雪</string>
+    <string name="weather_symbol_heavysleetshowers_polartwilight">阵大雨夹雪</string>
+    <string name="weather_symbol_lightssleetshowersandthunder_day">阵小雨夹雪伴雷电</string>
+    <string name="weather_symbol_lightssleetshowersandthunder_night">阵小雨夹雪伴雷电</string>
+    <string name="weather_symbol_lightssleetshowersandthunder_polartwilight">阵小雨夹雪伴雷电</string>
+    <string name="weather_symbol_sleetshowersandthunder_day">阵雨夹雪伴雷电</string>
+    <string name="weather_symbol_sleetshowersandthunder_night">阵雨夹雪伴雷电</string>
+    <string name="weather_symbol_sleetshowersandthunder_polartwilight">阵雨夹雪伴雷电</string>
+    <string name="weather_symbol_heavysleetshowersandthunder_day">阵大雨夹雪伴雷电</string>
+    <string name="weather_symbol_heavysleetshowersandthunder_night">阵大雨夹雪伴雷电</string>
+    <string name="weather_symbol_heavysleetshowersandthunder_polartwilight">阵大雨夹雪伴雷电</string>
+    <string name="weather_symbol_lightsnowshowers_day">阵小雪</string>
+    <string name="weather_symbol_lightsnowshowers_night">阵小雪</string>
+    <string name="weather_symbol_lightsnowshowers_polartwilight">阵小雪</string>
+    <string name="weather_symbol_snowshowers_day">阵雪</string>
+    <string name="weather_symbol_snowshowers_night">阵雪</string>
+    <string name="weather_symbol_snowshowers_polartwilight">阵雪</string>
+    <string name="weather_symbol_heavysnowshowers_day">阵大雪</string>
+    <string name="weather_symbol_heavysnowshowers_night">阵大雪</string>
+    <string name="weather_symbol_heavysnowshowers_polartwilight">阵大雪</string>
+    <string name="weather_symbol_lightssnowshowersandthunder_day">阵小雪伴雷电</string>
+    <string name="weather_symbol_lightssnowshowersandthunder_night">阵小雪伴雷电</string>
+    <string name="weather_symbol_lightssnowshowersandthunder_polartwilight">阵小雪伴雷电</string>
+    <string name="weather_symbol_snowshowersandthunder_day">阵雪伴雷电</string>
+    <string name="weather_symbol_snowshowersandthunder_night">阵雪伴雷电</string>
+    <string name="weather_symbol_snowshowersandthunder_polartwilight">阵雪伴雷电</string>
+    <string name="weather_symbol_heavysnowshowersandthunder_day">阵大雪伴雷电</string>
+    <string name="weather_symbol_heavysnowshowersandthunder_night">阵大雪伴雷电</string>
+    <string name="weather_symbol_heavysnowshowersandthunder_polartwilight">阵大雪伴雷电</string>
+    <string name="weather_symbol_lightrain">小雨</string>
+    <string name="weather_symbol_rain">雨</string>
+    <string name="weather_symbol_heavyrain">大雨</string>
+    <string name="weather_symbol_lightrainandthunder">小雨伴雷电</string>
+    <string name="weather_symbol_rainandthunder">雨伴雷电</string>
+    <string name="weather_symbol_heavyrainandthunder">大雨伴雷电</string>
+    <string name="weather_symbol_lightsleet">小雨夹雪</string>
+    <string name="weather_symbol_sleet">雨夹雪</string>
+    <string name="weather_symbol_heavysleet">大雨夹雪</string>
+    <string name="weather_symbol_lightsleetandthunder">小雨夹雪伴雷电</string>
+    <string name="weather_symbol_sleetandthunder">雨夹雪伴雷电</string>
+    <string name="weather_symbol_heavysleetandthunder">大雨夹雪伴雷电</string>
+    <string name="weather_symbol_lightsnow">小雪</string>
+    <string name="weather_symbol_snow">雪</string>
+    <string name="weather_symbol_heavysnow">大雪</string>
+    <string name="weather_symbol_lightsnowandthunder">小雪伴雷电</string>
+    <string name="weather_symbol_snowandthunder">雪伴雷电</string>
+    <string name="weather_symbol_heavysnowandthunder">大雪伴雷电</string>
+    <string name="weather_symbol_fog">雾</string>
+
+    <!-- Widgets -->
+    <string name="widget_day_forecast_name">24 小时预报</string>
+    <string name="widget_hourly_forecast_name">逐小时预报</string>
+    <string name="widget_ten_day_forecast_name">10 天预报</string>
+    <string name="widget_alerts_name">天气警报</string>
+    <string name="widget_wind_map_name">风力地图</string>
+    <string name="widget_precipitation_map_name">降水地图</string>
+    <string name="widget_precipitation_nowcast_name">短时降水预报</string>
+    <string name="default_location_name">奥斯陆</string>
+    <string name="last_updated">已更新:%1$s</string>
+    <string name="map_detail_wind">风速</string>
+    <string name="map_detail_precip">当前降水</string>
+    <string name="map_detail_next_hour_precip">下一小时降水</string>
+</resources>

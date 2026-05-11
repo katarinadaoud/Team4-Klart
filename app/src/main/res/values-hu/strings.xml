@@ -1,0 +1,268 @@
+<resources>
+    <string name="app_name" translatable="false">Klart</string>
+
+    <string name="now">Most</string>
+
+    <!-- Navigation -->
+    <string name="nav_home">Kezdőlap</string>
+    <string name="nav_maps">Térképek</string>
+    <string name="nav_profile">Profil</string>
+
+    <!-- Home screen -->
+    <string name="home_title">Időjárás</string>
+    <string name="home_refresh_all">Összes frissítése</string>
+    <string name="home_high_low">Max: %1$d° · Min: %2$d°</string>
+    <string name="home_10_day_forecast">10 NAPOS ELŐREJELZÉS</string>
+    <string name="home_24_hour_forecast">24 ÓRÁS ELŐREJELZÉS</string>
+    <string name="home_precipitation_section_title">CSAPADÉK</string>
+    <string name="home_precipitation_title">A következő 90 percben csapadék várható</string>
+    <string name="home_precipitation_no_rain">A következő 90 percben nem várható csapadék</string>
+    <string name="home_precipitation_now">Most</string>
+    <string name="home_precipitation_90min">90 perc</string>
+    <string name="home_precipitation_peak">A következő 90 percben csapadék várható, csúcsértéke %.1f mm/h</string>
+    <string name="home_today">Ma</string>
+    <string name="home_wind_speed_short">%.0f m/s</string>
+    <string name="home_sunset">Napnyugta</string>
+    <string name="home_sunrise">Napkelte</string>
+    <string name="home_summary_wind">Szél %.0f m/s</string>
+    <string name="home_summary_humidity">Páratartalom %d%%</string>
+    <string name="home_wind_map_title">SZÉLTÉRKÉP</string>
+    <string name="home_precipitation_map_title">CSAPADÉKTÉRKÉP</string>
+    <string name="home_alert_section_title">IDŐJÁRÁSI RIASZTÁS</string>
+    <string name="home_alert_started">Kezdődött: %1$s</string>
+    <string name="home_alert_more">+%1$d további riasztás</string>
+
+    <string name="error_with_message">Hiba: %s</string>
+
+    <!-- Current weather -->
+    <string name="weather_symbol_unknown">Ismeretlen</string>
+
+    <!-- Alerts screen -->
+    <string name="alerts_title">Riasztások</string>
+    <string name="alerts_empty_state">Nincs aktív riasztás</string>
+
+    <!-- Alert detail sections -->
+    <string name="alert_section_impacts">Hatások</string>
+    <string name="alert_section_instructions">Utasítások</string>
+    <string name="alert_section_description">Leírás</string>
+    <string name="alert_section_areas">Területek</string>
+
+    <!-- Place weather card -->
+    <string name="place_unknown">Ismeretlen hely</string>
+    <string name="place_weather_loading">Időjárás betöltése…</string>
+    <string name="weather_label_temperature">Hőmérséklet</string>
+    <string name="weather_label_wind">Szél</string>
+    <string name="weather_label_humidity">Páratartalom</string>
+    <string name="format_temperature_celsius">%.0f°C</string>
+    <string name="format_temperature_degrees">%.0f°</string>
+    <string name="format_wind_speed">%.0f m/s</string>
+    <string name="format_humidity_percent">%.0f%%</string>
+
+    <!-- Search -->
+    <string name="search_placeholder">Keresés</string>
+    <string name="map_search_placeholder">Hely keresése…</string>
+
+    <!-- Content descriptions -->
+    <string name="cd_close">Bezárás</string>
+    <string name="cd_clear_search">Törlés</string>
+    <string name="cd_search_locations">Helyek keresése</string>
+    <string name="cd_my_location">Saját helyzet</string>
+    <string name="cd_pause">Szünet</string>
+    <string name="cd_play">Lejátszás</string>
+    <string name="cd_select_country">Ország kiválasztása</string>
+    <string name="cd_navbar_icon">%s ikon</string>
+
+    <!-- Accessibility (TalkBack) descriptions for HomeScreen cards -->
+    <string name="cd_hourly_now">Most, %1$d fok, %2$s</string>
+    <string name="cd_hourly_hour">%1$s óra, %2$d fok, %3$s</string>
+    <string name="cd_sunrise_at">Napkelte %1$s-kor</string>
+    <string name="cd_sunset_at">Napnyugta %1$s-kor</string>
+    <string name="cd_daily_forecast">%1$s, minimum %2$d, maximum %3$d fok, szél %4$.0f méter másodpercenként, %5$s</string>
+    <string name="cd_daily_forecast_no_wind">%1$s, minimum %2$d, maximum %3$d fok, %4$s</string>
+
+    <!-- Query states (shared) -->
+    <string name="state_loading">Betöltés</string>
+    <string name="state_error">Hiba</string>
+
+    <!-- Coordinates (DemoWidget2) -->
+    <string name="label_latitude">Szélesség: %.6f°</string>
+    <string name="label_longitude">Hosszúság: %.6f°</string>
+
+    <!-- Map layers -->
+    <string name="map_layer_precipitation">Csapadék</string>
+    <string name="map_layer_temperature">Hőmérséklet</string>
+    <string name="map_layer_wind">Szél</string>
+    <string name="map_layer_alerts">Riasztások</string>
+
+    <!-- Awareness types (hazard categories) -->
+    <string name="awareness_type_wind">Szél</string>
+    <string name="awareness_type_snow_ice">Hó vagy jég</string>
+    <string name="awareness_type_thunderstorm">Zivatar</string>
+    <string name="awareness_type_fog">Köd</string>
+    <string name="awareness_type_high_temperature">Magas hőmérséklet</string>
+    <string name="awareness_type_low_temperature">Alacsony hőmérséklet</string>
+    <string name="awareness_type_coastal_event">Parti esemény</string>
+    <string name="awareness_type_forest_fire">Erdőtűz</string>
+    <string name="awareness_type_avalanches">Lavinák</string>
+    <string name="awareness_type_rain">Eső</string>
+    <string name="awareness_type_flooding">Árvíz</string>
+    <string name="awareness_type_rain_flood">Esőzés okozta árvíz</string>
+    <string name="awareness_type_marine_hazard">Tengeri veszély</string>
+    <string name="awareness_type_drought">Aszály</string>
+
+    <!-- Awareness levels -->
+    <string name="awareness_level_minor">Csekély</string>
+    <string name="awareness_level_moderate">Mérsékelt</string>
+    <string name="awareness_level_severe">Súlyos</string>
+    <string name="awareness_level_extreme">Szélsőséges</string>
+
+    <!-- Astronomy events -->
+    <string name="astronomy_sunrise">Napkelte</string>
+    <string name="astronomy_sunset">Napnyugta</string>
+    <string name="text_forecast_title">Előrejelzés a következő 24 órára</string>
+    <string name="forecast_title">Hosszú távú előrejelzés</string>
+
+    <!-- Country names -->
+    <string name="country_all">Összes</string>
+    <string name="country_norway">Norvégia</string>
+    <string name="country_andorra">Andorra</string>
+    <string name="country_austria">Ausztria</string>
+    <string name="country_belgium">Belgium</string>
+    <string name="country_bosnia_and_herzegovina">Bosznia-Hercegovina</string>
+    <string name="country_bulgaria">Bulgária</string>
+    <string name="country_croatia">Horvátország</string>
+    <string name="country_cyprus">Ciprus</string>
+    <string name="country_czechia">Csehország</string>
+    <string name="country_denmark">Dánia</string>
+    <string name="country_estonia">Észtország</string>
+    <string name="country_finland">Finnország</string>
+    <string name="country_france">Franciaország</string>
+    <string name="country_germany">Németország</string>
+    <string name="country_greece">Görögország</string>
+    <string name="country_hungary">Magyarország</string>
+    <string name="country_iceland">Izland</string>
+    <string name="country_ireland">Írország</string>
+    <string name="country_israel">Izrael</string>
+    <string name="country_italy">Olaszország</string>
+    <string name="country_latvia">Lettország</string>
+    <string name="country_lithuania">Litvánia</string>
+    <string name="country_luxembourg">Luxemburg</string>
+    <string name="country_malta">Málta</string>
+    <string name="country_moldova">Moldova</string>
+    <string name="country_montenegro">Montenegró</string>
+    <string name="country_netherlands">Hollandia</string>
+    <string name="country_north_macedonia">Észak-Macedónia</string>
+    <string name="country_poland">Lengyelország</string>
+    <string name="country_portugal">Portugália</string>
+    <string name="country_romania">Románia</string>
+    <string name="country_serbia">Szerbia</string>
+    <string name="country_slovakia">Szlovákia</string>
+    <string name="country_slovenia">Szlovénia</string>
+    <string name="country_spain">Spanyolország</string>
+    <string name="country_sweden">Svédország</string>
+    <string name="country_switzerland">Svájc</string>
+    <string name="country_ukraine">Ukrajna</string>
+    <string name="country_united_kingdom">Egyesült Királyság</string>
+
+    <string name="no_forecast_for_area">Nincs részletes előrejelzés ehhez a területhez.</string>
+
+
+    <!-- Weather symbol display names -->
+    <string name="weather_symbol_clearsky_day">Tiszta égbolt</string>
+    <string name="weather_symbol_clearsky_night">Tiszta égbolt</string>
+    <string name="weather_symbol_clearsky_polartwilight">Tiszta égbolt</string>
+    <string name="weather_symbol_fair_day">Derült</string>
+    <string name="weather_symbol_fair_night">Derült</string>
+    <string name="weather_symbol_fair_polartwilight">Derült</string>
+    <string name="weather_symbol_partlycloudy_day">Részben felhős</string>
+    <string name="weather_symbol_partlycloudy_night">Részben felhős</string>
+    <string name="weather_symbol_partlycloudy_polartwilight">Részben felhős</string>
+    <string name="weather_symbol_cloudy">Felhős</string>
+    <string name="weather_symbol_lightrainshowers_day">Kisebb záporok</string>
+    <string name="weather_symbol_lightrainshowers_night">Kisebb záporok</string>
+    <string name="weather_symbol_lightrainshowers_polartwilight">Kisebb záporok</string>
+    <string name="weather_symbol_rainshowers_day">Záporok</string>
+    <string name="weather_symbol_rainshowers_night">Záporok</string>
+    <string name="weather_symbol_rainshowers_polartwilight">Záporok</string>
+    <string name="weather_symbol_heavyrainshowers_day">Erős záporok</string>
+    <string name="weather_symbol_heavyrainshowers_night">Erős záporok</string>
+    <string name="weather_symbol_heavyrainshowers_polartwilight">Erős záporok</string>
+    <string name="weather_symbol_lightrainshowersandthunder_day">Kisebb záporok és zivatar</string>
+    <string name="weather_symbol_lightrainshowersandthunder_night">Kisebb záporok és zivatar</string>
+    <string name="weather_symbol_lightrainshowersandthunder_polartwilight">Kisebb záporok és zivatar</string>
+    <string name="weather_symbol_rainshowersandthunder_day">Záporok és zivatar</string>
+    <string name="weather_symbol_rainshowersandthunder_night">Záporok és zivatar</string>
+    <string name="weather_symbol_rainshowersandthunder_polartwilight">Záporok és zivatar</string>
+    <string name="weather_symbol_heavyrainshowersandthunder_day">Erős záporok és zivatar</string>
+    <string name="weather_symbol_heavyrainshowersandthunder_night">Erős záporok és zivatar</string>
+    <string name="weather_symbol_heavyrainshowersandthunder_polartwilight">Erős záporok és zivatar</string>
+    <string name="weather_symbol_lightsleetshowers_day">Kisebb havas eső záporok</string>
+    <string name="weather_symbol_lightsleetshowers_night">Kisebb havas eső záporok</string>
+    <string name="weather_symbol_lightsleetshowers_polartwilight">Kisebb havas eső záporok</string>
+    <string name="weather_symbol_sleetshowers_day">Havas eső záporok</string>
+    <string name="weather_symbol_sleetshowers_night">Havas eső záporok</string>
+    <string name="weather_symbol_sleetshowers_polartwilight">Havas eső záporok</string>
+    <string name="weather_symbol_heavysleetshowers_day">Erős havas eső záporok</string>
+    <string name="weather_symbol_heavysleetshowers_night">Erős havas eső záporok</string>
+    <string name="weather_symbol_heavysleetshowers_polartwilight">Erős havas eső záporok</string>
+    <string name="weather_symbol_lightssleetshowersandthunder_day">Kisebb havas eső záporok zivatarral</string>
+    <string name="weather_symbol_lightssleetshowersandthunder_night">Kisebb havas eső záporok zivatarral</string>
+    <string name="weather_symbol_lightssleetshowersandthunder_polartwilight">Kisebb havas eső záporok zivatarral</string>
+    <string name="weather_symbol_sleetshowersandthunder_day">Havas eső záporok zivatarral</string>
+    <string name="weather_symbol_sleetshowersandthunder_night">Havas eső záporok zivatarral</string>
+    <string name="weather_symbol_sleetshowersandthunder_polartwilight">Havas eső záporok zivatarral</string>
+    <string name="weather_symbol_heavysleetshowersandthunder_day">Erős havas eső záporok zivatarral</string>
+    <string name="weather_symbol_heavysleetshowersandthunder_night">Erős havas eső záporok zivatarral</string>
+    <string name="weather_symbol_heavysleetshowersandthunder_polartwilight">Erős havas eső záporok zivatarral</string>
+    <string name="weather_symbol_lightsnowshowers_day">Kisebb hózáporok</string>
+    <string name="weather_symbol_lightsnowshowers_night">Kisebb hózáporok</string>
+    <string name="weather_symbol_lightsnowshowers_polartwilight">Kisebb hózáporok</string>
+    <string name="weather_symbol_snowshowers_day">Hózáporok</string>
+    <string name="weather_symbol_snowshowers_night">Hózáporok</string>
+    <string name="weather_symbol_snowshowers_polartwilight">Hózáporok</string>
+    <string name="weather_symbol_heavysnowshowers_day">Erős hózáporok</string>
+    <string name="weather_symbol_heavysnowshowers_night">Erős hózáporok</string>
+    <string name="weather_symbol_heavysnowshowers_polartwilight">Erős hózáporok</string>
+    <string name="weather_symbol_lightssnowshowersandthunder_day">Kisebb hózáporok zivatarral</string>
+    <string name="weather_symbol_lightssnowshowersandthunder_night">Kisebb hózáporok zivatarral</string>
+    <string name="weather_symbol_lightssnowshowersandthunder_polartwilight">Kisebb hózáporok zivatarral</string>
+    <string name="weather_symbol_snowshowersandthunder_day">Hózáporok zivatarral</string>
+    <string name="weather_symbol_snowshowersandthunder_night">Hózáporok zivatarral</string>
+    <string name="weather_symbol_snowshowersandthunder_polartwilight">Hózáporok zivatarral</string>
+    <string name="weather_symbol_heavysnowshowersandthunder_day">Erős hózáporok zivatarral</string>
+    <string name="weather_symbol_heavysnowshowersandthunder_night">Erős hózáporok zivatarral</string>
+    <string name="weather_symbol_heavysnowshowersandthunder_polartwilight">Erős hózáporok zivatarral</string>
+    <string name="weather_symbol_lightrain">Gyenge eső</string>
+    <string name="weather_symbol_rain">Eső</string>
+    <string name="weather_symbol_heavyrain">Erős eső</string>
+    <string name="weather_symbol_lightrainandthunder">Gyenge eső és zivatar</string>
+    <string name="weather_symbol_rainandthunder">Eső és zivatar</string>
+    <string name="weather_symbol_heavyrainandthunder">Erős eső és zivatar</string>
+    <string name="weather_symbol_lightsleet">Gyenge havas eső</string>
+    <string name="weather_symbol_sleet">Havas eső</string>
+    <string name="weather_symbol_heavysleet">Erős havas eső</string>
+    <string name="weather_symbol_lightsleetandthunder">Gyenge havas eső és zivatar</string>
+    <string name="weather_symbol_sleetandthunder">Havas eső és zivatar</string>
+    <string name="weather_symbol_heavysleetandthunder">Erős havas eső és zivatar</string>
+    <string name="weather_symbol_lightsnow">Gyenge havazás</string>
+    <string name="weather_symbol_snow">Hó</string>
+    <string name="weather_symbol_heavysnow">Erős havazás</string>
+    <string name="weather_symbol_lightsnowandthunder">Gyenge havazás és zivatar</string>
+    <string name="weather_symbol_snowandthunder">Hó és zivatar</string>
+    <string name="weather_symbol_heavysnowandthunder">Erős havazás és zivatar</string>
+    <string name="weather_symbol_fog">Köd</string>
+
+    <!-- Widgets -->
+    <string name="widget_day_forecast_name">24 órás előrejelzés</string>
+    <string name="widget_hourly_forecast_name">Órás előrejelzés</string>
+    <string name="widget_ten_day_forecast_name">10 napos előrejelzés</string>
+    <string name="widget_alerts_name">Időjárási riasztások</string>
+    <string name="widget_wind_map_name">Széltérkép</string>
+    <string name="widget_precipitation_map_name">Csapadéktérkép</string>
+    <string name="widget_precipitation_nowcast_name">Csapadék rövid előrejelzés</string>
+    <string name="default_location_name">Oslo</string>
+    <string name="last_updated">Frissítve: %1$s</string>
+    <string name="map_detail_wind">Szélsebesség</string>
+    <string name="map_detail_precip">Csapadék most</string>
+    <string name="map_detail_next_hour_precip">Csapadék következő óra</string>
+</resources>
