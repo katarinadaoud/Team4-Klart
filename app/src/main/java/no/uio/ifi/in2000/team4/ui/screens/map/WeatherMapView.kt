@@ -13,6 +13,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import dagger.hilt.android.EntryPointAccessors
+import kotlinx.coroutines.delay
 import no.uio.ifi.in2000.team4.BuildConfig
 import no.uio.ifi.in2000.team4.core.model.Coordinates
 import no.uio.ifi.in2000.team4.core.model.toLatLng
@@ -192,7 +193,8 @@ fun WeatherMapView(
 
     // ---- Layer switching ----
 
-    LaunchedEffect(activeLayer, alertsGeoJson) {
+    val currentTime = uiState.timeSteps.getOrNull(currentTimeIndex)
+    LaunchedEffect(activeLayer, alertsGeoJson, currentTime) {
         mapLibreMap?.style?.let { style ->
             when (activeLayer) {
                 MapLayer.PRECIPITATION -> {
@@ -200,7 +202,7 @@ fun WeatherMapView(
                     removeAlertsLayer(style)
                 }
                 MapLayer.TEMPERATURE, MapLayer.WIND -> {
-                    replaceWeatherLayer(style, wmsLayer!!, null)
+                    replaceWeatherLayer(style, wmsLayer!!, currentTime)
                     removeAlertsLayer(style)
                 }
                 MapLayer.ALERTS -> {
@@ -210,6 +212,22 @@ fun WeatherMapView(
                     }
                 }
             }
+        }
+    }
+
+    LaunchedEffect(isPlaying, activeLayer, uiState.timeSteps.size, entryKey) {
+        if (!isPlaying) return@LaunchedEffect
+        if (activeLayer != MapLayer.TEMPERATURE && activeLayer != MapLayer.WIND) {
+            return@LaunchedEffect
+        }
+        val stepCount = uiState.timeSteps.size
+        if (stepCount < 2) return@LaunchedEffect
+
+        var idx = uiState.currentTimeIndex
+        while (true) {
+            delay(ANIMATION_INTERVAL_MS)
+            idx = (idx + 1) % stepCount
+            onSeekTo(idx)
         }
     }
 
@@ -264,7 +282,11 @@ fun WeatherMapView(
                     holder.isStyleInitialized = true
 
                     if (wmsLayer != null && activeLayer != MapLayer.PRECIPITATION) {
-                        addWeatherLayer(style, wmsLayer, null)
+                        addWeatherLayer(
+                            style,
+                            wmsLayer,
+                            uiState.timeSteps.getOrNull(currentTimeIndex),
+                        )
                     } else if (alertsGeoJson != null && showAlerts) {
                         updateAlertsLayer(style, alertsGeoJson)
                     }
