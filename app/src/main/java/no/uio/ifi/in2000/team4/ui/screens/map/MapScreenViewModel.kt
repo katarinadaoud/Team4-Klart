@@ -53,7 +53,10 @@ data class MapUiState(
     val selectedAlert: WeatherAlert? = null,
     val weatherAnimation: WeatherAnimation? = null,
     val tapCoordinates: Coordinates? = null,
-    val tapDetail: QueryState<LocationDetail> = QueryState.Loading,
+    val tapDetail: LocationDetail = LocationDetail(
+        place = QueryState.Loading,
+        nowcast = QueryState.Loading,
+    ),
 ) {
     val currentTime: String?
         get() = timeSteps.getOrNull(currentTimeIndex)
@@ -127,20 +130,22 @@ class MapScreenViewModel @Inject constructor(
 
     fun onMapTap(coordinates: Coordinates) {
         detailJob?.cancel()
+        val loading = LocationDetail(place = QueryState.Loading, nowcast = QueryState.Loading)
         _uiState.update {
-            it.copy(tapCoordinates = coordinates, tapDetail = QueryState.Loading)
+            it.copy(tapCoordinates = coordinates, tapDetail = loading)
         }
 
         detailJob = viewModelScope.launch {
-            getLocationDetail(coordinates, viewModelScope).collectLatest { state ->
-                _uiState.update { it.copy(tapDetail = state) }
+            getLocationDetail(coordinates, viewModelScope).collectLatest { detail ->
+                _uiState.update { it.copy(tapDetail = detail) }
             }
         }
     }
 
     fun dismissTap() {
         detailJob?.cancel()
-        _uiState.update { it.copy(tapCoordinates = null, tapDetail = QueryState.Loading) }
+        val loading = LocationDetail(place = QueryState.Loading, nowcast = QueryState.Loading)
+        _uiState.update { it.copy(tapCoordinates = null, tapDetail = loading) }
     }
 
     fun selectLayer(layer: MapLayer) {

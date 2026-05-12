@@ -15,15 +15,15 @@ import no.uio.ifi.in2000.team4.data.weather.repository.ForecastRepository
 import javax.inject.Inject
 
 data class LocationDetail(
-    val place: Place?,
-    val nowcast: Nowcast,
+    val place: QueryState<Place?>,
+    val nowcast: QueryState<Nowcast>,
 )
 
 class GetLocationDetailUseCase @Inject constructor(
     private val forecastRepository: ForecastRepository,
     private val geocodingRepository: LocationRepositoryInterface,
 ) {
-    operator fun invoke(coordinates: Coordinates, scope: CoroutineScope): StateFlow<QueryState<LocationDetail>> {
+    operator fun invoke(coordinates: Coordinates, scope: CoroutineScope): StateFlow<LocationDetail> {
         val nowcastQuery = Query(
             function = {
                 when (val result = forecastRepository.getMapMarkerNowcast(coordinates)) {
@@ -41,14 +41,11 @@ class GetLocationDetailUseCase @Inject constructor(
         )
 
         return combine(nowcastQuery.state, placeQuery.state) { nowcastState, placeState ->
-            when (nowcastState) {
-                is QueryState.Loading -> QueryState.Loading
-                is QueryState.Error -> QueryState.Error(nowcastState.exception)
-                is QueryState.Success -> {
-                    val place = (placeState as? QueryState.Success)?.data
-                    QueryState.Success(LocationDetail(place = place, nowcast = nowcastState.data))
-                }
-            }
-        }.stateIn(scope, SharingStarted.Eagerly, QueryState.Loading)
+            LocationDetail(place = placeState, nowcast = nowcastState)
+        }.stateIn(
+            scope,
+            SharingStarted.Eagerly,
+            LocationDetail(place = QueryState.Loading, nowcast = QueryState.Loading),
+        )
     }
 }

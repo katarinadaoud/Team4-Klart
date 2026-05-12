@@ -97,8 +97,26 @@ fun WeatherMapView(
             CameraUpdateFactory.newLatLng(center.toLatLng()),
             300,
         )
+    }
+
+    val markerCoords = uiState.tapCoordinates ?: center
+    LaunchedEffect(markerCoords, mapLibreMap) {
         mapLibreMap?.style?.let { style ->
-            updateLocationMarker(style, center)
+            updateLocationMarker(style, markerCoords)
+        }
+    }
+
+    val tapCoordinates = uiState.tapCoordinates
+    LaunchedEffect(tapCoordinates, mapLibreMap) {
+        if (tapCoordinates != null) {
+            val map = mapLibreMap ?: return@LaunchedEffect
+            val target = CameraPosition.Builder()
+                .target(tapCoordinates.toLatLng())
+                .zoom(11.0)
+                .padding(0.0, 0.0, 0.0, 425.0)
+                .build()
+
+            map.animateCamera(CameraUpdateFactory.newCameraPosition(target), 300)
         }
     }
 
