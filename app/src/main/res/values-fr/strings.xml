@@ -20,7 +20,7 @@
     <string name="home_precipitation_now">Maintenant</string>
     <string name="home_precipitation_90min">90 min</string>
     <string name="home_precipitation_peak">Précipitations attendues dans les 90 prochaines minutes, pic à %.1f mm/h</string>
-    <string name="home_today">Aujourd\'hui</string>
+    <string name="home_today">Auj</string>
     <string name="home_wind_speed_short">%.0f m/s</string>
     <string name="home_sunset">Coucher du soleil</string>
     <string name="home_sunrise">Lever du soleil</string>
