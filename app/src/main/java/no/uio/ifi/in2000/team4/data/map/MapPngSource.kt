@@ -1,4 +1,4 @@
-package no.uio.ifi.in2000.team4.data.weather.datasource
+package no.uio.ifi.in2000.team4.data.map
 
 import kotlinx.serialization.Serializable
 
@@ -22,7 +22,7 @@ data class WeatherFrame(
  *
  * Bounds are shared by every frame — each PNG was rendered from the same
  * WMS bbox in EPSG:3857.  The 4 render corners are derived by
- * [WeatherTextureDatasource] from [Bounds.southWest] and [Bounds.northEast].
+ * [MapTextureDatasource] from [Bounds.southWest] and [Bounds.northEast].
  *
  * When the API only returns one frame, the animation path degrades
  * gracefully: the shader just holds a single texture with no fading.

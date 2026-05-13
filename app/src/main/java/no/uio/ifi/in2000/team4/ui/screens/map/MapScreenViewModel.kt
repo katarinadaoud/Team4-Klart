@@ -18,8 +18,8 @@ import no.uio.ifi.in2000.team4.data.alerts.dtos.Alerts
 import no.uio.ifi.in2000.team4.data.alerts.dtos.WeatherAlert
 import no.uio.ifi.in2000.team4.data.location.LocationRepository
 import no.uio.ifi.in2000.team4.data.query.QueryState
-import no.uio.ifi.in2000.team4.data.weather.datasource.WeatherAnimation
-import no.uio.ifi.in2000.team4.data.weather.datasource.WeatherShaderDatasource
+import no.uio.ifi.in2000.team4.data.map.WeatherAnimation
+import no.uio.ifi.in2000.team4.data.map.MapShaderDatasource
 import no.uio.ifi.in2000.team4.data.weather.useCase.GetLocationDetailUseCase
 import no.uio.ifi.in2000.team4.data.weather.useCase.LocationDetail
 import no.uio.ifi.in2000.team4.core.model.Coordinates
@@ -38,7 +38,7 @@ enum class MapLayer(@StringRes val labelRes: Int) {
     PRECIPITATION(R.string.map_layer_precipitation),
     TEMPERATURE(R.string.map_layer_temperature),
     WIND(R.string.map_layer_wind),
-    FAREVARSLER(R.string.map_layer_alerts),
+    FAREVARSLER(R.string.map_layer_alerts), // TODO: This enum should perhaps be in english?
 }
 
 data class MapUiState(
@@ -82,6 +82,7 @@ class MapScreenViewModel @Inject constructor(
     private val alertsRepository: AlertsRepository,
     private val locationRepository: LocationRepository,
     private val getLocationDetail: GetLocationDetailUseCase,
+    private val mapShaderDatasource: MapShaderDatasource
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(MapUiState())
@@ -160,7 +161,7 @@ class MapScreenViewModel @Inject constructor(
 
         textureJob = viewModelScope.launch {
             try {
-                val animation = WeatherShaderDatasource.fetch("precipitation")
+                val animation = mapShaderDatasource.fetch("precipitation")
                 val frameTimes = animation.frames.map { it.time }
                 _uiState.update {
                     it.copy(

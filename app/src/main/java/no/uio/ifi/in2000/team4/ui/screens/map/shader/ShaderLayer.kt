@@ -1,7 +1,7 @@
 package no.uio.ifi.in2000.team4.ui.screens.map.shader
 
 import android.util.Log
-import no.uio.ifi.in2000.team4.data.weather.datasource.LngLat
+import no.uio.ifi.in2000.team4.data.map.LngLat
 import org.maplibre.android.maps.Style
 import org.maplibre.android.style.layers.CustomLayer
 

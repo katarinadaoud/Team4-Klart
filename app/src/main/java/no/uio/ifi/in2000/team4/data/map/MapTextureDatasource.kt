@@ -1,8 +1,9 @@
-package no.uio.ifi.in2000.team4.data.weather.datasource
+package no.uio.ifi.in2000.team4.data.map
 
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.util.Log
+import io.ktor.client.HttpClient
 import io.ktor.client.request.get
 import io.ktor.client.statement.readRawBytes
 import kotlinx.coroutines.Dispatchers
@@ -10,7 +11,7 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.withContext
-import no.uio.ifi.in2000.team4.data.network.KtorClient
+import javax.inject.Inject
 
 private const val TAG = "WeatherTextureDS"
 
@@ -38,7 +39,9 @@ data class WeatherAnimation(
     val frames: List<DecodedFrame>,
 )
 
-object WeatherTextureDatasource {
+class MapTextureDatasource @Inject constructor(
+    private val client: HttpClient
+) {
 
     /**
      * Fetch and decode all frames described by [source].
@@ -64,7 +67,7 @@ object WeatherTextureDatasource {
             source.frames.map { frame ->
                 async(Dispatchers.IO) {
                     Log.i(TAG, "Fetching frame time=${frame.time} url=${frame.url}")
-                    val pngBytes = KtorClient.client.get(frame.url).readRawBytes()
+                    val pngBytes = client.get(frame.url).readRawBytes()
 
                     withContext(Dispatchers.Default) {
                         val bitmap = BitmapFactory.decodeByteArray(pngBytes, 0, pngBytes.size)
