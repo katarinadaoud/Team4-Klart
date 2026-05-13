@@ -4,10 +4,7 @@ import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -17,39 +14,28 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.sebaslogen.resaca.hilt.hiltViewModelScoped
 import no.uio.ifi.in2000.team4.R
 import no.uio.ifi.in2000.team4.core.model.Location
-import no.uio.ifi.in2000.team4.data.weather.model.WeatherSymbolCode
 import no.uio.ifi.in2000.team4.ui.screens.home.components.CurrentWeatherHeader
-import no.uio.ifi.in2000.team4.ui.screens.home.components.CurrentWeatherViewModel
 import no.uio.ifi.in2000.team4.ui.components.placesearch.PlaceSearchModal
 import no.uio.ifi.in2000.team4.ui.screens.home.components.CitySelector
 import no.uio.ifi.in2000.team4.ui.theme.AppTheme
 import no.uio.ifi.in2000.team4.ui.widgets.LocalWidgetNavigation
 import no.uio.ifi.in2000.team4.ui.widgets.Widget
 import no.uio.ifi.in2000.team4.ui.widgets.WidgetNavigation
-
-private val LOCATION_SUMMARY_HEIGHT = 72.dp
 
 @OptIn(ExperimentalFoundationApi::class, ExperimentalMaterial3Api::class)
 @Composable
@@ -61,9 +47,6 @@ fun HomeScreen(
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     var placeSearchActive by remember { mutableStateOf(false) }
-
-    val currentWeatherViewModel: CurrentWeatherViewModel = hiltViewModelScoped("home-current-weather")
-    val currentWeatherState by currentWeatherViewModel.uiState.collectAsStateWithLifecycle()
 
     if (placeSearchActive) {
         PlaceSearchModal(
@@ -81,35 +64,12 @@ fun HomeScreen(
         )
     }
 
-    BoxWithConstraints(
+    Box(
         modifier = modifier
             .fillMaxSize()
             .background(Brush.verticalGradient(colors = AppTheme.weather.skyGradient))
     ) {
-        val parentHeightPx = with(LocalDensity.current) { maxHeight.toPx() }
-
         val listState = rememberLazyListState()
-
-        val heroFadeProgress by remember {
-            derivedStateOf {
-                val headerItem = listState.layoutInfo.visibleItemsInfo
-                    .firstOrNull { it.key == "fixed" }
-                if (headerItem == null) {
-                    if (listState.firstVisibleItemIndex > 1) 1f else 0f
-                } else {
-                    (-headerItem.offset.toFloat() / headerItem.size.toFloat()).coerceIn(
-                        0f,
-                        1f
-                    ) * 0.75f
-                }
-            }
-        }
-        val locationSummaryAlpha by remember {
-            derivedStateOf { (heroFadeProgress * 2f).coerceIn(0f, 1f) }
-        }
-        val topPadding by remember {
-            derivedStateOf { LOCATION_SUMMARY_HEIGHT * locationSummaryAlpha }
-        }
 
         val widgetNavigation = remember(onOpenWindMap, onOpenPrecipitationMap) {
             WidgetNavigation(
@@ -119,25 +79,29 @@ fun HomeScreen(
         }
 
         CompositionLocalProvider(LocalWidgetNavigation provides widgetNavigation) {
+            val itemModifier = Modifier.padding(horizontal = 14.dp)
             LazyColumn(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .statusBarsPadding(),
+                modifier = Modifier.fillMaxSize(),
                 state = listState,
-                contentPadding = PaddingValues(
-                    top = topPadding,
-                    bottom = 24.dp,
-                    start = 14.dp,
-                    end = 14.dp
-                ),
+                contentPadding = PaddingValues(bottom = 24.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
-                item(key = "fixed") {
+                stickyHeader(key = "city-selector") {
+                    val skyTop = AppTheme.weather.skyGradient.first()
                     Box(
                         modifier = Modifier
-                            .alpha(1f - heroFadeProgress)
-                            .padding(top = 16.dp)
+                            .fillMaxWidth()
+                            .background(
+                                Brush.verticalGradient(
+                                    0f to skyTop,
+                                    0.6f to skyTop.copy(alpha = 0.85f),
+                                    1f to skyTop.copy(alpha = 0f),
+                                )
+                            )
+                            .statusBarsPadding()
+                            .padding(top = 16.dp, bottom = 24.dp),
+                        contentAlignment = Alignment.Center,
                     ) {
                         CitySelector(
                             cityName = uiState.locationName
@@ -145,93 +109,32 @@ fun HomeScreen(
                             onClick = { placeSearchActive = true }
                         )
                     }
+                }
 
-                    Box(modifier = Modifier.alpha(1f - heroFadeProgress)) {
-                        CurrentWeatherHeader(
-                            key = "home-current-weather",
-                        )
-                    }
+                item(key = "current-weather") {
+                    CurrentWeatherHeader(key = "home-current-weather", modifier = itemModifier)
+                }
 
-                    Spacer(Modifier.height(32.dp))
+                item(key = "spacer") {
+                    Spacer(Modifier.height(16.dp))
+                }
 
-                    Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                        Widget.ALERTS.content(Modifier, "home-alerts")
-                        Widget.PRECIPITATION_NOWCAST.content(Modifier, "home-precip-nowcast")
-                    }
+                item(key = "alerts") {
+                    Widget.ALERTS.content(itemModifier, "home-alerts")
+                }
+
+                item(key = "precip-nowcast") {
+                    Widget.PRECIPITATION_NOWCAST.content(itemModifier, "home-precip-nowcast")
                 }
 
                 item(key = "hourly") {
-                    Widget.HOURLY_FORECAST.content(Modifier, "home-hourly")
+                    Widget.HOURLY_FORECAST.content(itemModifier, "home-hourly")
                 }
 
                 item(key = "daily") {
-                    Widget.TEN_DAY_FORECAST.content(Modifier, "home-daily")
+                    Widget.TEN_DAY_FORECAST.content(itemModifier, "home-daily")
                 }
             }
-        }
-
-        PinnedLocationSummary(
-            cityName = uiState.locationName
-                ?: stringResource(R.string.default_location_name),
-            temperature = currentWeatherState.currentTemp,
-            weatherSymbol = currentWeatherState.weatherSymbol,
-            alpha = locationSummaryAlpha,
-            skyColors = AppTheme.weather.skyGradient,
-            parentHeightPx = parentHeightPx,
-            modifier = Modifier
-                .align(Alignment.TopCenter)
-                .statusBarsPadding()
-        )
-    }
-}
-
-@Composable
-private fun PinnedLocationSummary(
-    cityName: String,
-    temperature: Int?,
-    weatherSymbol: WeatherSymbolCode?,
-    alpha: Float,
-    skyColors: List<Color>,
-    parentHeightPx: Float,
-    modifier: Modifier = Modifier
-) {
-    val description = weatherSymbol?.let { stringResource(it.displayNameRes()) }
-    val tempText = temperature?.let { "$it°" } ?: ""
-    val summary = listOfNotNull(
-        tempText.takeIf { it.isNotBlank() },
-        description
-    ).joinToString("  ·  ")
-
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .height(LOCATION_SUMMARY_HEIGHT)
-            .alpha(alpha)
-            .background(
-                Brush.verticalGradient(
-                    colors = skyColors,
-                    startY = 0f,
-                    endY = parentHeightPx,
-                )
-            )
-            .padding(horizontal = 24.dp),
-        horizontalArrangement = Arrangement.Center,
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            Text(
-                text = cityName,
-                style = MaterialTheme.typography.titleLarge,
-                color = AppTheme.weather.onCard
-            )
-
-            Text(
-                text = summary,
-                style = MaterialTheme.typography.bodyLarge,
-                color = AppTheme.weather.onCard
-            )
         }
     }
 }
