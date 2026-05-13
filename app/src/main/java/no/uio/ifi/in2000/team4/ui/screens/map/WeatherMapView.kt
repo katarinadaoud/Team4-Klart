@@ -27,6 +27,7 @@ import no.uio.ifi.in2000.team4.ui.screens.map.shader.updateShaderNextTexture
 import no.uio.ifi.in2000.team4.ui.screens.map.shader.updateShaderTexture
 import org.maplibre.android.camera.CameraPosition
 import org.maplibre.android.camera.CameraUpdateFactory
+import org.maplibre.android.maps.AttributionDialogManager
 import org.maplibre.android.maps.Style
 import org.maplibre.android.style.expressions.Expression
 import org.maplibre.android.style.layers.CircleLayer
@@ -81,6 +82,11 @@ fun WeatherMapView(
     val currentOnAlertClick by rememberUpdatedState(onAlertClick)
     val currentOnMapTap by rememberUpdatedState(onMapTap)
 
+    LaunchedEffect(activity, mapLibreMap) {
+        val map = mapLibreMap ?: return@LaunchedEffect
+        map.uiSettings.setAttributionDialogManager(AttributionDialogManager(activity, map))
+    }
+
     LifecycleResumeEffect(mapView) {
         mapView.onStart()
         mapView.onResume()
@@ -124,17 +130,17 @@ fun WeatherMapView(
         val map = mapLibreMap ?: return@LaunchedEffect
 
         val lift = if (scrubberVisible) 250 else 40
-        val left = if (scrubberVisible) 20 else 0
+        val left = if (scrubberVisible) 50 else 40
 
         map.uiSettings.setLogoMargins(
-            map.uiSettings.logoMarginLeft + left,
+            left,
             map.uiSettings.logoMarginTop,
             map.uiSettings.logoMarginRight,
             lift,
         )
 
         map.uiSettings.setAttributionMargins(
-            map.uiSettings.attributionMarginLeft + left,
+            left + 240,
             map.uiSettings.attributionMarginTop,
             map.uiSettings.attributionMarginRight,
             lift + 2,
@@ -306,6 +312,7 @@ fun WeatherMapView(
                 if (holder.mapLibreMap != null) return@getMapAsync
 
                 holder.mapLibreMap = map
+                map.uiSettings.setAttributionDialogManager(AttributionDialogManager(activity, map))
 
                 map.cameraPosition = CameraPosition.Builder()
                     .target(uiState.center.toLatLng())
