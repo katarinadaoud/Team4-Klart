@@ -50,7 +50,7 @@ internal val PrecipitationTheme = WeatherColors(
     divider = Color(0x1CFFFFFF),
     skyGradient = listOf(Color(0xFF687783), Color(0xFF2A4356)),
     sunYellow = Color(0xFFFFCC00),
-    onCardBackground = Color(0xFF32526B),
+    onCardBackground = Color(0xFF303D48),
     precipitationFill = Color(0xFF00DDFF),
 )
 

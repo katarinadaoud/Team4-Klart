@@ -143,7 +143,6 @@ fun WeatherMapView(
     val activeLayer = uiState.activeLayer
     val currentTimeIndex = uiState.currentTimeIndex
     val alertsGeoJson = uiState.alertsGeoJson
-    val showAlerts = uiState.showAlerts
     val wmsLayer = uiState.wmsLayer
     val weatherAnimation = uiState.weatherAnimation
 
@@ -290,17 +289,17 @@ fun WeatherMapView(
                     .build()
 
                 map.uiSettings.setLogoMargins(
-                    map.uiSettings.logoMarginLeft + 40,
+                    map.uiSettings.logoMarginLeft + 20,
                     map.uiSettings.logoMarginTop,
                     map.uiSettings.logoMarginRight,
-                    map.uiSettings.logoMarginBottom + 225,
+                    map.uiSettings.logoMarginBottom + 220,
                 )
 
                 map.uiSettings.setAttributionMargins(
-                    map.uiSettings.attributionMarginLeft + 48,
+                    map.uiSettings.attributionMarginLeft + 28,
                     map.uiSettings.attributionMarginTop,
                     map.uiSettings.attributionMarginRight,
-                    map.uiSettings.attributionMarginBottom + 227,
+                    map.uiSettings.attributionMarginBottom + 222,
                 )
 
                 map.uiSettings.setCompassMargins(
