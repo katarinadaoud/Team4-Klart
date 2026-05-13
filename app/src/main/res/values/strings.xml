@@ -60,6 +60,7 @@
 
     <!-- Search -->
     <string name="search_placeholder">Search</string>
+    <string name="search_empty_state">Pick a place, we\'ll sort the weather</string>
     <string name="map_search_placeholder">Search for a place…</string>
 
     <!-- Content descriptions -->

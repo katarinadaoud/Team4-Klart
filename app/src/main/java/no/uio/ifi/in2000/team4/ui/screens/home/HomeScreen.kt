@@ -27,12 +27,15 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import dev.chrisbanes.haze.hazeSource
+import dev.chrisbanes.haze.rememberHazeState
 import no.uio.ifi.in2000.team4.R
 import no.uio.ifi.in2000.team4.core.model.Location
 import no.uio.ifi.in2000.team4.ui.screens.home.components.CurrentWeatherHeader
 import no.uio.ifi.in2000.team4.ui.components.placesearch.PlaceSearchModal
 import no.uio.ifi.in2000.team4.ui.screens.home.components.CitySelector
 import no.uio.ifi.in2000.team4.ui.theme.AppTheme
+import no.uio.ifi.in2000.team4.ui.theme.LocalHazeState
 import no.uio.ifi.in2000.team4.ui.widgets.LocalWidgetNavigation
 import no.uio.ifi.in2000.team4.ui.widgets.Widget
 import no.uio.ifi.in2000.team4.ui.widgets.WidgetNavigation
@@ -47,27 +50,31 @@ fun HomeScreen(
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     var placeSearchActive by remember { mutableStateOf(false) }
+    val hazeState = rememberHazeState()
 
     if (placeSearchActive) {
-        PlaceSearchModal(
-            onDismissRequest = { placeSearchActive = false },
-            onPlaceSelect = { place ->
-                viewModel.setLocation(
-                    Location(
-                        name = place.city ?: place.district ?: place.locality ?: place.name ?: "",
-                        coordinates = place.coordinates,
-                        timeZone = "",
+        CompositionLocalProvider(LocalHazeState provides hazeState) {
+            PlaceSearchModal(
+                onDismissRequest = { placeSearchActive = false },
+                onPlaceSelect = { place ->
+                    viewModel.setLocation(
+                        Location(
+                            name = place.city ?: place.district ?: place.locality ?: place.name ?: "",
+                            coordinates = place.coordinates,
+                            timeZone = "",
+                        )
                     )
-                )
-                placeSearchActive = false
-            }
-        )
+                    placeSearchActive = false
+                }
+            )
+        }
     }
 
     Box(
         modifier = modifier
             .fillMaxSize()
             .background(Brush.verticalGradient(colors = AppTheme.weather.skyGradient))
+            .hazeSource(hazeState)
     ) {
         val listState = rememberLazyListState()
 
