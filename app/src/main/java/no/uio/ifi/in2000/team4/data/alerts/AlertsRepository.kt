@@ -9,8 +9,9 @@ import org.maplibre.geojson.Polygon
 import org.maplibre.turf.TurfJoins
 import javax.inject.Inject
 
-class AlertsRepository @Inject constructor() {
-    private val klartDatasource = KlartDatasource()
+class AlertsRepository @Inject constructor(
+    private val klartDatasource: KlartDatasource
+) {
 
     suspend fun getAlerts(): Alerts {
         return klartDatasource.getAlerts()
