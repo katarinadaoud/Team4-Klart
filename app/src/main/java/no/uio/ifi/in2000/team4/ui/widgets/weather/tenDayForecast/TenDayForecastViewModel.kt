@@ -5,8 +5,10 @@ import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import no.uio.ifi.in2000.team4.data.preferences.UserPreferencesRepository
 import no.uio.ifi.in2000.team4.data.query.QueryState
 import no.uio.ifi.in2000.team4.data.weather.model.Forecast
 import no.uio.ifi.in2000.team4.data.weather.repository.ForecastRepository
@@ -23,6 +25,7 @@ data class TenDayForecastUiState(
 @HiltViewModel
 class TenDayForecastViewModel @Inject constructor(
     private val forecastRepository: ForecastRepository,
+    private val preferencesRepository: UserPreferencesRepository,
     private val getTenDayForecast: GetTenDayForecastUseCase,
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(TenDayForecastUiState())
@@ -30,11 +33,14 @@ class TenDayForecastViewModel @Inject constructor(
 
     init {
         viewModelScope.launch {
-            forecastRepository.forecastFlow.collect { state ->
+            combine(
+                forecastRepository.forecastFlow,
+                preferencesRepository.preferencesFlow,
+            ) { state, prefs -> state to prefs }.collect { (state, prefs) ->
                 _uiState.update {
                     val data = (state as? QueryState.Success)?.data
                     if (data != null) {
-                        val result = getTenDayForecast(data)
+                        val result = getTenDayForecast(data, prefs)
                         it.copy(
                             forecast = state,
                             days = result.days,

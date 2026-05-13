@@ -8,6 +8,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import no.uio.ifi.in2000.team4.data.preferences.UserPreferencesRepository
 import no.uio.ifi.in2000.team4.data.query.QueryState
 import no.uio.ifi.in2000.team4.data.weather.model.Forecast
 import no.uio.ifi.in2000.team4.data.weather.repository.ForecastRepository
@@ -25,6 +26,7 @@ data class HourlyForecastUiState(
 @HiltViewModel
 class HourlyForecastViewModel @Inject constructor(
     private val forecastRepository: ForecastRepository,
+    private val preferencesRepository: UserPreferencesRepository,
     private val getHourlyForecast: GetHourlyForecastUseCase,
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(HourlyForecastUiState())
@@ -35,12 +37,13 @@ class HourlyForecastViewModel @Inject constructor(
             combine(
                 forecastRepository.forecastFlow,
                 forecastRepository.sunriseFlow,
-            ) { forecast, sunEvents -> forecast to sunEvents }
-                .collect { (forecastState, sunEventsState) ->
+                preferencesRepository.preferencesFlow,
+            ) { forecast, sunEvents, prefs -> Triple(forecast, sunEvents, prefs) }
+                .collect { (forecastState, sunEventsState, prefs) ->
                     val forecast = (forecastState as? QueryState.Success)?.data
                     val sunEvents = (sunEventsState as? QueryState.Success)?.data
                     val items = if (forecast != null) {
-                        getHourlyForecast(forecast, sunEvents ?: emptyList())
+                        getHourlyForecast(forecast, sunEvents ?: emptyList(), prefs)
                     } else null
 
                     _uiState.update {

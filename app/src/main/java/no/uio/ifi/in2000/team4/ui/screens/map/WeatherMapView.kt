@@ -122,17 +122,19 @@ fun WeatherMapView(
 
     LaunchedEffect(scrubberVisible, mapLibreMap) {
         val map = mapLibreMap ?: return@LaunchedEffect
-        val lift = if (scrubberVisible) 220 else 30
+
+        val lift = if (scrubberVisible) 250 else 40
+        val left = if (scrubberVisible) 20 else 0
 
         map.uiSettings.setLogoMargins(
-            map.uiSettings.logoMarginLeft,
+            map.uiSettings.logoMarginLeft + left,
             map.uiSettings.logoMarginTop,
             map.uiSettings.logoMarginRight,
             lift,
         )
 
         map.uiSettings.setAttributionMargins(
-            map.uiSettings.attributionMarginLeft,
+            map.uiSettings.attributionMarginLeft + left,
             map.uiSettings.attributionMarginTop,
             map.uiSettings.attributionMarginRight,
             lift + 2,

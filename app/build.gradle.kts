@@ -113,6 +113,7 @@ dependencies {
     implementation(libs.resacahilt)
     implementation(libs.androidx.datastore)
     implementation(libs.androidx.core.splashscreen)
+    implementation(libs.androidx.appcompat)
     implementation(libs.haze)
     implementation(libs.haze.blur)
     implementation(libs.haze.blur.materials)

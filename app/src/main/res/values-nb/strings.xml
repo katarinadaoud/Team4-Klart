@@ -26,9 +26,12 @@
     <string name="home_summary_humidity">Fuktighet %d%%</string>
     <string name="home_wind_map_title">VINDKART</string>
     <string name="home_precipitation_map_title">NEDBØRSKART</string>
+    <string name="home_alert_section_title">FAREVARSLER</string>
+    <string name="home_alert_started">Startet %1$s</string>
+    <string name="home_alert_more">+%1$d flere varsler</string>
 
     <string name="error_with_message">Feil: %s</string>
-<string name="text_forecast_title">Værvarsel for neste døgn</string>
+    <string name="text_forecast_title">Værvarsel for neste døgn</string>
 
     <!-- Current weather -->
     <string name="weather_symbol_unknown">Ukjent</string>
@@ -38,10 +41,14 @@
     <string name="alerts_empty_state">Ingen aktive farevarsler</string>
 
     <!-- Alert detail sections -->
+    <string name="alert_section_title">Tittel</string>
+    <string name="alert_section_valid">Start &amp; Slutt</string>
     <string name="alert_section_impacts">Konsekvenser</string>
     <string name="alert_section_instructions">Instruksjoner</string>
     <string name="alert_section_description">Beskrivelse</string>
     <string name="alert_section_areas">Områder</string>
+    <string name="alert_section_issuer">Utsteder</string>
+    <string name="meteoalarm_via">via EUMETNET – MeteoAlarm</string>
 
     <!-- Place weather card -->
     <string name="place_unknown">Ukjent sted</string>
@@ -54,8 +61,26 @@
     <string name="format_wind_speed">%.1f m/s</string>
     <string name="format_humidity_percent">%.0f%%</string>
 
+    <!-- Profile screen -->
+    <string name="profile_title">Profil</string>
+    <string name="profile_theme_title">Tema</string>
+    <string name="profile_theme_description">Velg appens tema.</string>
+    <string name="profile_collaboration_title">I samarbeid med</string>
+    <string name="profile_collaboration_made_in_norway">Laget med ♥ i Norge</string>
+    <string name="profile_temperature_title">Temperatur</string>
+    <string name="profile_temperature_description">Velg enhet som brukes i værvarsel og widgets.</string>
+    <string name="profile_temperature_celsius">°C</string>
+    <string name="profile_temperature_fahrenheit">°F</string>
+    <string name="profile_language_title">Språk</string>
+    <string name="profile_language_description">Språk brukt i appens grensesnitt.</string>
+    
+
+    <string name="auto">Auto</string>
+    <string name="night">Natt</string>
+
     <!-- Search -->
     <string name="search_placeholder">Søk</string>
+    <string name="search_empty_state">Velg et sted, så sorterer vi været</string>
     <string name="map_search_placeholder">Søk etter sted…</string>
 
     <!-- Content descriptions -->
@@ -93,6 +118,7 @@
     <!-- Astronomy events -->
     <string name="astronomy_sunrise">Solen går opp</string>
     <string name="astronomy_sunset">Solen går ned</string>
+    <string name="forecast_title">Langtidsvarsel</string>
 
     <!-- Awareness types (hazard categories) -->
     <string name="awareness_type_wind">Vind</string>

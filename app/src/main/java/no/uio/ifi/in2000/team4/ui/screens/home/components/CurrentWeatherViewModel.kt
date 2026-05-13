@@ -8,11 +8,14 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import no.uio.ifi.in2000.team4.data.preferences.UserPreferencesRepository
+import no.uio.ifi.in2000.team4.ui.utils.toPreferredUnit
 import no.uio.ifi.in2000.team4.data.query.QueryState
 import no.uio.ifi.in2000.team4.data.weather.model.WeatherSymbolCode
 import no.uio.ifi.in2000.team4.data.weather.repository.ForecastRepository
 import no.uio.ifi.in2000.team4.ui.theme.WeatherTheme
 import no.uio.ifi.in2000.team4.ui.theme.WeatherThemeController
+import no.uio.ifi.in2000.team4.ui.theme.weatherTheme
 import java.time.LocalDate
 import java.time.ZoneId
 import javax.inject.Inject
@@ -28,6 +31,7 @@ data class CurrentWeatherUiState(
 @HiltViewModel
 class CurrentWeatherViewModel @Inject constructor(
     private val forecastRepository: ForecastRepository,
+    private val preferencesRepository: UserPreferencesRepository,
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(CurrentWeatherUiState())
     val uiState = _uiState.asStateFlow()
@@ -37,13 +41,16 @@ class CurrentWeatherViewModel @Inject constructor(
             combine(
                 forecastRepository.nowcastFlow,
                 forecastRepository.forecastFlow,
-            ) { nowcast, forecast -> nowcast to forecast }
-                .collect { (nowcastState, forecastState) ->
+                preferencesRepository.preferencesFlow,
+            ) { nowcast, forecast, prefs -> Triple(nowcast, forecast, prefs) }
+                .collect { (nowcastState, forecastState, prefs) ->
                     val nowcast = (nowcastState as? QueryState.Success)?.data
                     val forecast = (forecastState as? QueryState.Success)?.data
+
                     val symbol = nowcast?.nextHour?.weatherSymbol
                         ?: forecast?.timeStep?.first()?.next1Hour?.symbolCode
-                    WeatherThemeController.current = themeFor(symbol)
+
+                    WeatherThemeController.current = prefs.theme.weatherTheme() ?: themeFor(symbol)
 
                     val zone = ZoneId.systemDefault()
                     val today = LocalDate.now(zone)
@@ -53,14 +60,18 @@ class CurrentWeatherViewModel @Inject constructor(
 
                     _uiState.update {
                         it.copy(
-                            currentTemp = nowcast?.currentCondition?.airTemperature?.amount?.toInt() ?:
-                                            forecast?.timeStep?.first()?.instant?.airTemperature?.amount?.toInt(),
+                            currentTemp = nowcast?.currentCondition?.airTemperature
+                                ?.toPreferredUnit(prefs)?.amount?.toInt()
+                                ?: forecast?.timeStep?.first()?.instant?.airTemperature
+                                    ?.toPreferredUnit(prefs)?.amount?.toInt(),
                             weatherSymbol = symbol,
                             highTemp = todayPoints?.maxOfOrNull { step ->
-                                step.instant.airTemperature.amount ?: Double.MIN_VALUE
+                                step.instant.airTemperature.toPreferredUnit(prefs).amount
+                                    ?: Double.MIN_VALUE
                             }?.toInt(),
                             lowTemp = todayPoints?.minOfOrNull { step ->
-                                step.instant.airTemperature.amount ?: Double.MAX_VALUE
+                                step.instant.airTemperature.toPreferredUnit(prefs).amount
+                                    ?: Double.MAX_VALUE
                             }?.toInt(),
                             isLoading = nowcastState is QueryState.Loading && forecastState is QueryState.Loading,
                         )

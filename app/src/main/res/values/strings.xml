@@ -63,6 +63,31 @@
     <string name="format_wind_speed">%.0f m/s</string>
     <string name="format_humidity_percent">%.0f%%</string>
 
+    <string name="profile_title">Profile</string>
+    <string name="profile_theme_title">Theme</string>
+    <string name="profile_theme_description">Select the app\'s theme.</string>
+    <string name="profile_collaboration_title">In collaboration with</string>
+    <string name="profile_collaboration_made_in_norway">Made with ♥ in Norway</string>
+    <string name="profile_temperature_title">Temperature</string>
+    <string name="profile_temperature_description">Choose the unit used across forecasts and widgets.</string>
+    <string name="profile_temperature_celsius">°C</string>
+    <string name="profile_temperature_fahrenheit">°F</string>
+    <string name="profile_language_title">Language</string>
+    <string name="profile_language_description">Language used across the app\'s interface.</string>
+    
+    <!-- Language options -->
+    <string name="language_english" translatable="false">English</string>
+    <string name="language_bokmal" translatable="false">Norsk (Bokmål)</string>
+    <string name="language_nynorsk" translatable="false">Norsk (Nynorsk)</string>
+    <string name="language_arabic" translatable="false">العربية</string>
+    <string name="language_german" translatable="false">Deutsch</string>
+    <string name="language_chinese" translatable="false">中文（简体）</string>
+    <string name="language_french" translatable="false">Français</string>
+    <string name="language_hungarian" translatable="false">Magyar</string>
+
+    <string name="auto" >Auto</string>
+    <string name="night">Night</string>
+
     <!-- Search -->
     <string name="search_placeholder">Search</string>
     <string name="search_empty_state">Pick a place, we\'ll sort the weather</string>

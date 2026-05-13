@@ -1,7 +1,9 @@
 package no.uio.ifi.in2000.team4.data.weather.useCase
 
+import no.uio.ifi.in2000.team4.core.model.UserPreferences
 import no.uio.ifi.in2000.team4.data.weather.model.Forecast
 import no.uio.ifi.in2000.team4.data.weather.model.WeatherSymbolCode
+import no.uio.ifi.in2000.team4.ui.utils.toPreferredUnit
 import java.time.LocalDate
 import java.time.ZoneId
 import java.time.ZoneOffset
@@ -23,7 +25,7 @@ data class TenDayForecastResult(
 
 class GetTenDayForecastUseCase @Inject constructor() {
 
-    operator fun invoke(forecast: Forecast): TenDayForecastResult {
+    operator fun invoke(forecast: Forecast, prefs: UserPreferences): TenDayForecastResult {
         val zone = ZoneId.systemDefault()
         val today = LocalDate.now(zone)
 
@@ -48,8 +50,12 @@ class GetTenDayForecastUseCase @Inject constructor() {
 
                 DailyForecast(
                     date = date,
-                    highTemp = steps.maxOf { it.instant.airTemperature.amount ?: Double.MIN_VALUE }.toInt(),
-                    lowTemp = steps.minOf { it.instant.airTemperature.amount ?: Double.MAX_VALUE }.toInt(),
+                    highTemp = steps.maxOf {
+                        it.instant.airTemperature.toPreferredUnit(prefs).amount ?: Double.MIN_VALUE
+                    }.toInt(),
+                    lowTemp = steps.minOf {
+                        it.instant.airTemperature.toPreferredUnit(prefs).amount ?: Double.MAX_VALUE
+                    }.toInt(),
                     weatherSymbol = weatherSymbol,
                     maxGust = steps.maxOfOrNull { it.instant.wind.gust?.amount ?: 0.0 },
                     precipitation = steps.any { step ->
@@ -64,7 +70,8 @@ class GetTenDayForecastUseCase @Inject constructor() {
 
         return TenDayForecastResult(
             days = days,
-            currentTemp = forecast.timeStep.firstOrNull()?.instant?.airTemperature?.amount?.toInt(),
+            currentTemp = forecast.timeStep.firstOrNull()
+                ?.instant?.airTemperature?.toPreferredUnit(prefs)?.amount?.toInt(),
         )
     }
 }

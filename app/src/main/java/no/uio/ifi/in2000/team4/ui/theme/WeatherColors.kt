@@ -7,6 +7,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
+import no.uio.ifi.in2000.team4.core.model.ThemePreference
 
 
 @Immutable
@@ -83,6 +84,15 @@ enum class WeatherTheme(val colors: WeatherColors) {
     Precipitation(PrecipitationTheme),
     Sunrise(SunriseTheme),
     Night(NightTheme),
+}
+
+fun ThemePreference.weatherTheme(): WeatherTheme? = when (this) {
+    ThemePreference.AUTO -> null
+    ThemePreference.CLEAR -> WeatherTheme.Clear
+    ThemePreference.OVERCAST -> WeatherTheme.Overcast
+    ThemePreference.PRECIPITATION -> WeatherTheme.Precipitation
+    ThemePreference.SUNRISE -> WeatherTheme.Sunrise
+    ThemePreference.NIGHT -> WeatherTheme.Night
 }
 
 object WeatherThemeController {

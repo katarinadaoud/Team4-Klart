@@ -1,9 +1,11 @@
 package no.uio.ifi.in2000.team4.data.weather.useCase
 
+import no.uio.ifi.in2000.team4.core.model.UserPreferences
 import no.uio.ifi.in2000.team4.data.weather.model.Forecast
 import no.uio.ifi.in2000.team4.data.weather.model.ForecastTimeStep
 import no.uio.ifi.in2000.team4.data.weather.model.WeatherSymbolCode
 import no.uio.ifi.in2000.team4.data.weather.repository.SunEvent
+import no.uio.ifi.in2000.team4.ui.utils.toPreferredUnit
 import java.time.Instant
 import java.time.ZoneId
 import javax.inject.Inject
@@ -21,7 +23,11 @@ sealed interface HourlyItem {
 
 class GetHourlyForecastUseCase @Inject constructor() {
 
-    operator fun invoke(forecast: Forecast, sunEvents: List<SunEvent>): List<HourlyItem> {
+    operator fun invoke(
+        forecast: Forecast,
+        sunEvents: List<SunEvent>,
+        prefs: UserPreferences,
+    ): List<HourlyItem> {
         // TODO: Once Location has a proper ZoneId, use it here
         val zone = ZoneId.systemDefault()
         val now = Instant.now()
@@ -30,7 +36,7 @@ class GetHourlyForecastUseCase @Inject constructor() {
             time.isAfter(now.minusSeconds(3600)) &&
                 time.isBefore(now.plusSeconds(24 * 3600))
         }
-        return buildHourlyItems(next24h, zone, sunEvents)
+        return buildHourlyItems(next24h, zone, sunEvents, prefs)
     }
 }
 
@@ -38,6 +44,7 @@ internal fun buildHourlyItems(
     hourlyData: List<ForecastTimeStep>,
     zone: ZoneId,
     sunEvents: List<SunEvent>,
+    prefs: UserPreferences,
 ): List<HourlyItem> {
     val items = mutableListOf<HourlyItem>()
     val sortedEvents = sunEvents.distinctBy { it.time }.sortedBy { it.time }
@@ -66,7 +73,7 @@ internal fun buildHourlyItems(
 
         items += HourlyItem.Weather(
             label = label,
-            temperature = (step.instant.airTemperature.amount ?: 0.0).toInt(),
+            temperature = (step.instant.airTemperature.toPreferredUnit(prefs).amount ?: 0.0).toInt(),
             weatherSymbol = step.next1Hour?.symbolCode,
         )
     }

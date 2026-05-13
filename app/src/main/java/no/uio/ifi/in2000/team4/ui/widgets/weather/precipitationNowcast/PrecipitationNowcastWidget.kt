@@ -21,7 +21,6 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -33,7 +32,6 @@ import no.uio.ifi.in2000.team4.ui.widgets.WidgetFrame
 import java.time.Instant
 
 private const val NOWCAST_WINDOW_MINUTES = 90L
-private const val MAX_RATE_FALLBACK = 1.0
 private val X_AXIS_LABELS = listOf("0", "15", "30", "45", "60", "75", "90")
 
 /**
@@ -71,7 +69,7 @@ fun PrecipitationNowcastWidgetContent(
     }
 
     WidgetFrame(modifier = modifier) {
-        Column(modifier = modifier.fillMaxWidth()) {
+        Column(modifier = Modifier.fillMaxWidth()) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
