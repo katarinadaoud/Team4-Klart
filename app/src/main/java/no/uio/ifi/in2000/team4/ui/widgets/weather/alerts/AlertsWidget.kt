@@ -37,7 +37,7 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.sebaslogen.resaca.hilt.hiltViewModelScoped
 import no.uio.ifi.in2000.team4.R
-import no.uio.ifi.in2000.team4.data.alerts.models.dtos.WeatherAlert
+import no.uio.ifi.in2000.team4.data.alerts.dtos.WeatherAlert
 import no.uio.ifi.in2000.team4.ui.screens.alerts.components.WeatherAlertCard
 import no.uio.ifi.in2000.team4.ui.screens.alerts.components.WeatherAlertCardVariant
 import no.uio.ifi.in2000.team4.ui.screens.alerts.components.alertWarningIcon
