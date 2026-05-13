@@ -170,6 +170,8 @@ private fun DailyForecastRow(
             modifier = Modifier.width(64.dp),
         )
 
+        Spacer(Modifier.width(4.dp))
+
         if (daily.weatherSymbol != null) {
             WeatherSymbol(
                 modifier = Modifier.size(28.dp),
@@ -179,7 +181,7 @@ private fun DailyForecastRow(
             Spacer(Modifier.size(28.dp))
         }
 
-        Spacer(Modifier.width(14.dp))
+        Spacer(Modifier.width(4.dp))
 
         if (daily.maxGust != null && daily.maxGust >= 10.0) {
             Spacer(Modifier.width(12.dp))
@@ -200,36 +202,37 @@ private fun DailyForecastRow(
 
         Spacer(Modifier.weight(1f))
 
-        Text(
-            text = stringResource(R.string.format_temperature_degrees, daily.lowTemp.toFloat()),
-            style = MaterialTheme.typography.bodyLarge,
-            color = AppTheme.weather.onCardMuted,
-            textAlign = TextAlign.End,
-            modifier = Modifier.width(30.dp),
-        )
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Text(
+                text = stringResource(R.string.format_temperature_degrees, daily.lowTemp.toFloat()),
+                style = MaterialTheme.typography.bodyLarge,
+                color = AppTheme.weather.onCardMuted,
+                textAlign = TextAlign.End,
+                modifier = Modifier.width(25.dp)
+            )
 
-        Spacer(Modifier.width(6.dp))
+            TemperatureBar(
+                lowTemp = daily.lowTemp,
+                highTemp = daily.highTemp,
+                globalLow = globalLow,
+                globalHigh = globalHigh,
+                currentTemp = if (isToday) currentTemp else null,
+                modifier = Modifier
+                    .width(80.dp)
+                    .height(4.dp),
+            )
 
-        TemperatureBar(
-            lowTemp = daily.lowTemp,
-            highTemp = daily.highTemp,
-            globalLow = globalLow,
-            globalHigh = globalHigh,
-            currentTemp = if (isToday) currentTemp else null,
-            modifier = Modifier
-                .width(80.dp)
-                .height(4.dp),
-        )
-
-        Spacer(Modifier.width(6.dp))
-
-        Text(
-            text = stringResource(R.string.format_temperature_degrees, daily.highTemp.toFloat()),
-            style = MaterialTheme.typography.bodyLarge,
-            color = AppTheme.weather.onCard,
-            textAlign = TextAlign.End,
-            modifier = Modifier.width(26.dp),
-        )
+            Text(
+                text = stringResource(R.string.format_temperature_degrees, daily.highTemp.toFloat()),
+                style = MaterialTheme.typography.bodyLarge,
+                color = AppTheme.weather.onCard,
+                textAlign = TextAlign.End,
+                modifier = Modifier.width(26.dp),
+            )
+        }
     }
 }
 

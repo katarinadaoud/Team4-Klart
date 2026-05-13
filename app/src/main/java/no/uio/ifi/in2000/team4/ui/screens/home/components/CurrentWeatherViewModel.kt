@@ -11,6 +11,8 @@ import kotlinx.coroutines.launch
 import no.uio.ifi.in2000.team4.data.query.QueryState
 import no.uio.ifi.in2000.team4.data.weather.model.WeatherSymbolCode
 import no.uio.ifi.in2000.team4.data.weather.repository.ForecastRepository
+import no.uio.ifi.in2000.team4.ui.theme.WeatherTheme
+import no.uio.ifi.in2000.team4.ui.theme.WeatherThemeController
 import java.time.LocalDate
 import java.time.ZoneId
 import javax.inject.Inject
@@ -39,6 +41,9 @@ class CurrentWeatherViewModel @Inject constructor(
                 .collect { (nowcastState, forecastState) ->
                     val nowcast = (nowcastState as? QueryState.Success)?.data
                     val forecast = (forecastState as? QueryState.Success)?.data
+                    val symbol = nowcast?.nextHour?.weatherSymbol
+                        ?: forecast?.timeStep?.first()?.next1Hour?.symbolCode
+                    WeatherThemeController.current = themeFor(symbol)
 
                     val zone = ZoneId.systemDefault()
                     val today = LocalDate.now(zone)
@@ -48,8 +53,9 @@ class CurrentWeatherViewModel @Inject constructor(
 
                     _uiState.update {
                         it.copy(
-                            currentTemp = nowcast?.currentCondition?.airTemperature?.amount?.toInt(),
-                            weatherSymbol = nowcast?.nextHour?.weatherSymbol,
+                            currentTemp = nowcast?.currentCondition?.airTemperature?.amount?.toInt() ?:
+                                            forecast?.timeStep?.first()?.instant?.airTemperature?.amount?.toInt(),
+                            weatherSymbol = symbol,
                             highTemp = todayPoints?.maxOfOrNull { step ->
                                 step.instant.airTemperature.amount ?: Double.MIN_VALUE
                             }?.toInt(),
@@ -62,5 +68,21 @@ class CurrentWeatherViewModel @Inject constructor(
                 }
         }
     }
+}
 
+// TODO: Sunrise/sunset
+private fun themeFor(symbol: WeatherSymbolCode?): WeatherTheme {
+    if (symbol == null) return WeatherTheme.Night
+    val name = symbol.name
+
+    val isNight = name.endsWith("_NIGHT")
+    val isPrecip = listOf("RAIN", "SLEET", "SNOW", "THUNDER", "SHOWERS").any { it in name }
+    val isOvercast = name == "CLOUDY" || name == "FOG" || name.startsWith("PARTLYCLOUDY")
+
+    return when {
+        isPrecip -> WeatherTheme.Precipitation
+        isNight -> WeatherTheme.Night
+        isOvercast -> WeatherTheme.Overcast
+        else -> WeatherTheme.Clear
+    }
 }
