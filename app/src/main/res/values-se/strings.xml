@@ -43,7 +43,7 @@
 
     <!-- Alert detail sections -->
     <string name="alert_section_impacts">Váikkuhusat</string>
-    <string name="alert_section_instructions">Rávvagat</string>
+    <string name="alert_section_instructions">Ávžžuhuvvon doaibmabijut</string>
     <string name="alert_section_description">Válddahallan</string>
     <string name="alert_section_areas">Guovllut</string>
 
@@ -259,7 +259,7 @@
     <string name="widget_alerts_name">Dálkevárrudusat</string>
     <string name="widget_wind_map_name">Bieggakártta</string>
     <string name="widget_precipitation_map_name">Arvekártta</string>
-    <string name="widget_precipitation_nowcast_name">Arvi dál</string>
+    <string name="widget_precipitation_nowcast_name">Arvi vurdojuvvo boahtte 90 minuhta sisa</string>
     <string name="default_location_name">Oslo</string>
     <string name="last_updated">Ođastuvvon: %1$s</string>
     <string name="map_detail_wind">Biegganaškkihit</string>

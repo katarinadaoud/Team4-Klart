@@ -46,7 +46,7 @@
     <string name="alert_section_title">Tittel</string>
     <string name="alert_section_valid">Start &amp; Slutt</string>
     <string name="alert_section_impacts">Konsekvenser</string>
-    <string name="alert_section_instructions">Instruksjoner</string>
+    <string name="alert_section_instructions">Anbefalte tiltak</string>
     <string name="alert_section_description">Beskrivelse</string>
     <string name="alert_section_areas">Områder</string>
     <string name="alert_section_issuer">Utsteder</string>

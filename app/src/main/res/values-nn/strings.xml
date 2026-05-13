@@ -16,7 +16,7 @@
     <string name="home_24_hour_forecast">24-TIMARSVARSEL</string>
     <string name="home_precipitation_section_title">NEDBØR</string>
     <string name="home_precipitation_title">Nedbør venta dei neste 90 minutta</string>
-    <string name="home_precipitation_no_rain">Inga nedbør venta dei neste 90 minutta</string>
+    <string name="home_precipitation_no_rain">Ingen nedbør venta dei neste 90 minutta</string>
     <string name="home_precipitation_now">No</string>
     <string name="home_precipitation_90min">90 min</string>
     <string name="home_precipitation_peak">Nedbør venta dei neste 90 minutta med ein topp på %.1f mm/t</string>
@@ -28,7 +28,7 @@
     <string name="home_summary_humidity">Luftfukt %d%%</string>
     <string name="home_wind_map_title">VINDKART</string>
     <string name="home_precipitation_map_title">NEDBØRSKART</string>
-    <string name="home_alert_section_title">VÊRVARSEL</string>
+    <string name="home_alert_section_title">FAREVARSEL</string>
     <string name="home_alert_started">Starta %1$s</string>
     <string name="home_alert_more">+%1$d fleire varsel</string>
 
@@ -43,7 +43,7 @@
 
     <!-- Alert detail sections -->
     <string name="alert_section_impacts">Konsekvensar</string>
-    <string name="alert_section_instructions">Råd</string>
+    <string name="alert_section_instructions">Tilrådde tiltak</string>
     <string name="alert_section_description">Skildring</string>
     <string name="alert_section_areas">Område</string>
 
@@ -73,12 +73,12 @@
     <string name="cd_navbar_icon">%s-ikon</string>
 
     <!-- Accessibility (TalkBack) descriptions for HomeScreen cards -->
-    <string name="cd_hourly_now">No, %1$d gradar, %2$s</string>
-    <string name="cd_hourly_hour">Klokka %1$s, %2$d gradar, %3$s</string>
+    <string name="cd_hourly_now">No, %1$d grader, %2$s</string>
+    <string name="cd_hourly_hour">Klokka %1$s, %2$d grader, %3$s</string>
     <string name="cd_sunrise_at">Soloppgang klokka %1$s</string>
     <string name="cd_sunset_at">Solnedgang klokka %1$s</string>
-    <string name="cd_daily_forecast">%1$s, lågaste %2$d, høgaste %3$d gradar, vind %4$.0f meter per sekund, %5$s</string>
-    <string name="cd_daily_forecast_no_wind">%1$s, lågaste %2$d, høgaste %3$d gradar, %4$s</string>
+    <string name="cd_daily_forecast">%1$s, lågaste %2$d, høgaste %3$d grader, vind %4$.0f meter per sekund, %5$s</string>
+    <string name="cd_daily_forecast_no_wind">%1$s, lågaste %2$d, høgaste %3$d grader, %4$s</string>
 
     <!-- Query states (shared) -->
     <string name="state_loading">Lastar</string>
@@ -107,7 +107,7 @@
     <string name="awareness_type_rain">Regn</string>
     <string name="awareness_type_flooding">Flaum</string>
     <string name="awareness_type_rain_flood">Regnflaum</string>
-    <string name="awareness_type_marine_hazard">Havfare</string>
+    <string name="awareness_type_marine_hazard">Maritim fare</string>
     <string name="awareness_type_drought">Tørke</string>
 
     <!-- Awareness levels -->
@@ -168,9 +168,9 @@
 
 
     <!-- Weather symbol display names -->
-    <string name="weather_symbol_clearsky_day">Klår himmel</string>
-    <string name="weather_symbol_clearsky_night">Klår himmel</string>
-    <string name="weather_symbol_clearsky_polartwilight">Klår himmel</string>
+    <string name="weather_symbol_clearsky_day">Klårvêr</string>
+    <string name="weather_symbol_clearsky_night">Klårvêr</string>
+    <string name="weather_symbol_clearsky_polartwilight">Klårvêr</string>
     <string name="weather_symbol_fair_day">Lettskya</string>
     <string name="weather_symbol_fair_night">Lettskya</string>
     <string name="weather_symbol_fair_polartwilight">Lettskya</string>
@@ -259,7 +259,7 @@
     <string name="widget_alerts_name">Vêrvarsel</string>
     <string name="widget_wind_map_name">Vindkart</string>
     <string name="widget_precipitation_map_name">Nedbørskart</string>
-    <string name="widget_precipitation_nowcast_name">Nedbør no</string>
+    <string name="widget_precipitation_nowcast_name">Nedbør neste 90 min</string>
     <string name="default_location_name">Oslo</string>
     <string name="last_updated">Oppdatert: %1$s</string>
     <string name="map_detail_wind">Vindstyrke</string>
