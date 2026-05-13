@@ -19,7 +19,7 @@
     <string name="home_precipitation_no_rain">لا يُتوقع هطول خلال الـ 90 دقيقة القادمة</string>
     <string name="home_precipitation_now">الآن</string>
     <string name="home_precipitation_90min">90 دقيقة</string>
-    <string name="home_precipitation_peak">يُتوقع هطول خلال الـ 90 دقيقة القادمة، بذروة %.1f مم/ساعة</string>
+    <string name="home_precipitation_peak">من المتوقع هطول خلال الـ 90 دقيقة القادمة، تصل ذروته إلى %.1f ملم/ساعة</string>
     <string name="home_today">اليوم</string>
     <string name="home_wind_speed_short">%.0f م/ث</string>
     <string name="home_sunset">غروب الشمس</string>
@@ -49,7 +49,7 @@
 
     <!-- Place weather card -->
     <string name="place_unknown">موقع غير معروف</string>
-    <string name="place_weather_loading">جارٍ جلب الطقس…</string>
+    <string name="place_weather_loading">جاري تحميل بيانات الطقس…</string>
     <string name="weather_label_temperature">درجة الحرارة</string>
     <string name="weather_label_wind">الرياح</string>
     <string name="weather_label_humidity">الرطوبة</string>
@@ -99,7 +99,7 @@
     <string name="awareness_type_snow_ice">ثلج أو جليد</string>
     <string name="awareness_type_thunderstorm">عاصفة رعدية</string>
     <string name="awareness_type_fog">ضباب</string>
-    <string name="awareness_type_high_temperature">درجة حرارة مرتفعة</string>
+    <string name="awareness_type_high_temperature">حرارة مرتفعة</string>
     <string name="awareness_type_low_temperature">درجة حرارة منخفضة</string>
     <string name="awareness_type_coastal_event">حدث ساحلي</string>
     <string name="awareness_type_forest_fire">حرائق الغابات</string>
@@ -114,7 +114,7 @@
     <string name="awareness_level_minor">طفيف</string>
     <string name="awareness_level_moderate">متوسط</string>
     <string name="awareness_level_severe">شديد</string>
-    <string name="awareness_level_extreme">بالغ الخطورة</string>
+    <string name="awareness_level_extreme">شديد الخطورة</string>
 
     <!-- Astronomy events -->
     <string name="astronomy_sunrise">شروق الشمس</string>
@@ -171,9 +171,9 @@
     <string name="weather_symbol_clearsky_day">سماء صافية</string>
     <string name="weather_symbol_clearsky_night">سماء صافية</string>
     <string name="weather_symbol_clearsky_polartwilight">سماء صافية</string>
-    <string name="weather_symbol_fair_day">طقس جميل</string>
-    <string name="weather_symbol_fair_night">طقس جميل</string>
-    <string name="weather_symbol_fair_polartwilight">طقس جميل</string>
+    <string name="weather_symbol_fair_day">صحو</string>
+    <string name="weather_symbol_fair_night">صحو</string>
+    <string name="weather_symbol_fair_polartwilight">صحو</string>
     <string name="weather_symbol_partlycloudy_day">غائم جزئيًا</string>
     <string name="weather_symbol_partlycloudy_night">غائم جزئيًا</string>
     <string name="weather_symbol_partlycloudy_polartwilight">غائم جزئيًا</string>
