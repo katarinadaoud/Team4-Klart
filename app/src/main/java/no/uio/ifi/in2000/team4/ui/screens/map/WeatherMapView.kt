@@ -4,6 +4,7 @@ import android.graphics.PointF
 import android.view.ViewGroup
 import androidx.activity.compose.LocalActivity
 import androidx.compose.runtime.Composable
+import no.uio.ifi.in2000.team4.ui.theme.AppTheme
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -64,6 +65,7 @@ fun WeatherMapView(
     modifier: Modifier = Modifier,
 ) {
     val activity = LocalActivity.current!!
+    val isDark = AppTheme.isDark
 
     val holder = remember(activity) {
         EntryPointAccessors
@@ -97,6 +99,22 @@ fun WeatherMapView(
             CameraUpdateFactory.newLatLng(center.toLatLng()),
             300,
         )
+    }
+
+    // ---- Load / reload base style when theme switches ----
+    LaunchedEffect(isDark, mapLibreMap) {
+        val map = mapLibreMap ?: return@LaunchedEffect
+        holder.isStyleInitialized = false
+
+        val styleName = if (isDark) "klart_dark" else "klart_light"
+        val styleUrl = "https://static.klrt.no/map/$styleName.json" +
+                "?key=${BuildConfig.PROTOMAPS_API_KEY}"
+
+        map.setStyle(Style.Builder().fromUri(styleUrl)) { style ->
+            addShaderLayer(style)
+            addLocationMarkerLayer(style, center)
+            holder.isStyleInitialized = true
+        }
     }
 
     val markerCoords = uiState.tapCoordinates ?: center
@@ -212,7 +230,8 @@ fun WeatherMapView(
     // ---- Layer switching ----
 
     val currentTime = uiState.timeSteps.getOrNull(currentTimeIndex)
-    LaunchedEffect(activeLayer, alertsGeoJson, currentTime) {
+    LaunchedEffect(activeLayer, alertsGeoJson, currentTime, shaderLayerReady) {
+        if (!shaderLayerReady) return@LaunchedEffect
         mapLibreMap?.style?.let { style ->
             when (activeLayer) {
                 MapLayer.PRECIPITATION -> {
@@ -290,25 +309,6 @@ fun WeatherMapView(
                     map.uiSettings.compassMarginRight + 26,
                     map.uiSettings.compassMarginBottom,
                 )
-
-                val styleUrl = "https://static.klrt.no/map/klart_white.json" +
-                        "?key=${BuildConfig.PROTOMAPS_API_KEY}"
-
-                map.setStyle(Style.Builder().fromUri(styleUrl)) { style ->
-                    addShaderLayer(style)
-                    addLocationMarkerLayer(style, center)
-                    holder.isStyleInitialized = true
-
-                    if (wmsLayer != null && activeLayer != MapLayer.PRECIPITATION) {
-                        addWeatherLayer(
-                            style,
-                            wmsLayer,
-                            uiState.timeSteps.getOrNull(currentTimeIndex),
-                        )
-                    } else if (alertsGeoJson != null && showAlerts) {
-                        updateAlertsLayer(style, alertsGeoJson)
-                    }
-                }
 
                 map.addOnMapClickListener { latLng ->
                     val screenPoint = map.projection.toScreenLocation(latLng)

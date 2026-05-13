@@ -96,4 +96,7 @@ val LocalWeatherColors = staticCompositionLocalOf<WeatherColors> {
 object AppTheme {
     val weather: WeatherColors
         @Composable get() = LocalWeatherColors.current
+
+    val isDark: Boolean
+        @Composable get() = WeatherThemeController.current == WeatherTheme.Night
 }

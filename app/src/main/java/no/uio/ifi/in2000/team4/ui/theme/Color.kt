@@ -10,8 +10,8 @@ val OnPrimaryContainer = Color(0xFF001D32)
 
 val Secondary = Color(0xFF4F606E)            // cool blue-grey
 val OnSecondary = Color(0xFFFFFFFF)
-val SecondaryContainer = Color(0xFFD2E5F4)
-val OnSecondaryContainer = Color(0xFF0A1D2A)
+val SecondaryContainer = Color(0xFFDBE9FF)
+val OnSecondaryContainer = Color(0xFF1873E4)
 
 val Tertiary = Color(0xFF006874)             // teal accent (echoes tempBar teal)
 val OnTertiary = Color(0xFFFFFFFF)
@@ -23,7 +23,7 @@ val OnErrorLight = Color(0xFFFFFFFF)
 val ErrorContainerLight = Color(0xFFFFDAD6)
 val OnErrorContainerLight = Color(0xFF410002)
 
-val Background = Color(0xFFF8F9FB)
+val Background = Color(0xFFFFFFFF)
 val OnBackground = Color(0xFF1A1C1E)
 val Surface = Color(0xFFF8F9FB)
 val OnSurface = Color(0xFF1A1C1E)
@@ -52,8 +52,9 @@ val OnPrimaryContainerDark = Color(0xFFD3E3FF)
 
 val SecondaryDark = Color(0xFFB7C5DA)
 val OnSecondaryDark = Color(0xFF21314A)
-val SecondaryContainerDark = Color(0xFF2D4160)            // ← elevated slate
-val OnSecondaryContainerDark = Color(0xFFD3E3FA)
+
+val SecondaryContainerDark = Color(0xFF1E2A63)            // ← elevated slate
+val OnSecondaryContainerDark = Color(0xFF54A0FF)
 
 val TertiaryDark = Color(0xFF4FD8EB)
 val OnTertiaryDark = Color(0xFF00363D)
@@ -65,7 +66,7 @@ val OnErrorDark = Color(0xFF690005)
 val ErrorContainerDark = Color(0xFF93000A)
 val OnErrorContainerDark = Color(0xFFFFDAD6)
 
-val BackgroundDark = Color(0xFF170F3A)                    // ← deep base
+val BackgroundDark = Color(0xFF0B1235)                    // ← deep base
 val OnBackgroundDark = Color(0xFFE2E2EC)
 val SurfaceDark = Color(0xFF170F3A)                       // ← deep base
 val OnSurfaceDark = Color(0xFFE2E2EC)

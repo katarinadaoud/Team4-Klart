@@ -29,7 +29,7 @@ fun Navbar(
     NavigationBar(
         modifier = modifier.height(94.dp),
         contentColor = MaterialTheme.colorScheme.onSurface,
-        containerColor = MaterialTheme.colorScheme.surfaceContainer,
+        containerColor = MaterialTheme.colorScheme.background,
         content = content,
         windowInsets = NavigationBarDefaults.windowInsets,
     )

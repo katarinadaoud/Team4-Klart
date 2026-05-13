@@ -84,8 +84,10 @@ fun Team4Theme(
     darkTheme: Boolean = false,
     content: @Composable () -> Unit
 ) {
-    val colorScheme = if (darkTheme) DarkColorScheme else LightColorScheme
-    val weatherColors = WeatherThemeController.current.colors
+    val currentTheme = WeatherThemeController.current
+
+    val colorScheme = if(AppTheme.isDark) DarkColorScheme else LightColorScheme
+    val weatherColors = currentTheme.colors
 
     CompositionLocalProvider(
         LocalSpacing provides Spacing(),
