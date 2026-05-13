@@ -117,6 +117,28 @@ fun WeatherMapView(
         }
     }
 
+
+    val scrubberVisible = !uiState.showAlerts && uiState.timeSteps.size >= 2
+
+    LaunchedEffect(scrubberVisible, mapLibreMap) {
+        val map = mapLibreMap ?: return@LaunchedEffect
+        val lift = if (scrubberVisible) 220 else 30
+
+        map.uiSettings.setLogoMargins(
+            map.uiSettings.logoMarginLeft,
+            map.uiSettings.logoMarginTop,
+            map.uiSettings.logoMarginRight,
+            lift,
+        )
+
+        map.uiSettings.setAttributionMargins(
+            map.uiSettings.attributionMarginLeft,
+            map.uiSettings.attributionMarginTop,
+            map.uiSettings.attributionMarginRight,
+            lift + 2,
+        )
+    }
+
     val markerCoords = uiState.tapCoordinates ?: center
     LaunchedEffect(markerCoords, mapLibreMap) {
         mapLibreMap?.style?.let { style ->
@@ -292,14 +314,14 @@ fun WeatherMapView(
                     map.uiSettings.logoMarginLeft + 20,
                     map.uiSettings.logoMarginTop,
                     map.uiSettings.logoMarginRight,
-                    map.uiSettings.logoMarginBottom + 220,
+                    map.uiSettings.logoMarginBottom,
                 )
 
                 map.uiSettings.setAttributionMargins(
                     map.uiSettings.attributionMarginLeft + 28,
                     map.uiSettings.attributionMarginTop,
                     map.uiSettings.attributionMarginRight,
-                    map.uiSettings.attributionMarginBottom + 222,
+                    map.uiSettings.attributionMarginBottom,
                 )
 
                 map.uiSettings.setCompassMargins(

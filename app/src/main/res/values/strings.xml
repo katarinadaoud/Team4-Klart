@@ -42,10 +42,15 @@
     <string name="alerts_empty_state">No active alerts found</string>
 
     <!-- Alert detail sections -->
+    <string name="alert_section_title">Title</string>
+    <string name="alert_section_valid">Start &amp; End</string>
     <string name="alert_section_impacts">Impacts</string>
     <string name="alert_section_instructions">Instructions</string>
     <string name="alert_section_description">Description</string>
     <string name="alert_section_areas">Areas</string>
+    <string name="alert_section_issuer">Issuer</string>
+    <string name="meteoalarm_via">via EUMETNET – MeteoAlarm</string>
+    <string name="meteoalarm_disclaimer" translatable="false">Time delays between this website and the www.meteoalarm.org website are possible. For the most up-to-date awareness information as published by the participating National Meteorological and Hydrological Services, please refer to www.meteoalarm.org.</string>
 
     <!-- Place weather card -->
     <string name="place_unknown">Unknown location</string>
