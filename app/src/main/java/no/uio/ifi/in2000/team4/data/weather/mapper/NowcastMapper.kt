@@ -6,7 +6,7 @@ import no.uio.ifi.in2000.team4.data.weather.model.CurrentCondition
 import no.uio.ifi.in2000.team4.data.weather.model.Measurement
 import no.uio.ifi.in2000.team4.data.weather.model.NextHour
 import no.uio.ifi.in2000.team4.data.weather.model.Nowcast
-import no.uio.ifi.in2000.team4.data.weather.model.NowcastPrecipitation
+import no.uio.ifi.in2000.team4.data.weather.model.PrecipitationPoint
 import no.uio.ifi.in2000.team4.data.weather.model.WeatherSymbolCode
 import no.uio.ifi.in2000.team4.data.weather.model.WindDirection
 import java.time.Instant
@@ -35,7 +35,10 @@ fun NowcastResponseDto.toDomain(): Nowcast? {
     val next1Hour = now.data.next1hours
     val nextHour = NextHour(
         weatherSymbol = next1Hour?.summary?.symbolCode ?: WeatherSymbolCode.UNKNOWN,
-        precipitation = Measurement(next1Hour?.details?.precipitationAmount ?: 0.0, units.precipitationAmount)
+        precipitation = Measurement(
+            next1Hour?.details?.precipitationAmount ?: 0.0,
+            units.precipitationAmount
+        )
     )
 
     // Fetches precipitationPoints from current time + 5 min.
@@ -43,9 +46,9 @@ fun NowcastResponseDto.toDomain(): Nowcast? {
     val precipitationPoints = properties.timeseries.drop(1).mapNotNull { entry ->
         val precipitationRate = entry.data.instant.details.precipitationRate
         precipitationRate?.let {
-            NowcastPrecipitation(
+            PrecipitationPoint(
                 time = Instant.parse(entry.time),
-                measurement = Measurement(precipitationRate, units.precipitationRate)
+                rate = precipitationRate
             )
         }
     }
