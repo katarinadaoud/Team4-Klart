@@ -13,6 +13,7 @@ activityCompose = "1.13.0"
 kotlin = "2.3.21"
 composeBom = "2026.04.01"
 material3 = "1.4.0"
+mockk = "1.14.9"
 navigationCompose = "2.9.8"
 ktor = "3.4.3"
 maplibre = "13.1.0"
@@ -60,6 +61,7 @@ ktor-serialization-kotlinx-json = { module = "io.ktor:ktor-serialization-kotlinx
 ktor-client-mock = { module = "io.ktor:ktor-client-mock", version.ref = "ktor" }
 maplibre-android-sdk = { module = "org.maplibre.gl:android-sdk-opengl", version.ref = "maplibre" }
 maplibre-android-sdk-turf = { module = "org.maplibre.gl:android-sdk-turf", version = "6.0.1" }
+mockk = { module = "io.mockk:mockk", version.ref = "mockk" }
 play-services-location = { module = "com.google.android.gms:play-services-location", version.ref = "playServicesLocation" }
 kotlinx-coroutines-play-services = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-play-services", version.ref = "kotlinxCoroutinesPlayServices" }
 androidx-compose-foundation-layout = { group = "androidx.compose.foundation", name = "foundation-layout", version.ref = "foundationLayout" }
