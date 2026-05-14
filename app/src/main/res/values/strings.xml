@@ -84,6 +84,7 @@
     <string name="language_chinese" translatable="false">中文（简体）</string>
     <string name="language_french" translatable="false">Français</string>
     <string name="language_hungarian" translatable="false">Magyar</string>
+    <string name="language_northern_sami" translatable="false">Davvisámegiella (Nordsamisk)</string>
 
     <string name="auto" >Auto</string>
     <string name="night">Night</string>

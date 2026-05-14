@@ -10,6 +10,7 @@ enum class LanguagePreference(val tag: String?, @StringRes val labelRes: Int) {
     ENGLISH("en", R.string.language_english),
     BOKMAL("nb", R.string.language_bokmal),
     NYNORSK("nn", R.string.language_nynorsk),
+    NORTHERN_SAMI("se", R.string.language_northern_sami),
     ARABIC("ar", R.string.language_arabic),
     GERMAN("de", R.string.language_german),
     CHINESE("zh-CN", R.string.language_chinese),

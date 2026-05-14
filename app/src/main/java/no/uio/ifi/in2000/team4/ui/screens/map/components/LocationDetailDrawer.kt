@@ -150,6 +150,7 @@ private fun PlaceHeader(
                         stringResource(R.string.place_unknown),
                         style = MaterialTheme.typography.titleLarge,
                         lineHeight = 1.em,
+                        color = AppTheme.weather.onCard
                     )
                 }
             }
