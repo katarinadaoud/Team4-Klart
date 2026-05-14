@@ -132,9 +132,12 @@ dependencies {
     debugImplementation(libs.androidx.compose.ui.test.manifest)
     testImplementation(kotlin("test"))
     testImplementation(libs.hilt.android.testing)
+    testImplementation(libs.slf4j.simple)
     kspTest(libs.hilt.compiler)
 
     tasks.withType<Test> {
+        jvmArgs("-XX:+EnableDynamicAgentLoading")
+
         testLogging {
             showStandardStreams = true
             events("passed", "skipped", "failed")

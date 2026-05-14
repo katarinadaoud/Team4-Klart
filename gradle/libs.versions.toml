@@ -27,6 +27,7 @@ runtime = "1.11.0"
 kotlinxDatetime = "0.7.1"
 resaca = "5.0.2"
 datastore = "1.2.1"
+slf4jSimple = "2.0.18"
 splashscreen = "1.2.0"
 haze = "2.0.0-alpha02"
 appcompat = "1.7.1"
@@ -82,6 +83,7 @@ androidx-appcompat = { module = "androidx.appcompat:appcompat", version.ref = "a
 haze = { module = "dev.chrisbanes.haze:haze", version.ref = "haze" }
 haze-blur = { module = "dev.chrisbanes.haze:haze-blur", version.ref = "haze" }
 haze-blur-materials = { module = "dev.chrisbanes.haze:haze-blur-materials", version.ref = "haze" }
+slf4j-simple = { module = "org.slf4j:slf4j-simple", version.ref = "slf4jSimple" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
