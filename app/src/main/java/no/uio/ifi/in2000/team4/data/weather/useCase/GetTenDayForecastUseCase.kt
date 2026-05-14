@@ -6,7 +6,6 @@ import no.uio.ifi.in2000.team4.data.weather.model.WeatherSymbolCode
 import no.uio.ifi.in2000.team4.ui.utils.toPreferredUnit
 import java.time.LocalDate
 import java.time.ZoneId
-import java.time.ZoneOffset
 import javax.inject.Inject
 
 data class DailyForecast(
@@ -40,12 +39,12 @@ class GetTenDayForecastUseCase @Inject constructor() {
                 val weatherSymbol = if (isToday) {
                     val first = steps.firstOrNull()
                     first?.next6Hour?.symbolCode
+                        ?: first?.next1Hour?.symbolCode
+                        ?: steps.firstNotNullOfOrNull { it.next12Hour?.symbolCode }
                 } else {
-                    val sixAm = steps.firstOrNull {
-                        it.time!!.atZone(ZoneOffset.UTC).hour == 6
-                    }
-
-                    sixAm?.next12Hour?.symbolCode
+                    steps.firstNotNullOfOrNull { it.next12Hour?.symbolCode }
+                        ?: steps.firstNotNullOfOrNull { it.next6Hour?.symbolCode }
+                        ?: steps.firstNotNullOfOrNull { it.next1Hour?.symbolCode }
                 }
 
                 DailyForecast(
