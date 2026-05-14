@@ -1,10 +1,11 @@
 package no.uio.ifi.in2000.team4.data.weather.useCase
 
+import no.uio.ifi.in2000.team4.core.model.UserPreferences
 import no.uio.ifi.in2000.team4.data.weather.model.Forecast
 import no.uio.ifi.in2000.team4.data.weather.model.WeatherSymbolCode
+import no.uio.ifi.in2000.team4.ui.utils.toPreferredUnit
 import java.time.LocalDate
 import java.time.ZoneId
-import java.time.ZoneOffset
 import javax.inject.Inject
 
 data class DailyForecast(
@@ -23,7 +24,7 @@ data class TenDayForecastResult(
 
 class GetTenDayForecastUseCase @Inject constructor() {
 
-    operator fun invoke(forecast: Forecast): TenDayForecastResult {
+    operator fun invoke(forecast: Forecast, prefs: UserPreferences): TenDayForecastResult {
         val zone = ZoneId.systemDefault()
         val today = LocalDate.now(zone)
 
@@ -38,18 +39,22 @@ class GetTenDayForecastUseCase @Inject constructor() {
                 val weatherSymbol = if (isToday) {
                     val first = steps.firstOrNull()
                     first?.next6Hour?.symbolCode
+                        ?: first?.next1Hour?.symbolCode
+                        ?: steps.firstNotNullOfOrNull { it.next12Hour?.symbolCode }
                 } else {
-                    val sixAm = steps.firstOrNull {
-                        it.time!!.atZone(ZoneOffset.UTC).hour == 6
-                    }
-
-                    sixAm?.next12Hour?.symbolCode
+                    steps.firstNotNullOfOrNull { it.next12Hour?.symbolCode }
+                        ?: steps.firstNotNullOfOrNull { it.next6Hour?.symbolCode }
+                        ?: steps.firstNotNullOfOrNull { it.next1Hour?.symbolCode }
                 }
 
                 DailyForecast(
                     date = date,
-                    highTemp = steps.maxOf { it.instant.airTemperature.amount ?: Double.MIN_VALUE }.toInt(),
-                    lowTemp = steps.minOf { it.instant.airTemperature.amount ?: Double.MAX_VALUE }.toInt(),
+                    highTemp = steps.maxOf {
+                        it.instant.airTemperature.toPreferredUnit(prefs).amount ?: Double.MIN_VALUE
+                    }.toInt(),
+                    lowTemp = steps.minOf {
+                        it.instant.airTemperature.toPreferredUnit(prefs).amount ?: Double.MAX_VALUE
+                    }.toInt(),
                     weatherSymbol = weatherSymbol,
                     maxGust = steps.maxOfOrNull { it.instant.wind.gust?.amount ?: 0.0 },
                     precipitation = steps.any { step ->
@@ -64,7 +69,8 @@ class GetTenDayForecastUseCase @Inject constructor() {
 
         return TenDayForecastResult(
             days = days,
-            currentTemp = forecast.timeStep.firstOrNull()?.instant?.airTemperature?.amount?.toInt(),
+            currentTemp = forecast.timeStep.firstOrNull()
+                ?.instant?.airTemperature?.toPreferredUnit(prefs)?.amount?.toInt(),
         )
     }
 }

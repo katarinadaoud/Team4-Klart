@@ -39,7 +39,7 @@ class PrecipitationNowcastViewModel @Inject constructor(
                                 )
                             }
                         } else {
-                            it.points
+                            emptyList()
                         },
                     )
                 }

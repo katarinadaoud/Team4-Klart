@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.activity.compose.LocalActivity
@@ -28,6 +29,7 @@ import no.uio.ifi.in2000.team4.ui.screens.alerts.components.WeatherAlertCardVari
 import no.uio.ifi.in2000.team4.ui.screens.map.components.LayerSelector
 import no.uio.ifi.in2000.team4.ui.screens.map.components.LocationDetailDrawer
 import no.uio.ifi.in2000.team4.ui.screens.map.components.TimelineScrubber
+import no.uio.ifi.in2000.team4.ui.theme.AppTheme
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -68,13 +70,13 @@ fun MapScreen(
             modifier = Modifier
                 .align(Alignment.TopEnd)
                 .statusBarsPadding()
-                .padding(end = 16.dp)
+                .padding(top = 10.dp, end = 16.dp)
         )
 
         Column(
             modifier = Modifier
                 .align(Alignment.BottomCenter)
-                .padding(16.dp),
+                .padding(horizontal = 8.dp, vertical = 16.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             if (!uiState.showAlerts) {
@@ -100,6 +102,10 @@ fun MapScreen(
         ModalBottomSheet(
             onDismissRequest = { viewModel.dismissAlert() },
             sheetState = sheetState,
+            containerColor = AppTheme.weather.onCardBackground,
+            dragHandle = {
+                BottomSheetDefaults.DragHandle(color = AppTheme.weather.onCardMuted)
+            },
         ) {
             WeatherAlertCard(
                 alert = selectedAlert,

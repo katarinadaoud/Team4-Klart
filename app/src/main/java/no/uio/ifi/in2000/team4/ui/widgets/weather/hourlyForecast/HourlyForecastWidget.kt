@@ -1,5 +1,6 @@
 package no.uio.ifi.in2000.team4.ui.widgets.weather.hourlyForecast
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -20,6 +21,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -28,7 +30,6 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.sebaslogen.resaca.hilt.hiltViewModelScoped
 import no.uio.ifi.in2000.team4.R
-import no.uio.ifi.in2000.team4.data.weather.model.WeatherSymbolCode
 import no.uio.ifi.in2000.team4.ui.components.WeatherSymbol
 import no.uio.ifi.in2000.team4.ui.theme.AppTheme
 import no.uio.ifi.in2000.team4.data.weather.useCase.HourlyItem
@@ -104,9 +105,10 @@ fun HourlyForecastWidgetContent(
                 is HourlyItem.Sunrise -> HourlyCell(
                     label = item.time,
                     icon = {
-                        WeatherSymbol(
+                        Image(
                             modifier = Modifier.size(28.dp),
-                            symbol = WeatherSymbolCode.CLEARSKY_DAY,
+                            painter = painterResource(R.drawable.klart_sunrise),
+                            contentDescription = stringResource(R.string.home_sunrise)
                         )
                     },
                     value = stringResource(R.string.home_sunrise),
@@ -116,9 +118,10 @@ fun HourlyForecastWidgetContent(
                 is HourlyItem.Sunset -> HourlyCell(
                     label = item.time,
                     icon = {
-                        WeatherSymbol(
+                        Image(
                             modifier = Modifier.size(28.dp),
-                            symbol = WeatherSymbolCode.CLEARSKY_NIGHT,
+                            painter = painterResource(R.drawable.klart_sunset),
+                            contentDescription = stringResource(R.string.home_sunset )
                         )
                     },
                     value = stringResource(R.string.home_sunset),

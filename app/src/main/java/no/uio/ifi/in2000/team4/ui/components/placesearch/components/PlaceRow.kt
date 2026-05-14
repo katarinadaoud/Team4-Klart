@@ -11,15 +11,18 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import no.uio.ifi.in2000.team4.data.geocoding.models.Place
 import no.uio.ifi.in2000.team4.data.geocoding.models.toAddress
+import no.uio.ifi.in2000.team4.ui.theme.AppTheme
 
 @Composable
 fun PlaceRow(
     modifier: Modifier = Modifier,
     place: Place,
+    shape: Shape = RoundedCornerShape(20.dp),
     onClick: () -> Unit = {}
 
 ) {
@@ -28,18 +31,21 @@ fun PlaceRow(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(10.dp))
-            .background(MaterialTheme.colorScheme.surfaceVariant)
-            .padding(8.dp)
-            .clickable {
-                onClick()
-            }
+            .clip(shape)
+            .background(AppTheme.weather.cardBackground.copy(alpha = 0.35f))
+            .clickable { onClick() }
+            .padding(horizontal = 16.dp, vertical = 12.dp)
     ) {
         Text(
             address.line1,
             fontWeight = FontWeight.Medium,
             style = MaterialTheme.typography.bodyLarge,
+            color = AppTheme.weather.onCard,
         )
-        Text(address.line2, color = MaterialTheme.colorScheme.secondary)
+        Text(
+            address.line2,
+            color = AppTheme.weather.onCardMuted,
+            style = MaterialTheme.typography.bodyMedium,
+        )
     }
 }

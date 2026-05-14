@@ -80,6 +80,10 @@ class ForecastRepository @Inject constructor(
         return getNowcast(coordinates)
     }
 
+    suspend fun getMapMarkerForecast(coordinates: Coordinates): QueryState<Forecast> {
+        return getForecast(coordinates)
+    }
+
     // --- Private get methods ---
     private suspend fun getNowcast(coordinates: Coordinates): QueryState<Nowcast> = try {
         val responseDto = weatherDatasource.fetchNowcast(coordinates)

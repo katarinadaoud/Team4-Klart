@@ -36,7 +36,7 @@ class WeatherDatasourceImpl @Inject constructor (
         fetchWeatherData(coordinates, nowcastPath)
 
     override suspend fun fetchSunrise(coordinates: Coordinates, date: LocalDate): SunriseResponseDto =
-        fetchWeatherData(coordinates, sunrisePath)
+        fetchWeatherData(coordinates, sunrisePath, date)
 
     override suspend fun fetchTextForecast(): TextForecastResponseDto =
         fetchWeatherData(coordinates = null, textForecastPath)

@@ -65,12 +65,12 @@ vec3 radarColor(float t) {
     vec3 c3 = vec3(0.71, 0.33, 1.00);
     vec3 c4 = vec3(0.1, 0.25, 0.70);
 
-    if (t < 0.15) return c0;
-    if (t < 0.18) return mix(c0, c1, (t - 0.15) / 0.03);
-    if (t < 0.24) return c1;
-    if (t < 0.36) return mix(c1, c2, (t - 0.24) / 0.12);
-    if (t < 0.68) return mix(c2, c3, (t - 0.36) / 0.32);
-    return mix(c3, c4, (t - 0.68) / 0.32);
+    if (t < 0.08) return c0;
+    if (t < 0.11) return mix(c0, c1, (t - 0.08) / 0.03);
+    if (t < 0.16) return c1;
+    if (t < 0.26) return mix(c1, c2, (t - 0.16) / 0.10);
+    if (t < 0.52) return mix(c2, c3, (t - 0.26) / 0.26);
+    return mix(c3, c4, (t - 0.52) / 0.48);
 }
 
 void main() {
@@ -78,7 +78,9 @@ void main() {
     float tB = texture2D(u_nextWeatherTexture, v_texCoord).r;
     float t  = mix(tA, tB, u_t);
 
-    float alpha = min(smoothstep(0.08, 0.2, t), 0.5);
+    float alpha = mix(0.35, 0.8, t);
+    if(t < 0.05) { alpha = 0.0; }
+
     gl_FragColor = vec4(radarColor(t), alpha);
 
 //    float opacity = 1.0;
@@ -301,7 +303,7 @@ public:
         glBindBuffer(GL_ARRAY_BUFFER, vbo);
 
         glEnableVertexAttribArray(loc_aPos);
-        glVertexAttribPointer(loc_aPos, 2, GL_FLOAT, GL_FALSE, 4 * sizeof(GLfloat), (void *) 0);
+        glVertexAttribPointer(loc_aPos, 2, GL_FLOAT, GL_FALSE, 4 * sizeof(GLfloat), (void *) nullptr);
 
         glEnableVertexAttribArray(loc_aTexCoord);
         glVertexAttribPointer(loc_aTexCoord, 2, GL_FLOAT, GL_FALSE, 4 * sizeof(GLfloat),
@@ -430,6 +432,10 @@ Java_no_uio_ifi_in2000_team4_ui_screens_map_shader_WeatherShaderBridge_nativeSet
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
 
+    // Textures have one byte per pixel. If this is not set, the texture
+    // will be garbled randomly.
+    glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
+
     // Greyscale PNG → single-channel LUMINANCE texture.  LUMINANCE is
     // deprecated in core GL but Android GLES 3.0 still accepts it, and
     // using it lets the shader read the value from `.r` without any
@@ -463,6 +469,9 @@ Java_no_uio_ifi_in2000_team4_ui_screens_map_shader_WeatherShaderBridge_nativeSet
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+
+    // See nativeSetTexture above for why this is necessary.
+    glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
 
     glTexImage2D(GL_TEXTURE_2D, 0, GL_LUMINANCE, width, height, 0,
                  GL_LUMINANCE, GL_UNSIGNED_BYTE, data);
