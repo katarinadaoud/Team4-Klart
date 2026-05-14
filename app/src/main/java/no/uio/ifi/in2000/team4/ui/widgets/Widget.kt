@@ -9,6 +9,7 @@ import no.uio.ifi.in2000.team4.ui.widgets.weather.hourlyForecast.HourlyForecastW
 import no.uio.ifi.in2000.team4.ui.widgets.weather.precipitationMap.PrecipitationMapWidget
 import no.uio.ifi.in2000.team4.ui.widgets.weather.precipitationNowcast.PrecipitationNowcastWidget
 import no.uio.ifi.in2000.team4.ui.widgets.weather.tenDayForecast.TenDayForecastWidget
+import no.uio.ifi.in2000.team4.ui.widgets.weather.uv.UvWidget
 import no.uio.ifi.in2000.team4.ui.widgets.weather.windMap.WindMapWidget
 
 /**
@@ -91,5 +92,12 @@ enum class Widget(
         size = WidgetSize.WIDE,
         category = WidgetCategory.WEATHER,
         content = { modifier, key -> PrecipitationNowcastWidget(modifier, key) },
+    ),
+
+    UV(
+        displayNameRes = R.string.widget_uv_name,
+        size = WidgetSize.SMALL,
+        category = WidgetCategory.WEATHER,
+        content = { modifier, key -> UvWidget(modifier, key) },
     ),
 }
