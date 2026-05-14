@@ -8,7 +8,7 @@ import no.uio.ifi.in2000.team4.data.geocoding.dto.PhotonPropertiesDto
 import no.uio.ifi.in2000.team4.data.geocoding.dto.PhotonResponseDto
 import org.junit.Test
 
-class LocationRepositoryTest {
+class GeocodingRepositoryTest {
     @Test
     fun repository_returnsFirstResult() = runTest {
         val repository = GeocodingRepository(FakePhotonDatasource())
