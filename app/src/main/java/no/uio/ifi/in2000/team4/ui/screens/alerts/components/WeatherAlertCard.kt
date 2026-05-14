@@ -23,7 +23,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import no.uio.ifi.in2000.team4.R
-import no.uio.ifi.in2000.team4.data.alerts.models.dtos.WeatherAlert
+import no.uio.ifi.in2000.team4.data.alerts.dtos.WeatherAlert
 import no.uio.ifi.in2000.team4.ui.theme.AppTheme
 import no.uio.ifi.in2000.team4.ui.utils.formatLocalizedDateTime
 
