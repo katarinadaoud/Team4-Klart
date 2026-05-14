@@ -27,6 +27,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -80,6 +81,9 @@ fun UvWidgetContent(
             verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
             Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .semantics(mergeDescendants = true, {}),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
             ) {
@@ -97,8 +101,10 @@ fun UvWidgetContent(
             }
 
             Column(
-                modifier = Modifier.fillMaxWidth(),
-                verticalArrangement = Arrangement.spacedBy(-8.dp)
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .semantics(mergeDescendants = true, {}),
+                verticalArrangement = Arrangement.spacedBy(-8.dp),
             ) {
                 Text(
                     text = "%.1f".format(measurement.uvi),

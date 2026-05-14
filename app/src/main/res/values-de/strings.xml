@@ -5,7 +5,7 @@
 
     <!-- Navigation -->
     <string name="nav_home">Start</string>
-    <string name="nav_maps">Karten</string>
+    <string name="nav_maps">Karte</string>
     <string name="nav_profile">Profil</string>
 
     <!-- Home screen -->

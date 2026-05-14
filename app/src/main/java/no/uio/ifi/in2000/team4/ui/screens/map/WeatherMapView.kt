@@ -143,7 +143,7 @@ fun WeatherMapView(
             left + 240,
             map.uiSettings.attributionMarginTop,
             map.uiSettings.attributionMarginRight,
-            lift + 2,
+            lift + 4,
         )
     }
 
