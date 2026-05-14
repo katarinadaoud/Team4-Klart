@@ -26,6 +26,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -35,6 +36,7 @@ import no.uio.ifi.in2000.team4.core.model.LanguagePreference
 import no.uio.ifi.in2000.team4.core.model.TemperatureUnit
 import no.uio.ifi.in2000.team4.core.model.ThemePreference
 import no.uio.ifi.in2000.team4.ui.screens.profile.components.LanguageSelector
+import no.uio.ifi.in2000.team4.ui.screens.profile.components.SettingsCard
 import no.uio.ifi.in2000.team4.ui.screens.profile.components.TemperatureSelector
 import no.uio.ifi.in2000.team4.ui.screens.profile.components.ThemePicker
 import no.uio.ifi.in2000.team4.ui.theme.AppTheme
@@ -81,33 +83,15 @@ fun ProfileScreen(
                     onSelect = viewModel::setLanguage,
                 )
 
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(20.dp))
-                        .background(AppTheme.weather.cardBackground)
-                        .padding(14.dp)
+                SettingsCard(
+                    title = stringResource(R.string.profile_theme_title),
+                    description = stringResource(R.string.profile_theme_description),
                 ) {
-                    Column {
-                        Text(
-                            text = stringResource(R.string.profile_theme_title),
-                            color = AppTheme.weather.onCard,
-                            style = MaterialTheme.typography.labelLarge,
-                        )
-                        Text(
-                            text = stringResource(R.string.profile_theme_description),
-                            color = AppTheme.weather.onCardMuted,
-                            style = MaterialTheme.typography.bodySmall,
-                        )
-
-                        Spacer(Modifier.height(8.dp))
-
-                        ThemePicker(
-                            options = themeOptions,
-                            selected = preferences.theme,
-                            onSelect = viewModel::setTheme,
-                        )
-                    }
+                    ThemePicker(
+                        options = themeOptions,
+                        selected = preferences.theme,
+                        onSelect = viewModel::setTheme,
+                    )
                 }
 
                 Box(
@@ -116,6 +100,7 @@ fun ProfileScreen(
                         .clip(RoundedCornerShape(20.dp))
                         .background(AppTheme.weather.cardBackground)
                         .padding(14.dp)
+                        .semantics(mergeDescendants = true, {})
                 ) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         Text(

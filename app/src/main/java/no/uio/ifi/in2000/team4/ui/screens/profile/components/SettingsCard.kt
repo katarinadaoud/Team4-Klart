@@ -13,6 +13,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import no.uio.ifi.in2000.team4.ui.theme.AppTheme
 
@@ -29,12 +31,15 @@ fun SettingsCard(
             .clip(RoundedCornerShape(20.dp))
             .background(AppTheme.weather.cardBackground)
             .padding(14.dp)
+            .fillMaxWidth()
+            .semantics(mergeDescendants = true, {})
     ) {
         Column {
             Text(
                 text = title,
                 color = AppTheme.weather.onCard,
                 style = MaterialTheme.typography.labelLarge,
+                modifier = Modifier.clearAndSetSemantics {}
             )
             Text(
                 text = description,

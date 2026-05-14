@@ -15,6 +15,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -48,59 +50,75 @@ fun CurrentWeatherHeaderContent(
     highTemp: Int?,
     lowTemp: Int?,
 ) {
-    Column(
-        modifier = modifier,
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        if(temperature == null) {
-            Box(
-                modifier = Modifier
-                    .clip(RoundedCornerShape(12.dp))
-                    .background(AppTheme.weather.cardBackground)
-                    .width(125.dp)
-                    .height(150.dp)
-            )
-
-            Spacer(Modifier.height(20.dp))
-        } else {
-            Text(
-                text = stringResource(
-                    R.string.format_temperature_degrees,
-                    temperature.toFloat()
-                ),
-                style = MaterialTheme.typography.displayLarge.copy(
-                    fontSize = 128.sp,
-                    letterSpacing = 4.sp
-                ),
-                color = AppTheme.weather.onCard
-            )
-
-        }
-
-        if(weatherSymbol == null) {
-            Box(
-                modifier = Modifier
-                    .clip(RoundedCornerShape(12.dp))
-                    .background(AppTheme.weather.cardBackground)
-                    .width(200.dp)
-                    .height(45.dp)
-            )
-            return
-        }
-
-
-        Text(
-            text = stringResource(weatherSymbol.displayNameRes()),
-            style = MaterialTheme.typography.titleLarge,
-            color = AppTheme.weather.onCard
+    val description = if (temperature != null && weatherSymbol != null) {
+        stringResource(
+            R.string.cd_hourly_now,
+            temperature,
+            stringResource(weatherSymbol.displayNameRes()),
         )
+    } else {
+        null
+    }
 
-        if (highTemp != null && lowTemp != null) {
+    Box(
+        modifier = Modifier.clearAndSetSemantics {
+            if (description != null) contentDescription = description
+        }
+    ) {
+        Column(
+            modifier = modifier,
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            if(temperature == null) {
+                Box(
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(12.dp))
+                        .background(AppTheme.weather.cardBackground)
+                        .width(125.dp)
+                        .height(150.dp)
+                )
+
+                Spacer(Modifier.height(20.dp))
+            } else {
+                Text(
+                    text = stringResource(
+                        R.string.format_temperature_degrees,
+                        temperature.toFloat()
+                    ),
+                    style = MaterialTheme.typography.displayLarge.copy(
+                        fontSize = 128.sp,
+                        letterSpacing = 4.sp
+                    ),
+                    color = AppTheme.weather.onCard
+                )
+
+            }
+
+            if(weatherSymbol == null) {
+                Box(
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(12.dp))
+                        .background(AppTheme.weather.cardBackground)
+                        .width(200.dp)
+                        .height(45.dp)
+                )
+                return
+            }
+
+
             Text(
-                text = stringResource(R.string.home_high_low, highTemp, lowTemp),
-                style = MaterialTheme.typography.bodyLarge.copy(fontSize = 20.sp),
+                text = stringResource(weatherSymbol.displayNameRes()),
+                style = MaterialTheme.typography.titleLarge,
                 color = AppTheme.weather.onCard
             )
+
+            if (highTemp != null && lowTemp != null) {
+                Text(
+                    text = stringResource(R.string.home_high_low, highTemp, lowTemp),
+                    style = MaterialTheme.typography.bodyLarge.copy(fontSize = 20.sp),
+                    color = AppTheme.weather.onCard
+                )
+            }
         }
     }
 }
