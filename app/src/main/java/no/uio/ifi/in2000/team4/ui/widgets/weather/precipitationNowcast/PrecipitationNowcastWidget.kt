@@ -68,6 +68,8 @@ fun PrecipitationNowcastWidgetContent(
         return
     }
 
+    Spacer(Modifier.height(16.dp))
+
     WidgetFrame(modifier = modifier) {
         Column(modifier = Modifier.fillMaxWidth()) {
             Row(

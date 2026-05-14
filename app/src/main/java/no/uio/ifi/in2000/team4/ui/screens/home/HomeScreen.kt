@@ -126,11 +126,8 @@ fun HomeScreen(
                     Spacer(Modifier.height(16.dp))
                 }
 
-                item(key = "alerts") {
+                item(key = "transient") {
                     Widget.ALERTS.content(itemModifier, "home-alerts")
-                }
-
-                item(key = "precip-nowcast") {
                     Widget.PRECIPITATION_NOWCAST.content(itemModifier, "home-precip-nowcast")
                 }
 
