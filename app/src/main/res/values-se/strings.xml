@@ -1,0 +1,268 @@
+<resources>
+    <string name="app_name" translatable="false">Klart</string>
+
+    <string name="now">Dál</string>
+
+    <!-- Navigation -->
+    <string name="nav_home">Ruoktu</string>
+    <string name="nav_maps">Kárttat</string>
+    <string name="nav_profile">Profiila</string>
+
+    <!-- Home screen -->
+    <string name="home_title">Dálki</string>
+    <string name="home_refresh_all">Ođasmahte buot</string>
+    <string name="home_high_low">B: %1$d° · V: %2$d°</string>
+    <string name="home_10_day_forecast">10 BEAIVVI DÁLKEDIEĐUS</string>
+    <string name="home_24_hour_forecast">24 DIIMMU DÁLKEDIEĐUS</string>
+    <string name="home_precipitation_section_title">ARVI JA MUOHTA</string>
+    <string name="home_precipitation_title">Arvi vurdojuvvo boahtte 90 minuhta sisa</string>
+    <string name="home_precipitation_no_rain">Arvi ii vurdojuvvo boahtte 90 minuhta sisa</string>
+    <string name="home_precipitation_now">Dál</string>
+    <string name="home_precipitation_90min">90 min</string>
+    <string name="home_precipitation_peak">Arvi vurdojuvvo boahtte 90 minuhta sisa, alimus %.1f mm/d</string>
+    <string name="home_today">Otne</string>
+    <string name="home_wind_speed_short">%.0fm/s</string>
+    <string name="home_sunset">Beaivváduvvan</string>
+    <string name="home_sunrise">Beaivebadjáneapmi</string>
+    <string name="home_summary_wind">Biegga %.0f m/s</string>
+    <string name="home_summary_humidity">Njuoskkodat %d%%</string>
+    <string name="home_wind_map_title">BIEGGAKÁRTTA</string>
+    <string name="home_precipitation_map_title">ARVEKÁRTTA</string>
+    <string name="home_alert_section_title">DÁLKEVÁRRUDUS</string>
+    <string name="home_alert_started">Álggii %1$s</string>
+    <string name="home_alert_more">+%1$d eará várrudusa</string>
+
+    <string name="error_with_message">Meattáhus: %s</string>
+
+    <!-- Current weather -->
+    <string name="weather_symbol_unknown">Ii dovddus</string>
+
+    <!-- Alerts screen -->
+    <string name="alerts_title">Várrudusat</string>
+    <string name="alerts_empty_state">Eai gávdno aktiivvalaš várrudusat</string>
+
+    <!-- Alert detail sections -->
+    <string name="alert_section_impacts">Váikkuhusat</string>
+    <string name="alert_section_instructions">Ávžžuhuvvon doaibmabijut</string>
+    <string name="alert_section_description">Válddahallan</string>
+    <string name="alert_section_areas">Guovllut</string>
+
+    <!-- Place weather card -->
+    <string name="place_unknown">Báiki ii dovddus</string>
+    <string name="place_weather_loading">Vieččamin dálkki…</string>
+    <string name="weather_label_temperature">Temperatuvra</string>
+    <string name="weather_label_wind">Biegga</string>
+    <string name="weather_label_humidity">Njuoskkodat</string>
+    <string name="format_temperature_celsius">%.0f°C</string>
+    <string name="format_temperature_degrees">%.0f°</string>
+    <string name="format_wind_speed">%.0f m/s</string>
+    <string name="format_humidity_percent">%.0f%%</string>
+
+    <!-- Search -->
+    <string name="search_placeholder">Oza</string>
+    <string name="map_search_placeholder">Oza báikki…</string>
+
+    <!-- Content descriptions -->
+    <string name="cd_close">Gidde</string>
+    <string name="cd_clear_search">Sálke</string>
+    <string name="cd_search_locations">Oza báikkiid</string>
+    <string name="cd_my_location">Mu báiki</string>
+    <string name="cd_pause">Bissán</string>
+    <string name="cd_play">Čuojat</string>
+    <string name="cd_select_country">Vállje riikka</string>
+    <string name="cd_navbar_icon">%s-govva</string>
+
+    <!-- Accessibility (TalkBack) descriptions for HomeScreen cards -->
+    <string name="cd_hourly_now">Dál, %1$d gráda, %2$s</string>
+    <string name="cd_hourly_hour">Diibmu %1$s, %2$d gráda, %3$s</string>
+    <string name="cd_sunrise_at">Beaivebadjáneapmi diimmus %1$s</string>
+    <string name="cd_sunset_at">Beaivváduvvan diimmus %1$s</string>
+    <string name="cd_daily_forecast">%1$s, vuolimus %2$d, alimus %3$d gráda, biegga %4$.0f mehtera sekundii, %5$s</string>
+    <string name="cd_daily_forecast_no_wind">%1$s, vuolimus %2$d, alimus %3$d gráda, %4$s</string>
+
+    <!-- Query states (shared) -->
+    <string name="state_loading">Lohkamin</string>
+    <string name="state_error">Meattáhus</string>
+
+    <!-- Coordinates (DemoWidget2) -->
+    <string name="label_latitude">Latitudei: %.6f°</string>
+    <string name="label_longitude">Longitudei: %.6f°</string>
+
+    <!-- Map layers -->
+    <string name="map_layer_precipitation">Arvi</string>
+    <string name="map_layer_temperature">Temperatuvra</string>
+    <string name="map_layer_wind">Biegga</string>
+    <string name="map_layer_alerts">Várrudusat</string>
+
+    <!-- Awareness types (hazard categories) -->
+    <string name="awareness_type_wind">Biegga</string>
+    <string name="awareness_type_snow_ice">Muohta dahje jiekŋa</string>
+    <string name="awareness_type_thunderstorm">Bajándálki</string>
+    <string name="awareness_type_fog">Mierká</string>
+    <string name="awareness_type_high_temperature">Allatemperatuvra</string>
+    <string name="awareness_type_low_temperature">Vuolletemperatuvra</string>
+    <string name="awareness_type_coastal_event">Riddodáhpáhus</string>
+    <string name="awareness_type_forest_fire">Vuovdebuollin</string>
+    <string name="awareness_type_avalanches">Muohtačoarvi</string>
+    <string name="awareness_type_rain">Arvi</string>
+    <string name="awareness_type_flooding">Dulvi</string>
+    <string name="awareness_type_rain_flood">Arvedulvi</string>
+    <string name="awareness_type_marine_hazard">Mearravárri</string>
+    <string name="awareness_type_drought">Goikkis</string>
+
+    <!-- Awareness levels -->
+    <string name="awareness_level_minor">Smávis</string>
+    <string name="awareness_level_moderate">Gaskageardán</string>
+    <string name="awareness_level_severe">Garas</string>
+    <string name="awareness_level_extreme">Hui garas</string>
+
+    <!-- Astronomy events -->
+    <string name="astronomy_sunrise">Beaivebadjáneapmi</string>
+    <string name="astronomy_sunset">Beaivváduvvan</string>
+    <string name="text_forecast_title">Dálkedieđus boahtte 24 diimmu várás</string>
+    <string name="forecast_title">Guhkesáigge dálkedieđus</string>
+
+    <!-- Country names -->
+    <string name="country_all">Buot</string>
+    <string name="country_norway">Norga</string>
+    <string name="country_andorra">Andorra</string>
+    <string name="country_austria">Nuortariika</string>
+    <string name="country_belgium">Belgia</string>
+    <string name="country_bosnia_and_herzegovina">Bosnia ja Hercegovina</string>
+    <string name="country_bulgaria">Bulgária</string>
+    <string name="country_croatia">Kroátia</string>
+    <string name="country_cyprus">Kypros</string>
+    <string name="country_czechia">Čeahkka</string>
+    <string name="country_denmark">Dánmárku</string>
+    <string name="country_estonia">Estlánda</string>
+    <string name="country_finland">Suopma</string>
+    <string name="country_france">Frankriika</string>
+    <string name="country_germany">Duiska</string>
+    <string name="country_greece">Greika</string>
+    <string name="country_hungary">Ungára</string>
+    <string name="country_iceland">Islánda</string>
+    <string name="country_ireland">Irlánda</string>
+    <string name="country_israel">Israel</string>
+    <string name="country_italy">Itália</string>
+    <string name="country_latvia">Látvia</string>
+    <string name="country_lithuania">Lietuva</string>
+    <string name="country_luxembourg">Luxembourg</string>
+    <string name="country_malta">Malta</string>
+    <string name="country_moldova">Moldova</string>
+    <string name="country_montenegro">Montenegro</string>
+    <string name="country_netherlands">Vuolleeatnamat</string>
+    <string name="country_north_macedonia">Davvi-Makedonia</string>
+    <string name="country_poland">Polen</string>
+    <string name="country_portugal">Portugala</string>
+    <string name="country_romania">Romania</string>
+    <string name="country_serbia">Serbia</string>
+    <string name="country_slovakia">Slovákia</string>
+    <string name="country_slovenia">Slovenia</string>
+    <string name="country_spain">Spánia</string>
+    <string name="country_sweden">Ruoŧŧa</string>
+    <string name="country_switzerland">Šveica</string>
+    <string name="country_ukraine">Ukraina</string>
+    <string name="country_united_kingdom">Stuorra-Británnia</string>
+
+    <string name="no_forecast_for_area">Dán guovllus ii leat dárkilis dálkedieđus.</string>
+
+
+    <!-- Weather symbol display names -->
+    <string name="weather_symbol_clearsky_day">Čielga albmi</string>
+    <string name="weather_symbol_clearsky_night">Čielga albmi</string>
+    <string name="weather_symbol_clearsky_polartwilight">Čielga albmi</string>
+    <string name="weather_symbol_fair_day">Geahppa balva</string>
+    <string name="weather_symbol_fair_night">Geahppa balva</string>
+    <string name="weather_symbol_fair_polartwilight">Geahppa balva</string>
+    <string name="weather_symbol_partlycloudy_day">Bealli balvvas</string>
+    <string name="weather_symbol_partlycloudy_night">Bealli balvvas</string>
+    <string name="weather_symbol_partlycloudy_polartwilight">Bealli balvvas</string>
+    <string name="weather_symbol_cloudy">Balvvas</string>
+    <string name="weather_symbol_lightrainshowers_day">Geahpes arvebálvvat</string>
+    <string name="weather_symbol_lightrainshowers_night">Geahpes arvebálvvat</string>
+    <string name="weather_symbol_lightrainshowers_polartwilight">Geahpes arvebálvvat</string>
+    <string name="weather_symbol_rainshowers_day">Arvebálvvat</string>
+    <string name="weather_symbol_rainshowers_night">Arvebálvvat</string>
+    <string name="weather_symbol_rainshowers_polartwilight">Arvebálvvat</string>
+    <string name="weather_symbol_heavyrainshowers_day">Garra arvebálvvat</string>
+    <string name="weather_symbol_heavyrainshowers_night">Garra arvebálvvat</string>
+    <string name="weather_symbol_heavyrainshowers_polartwilight">Garra arvebálvvat</string>
+    <string name="weather_symbol_lightrainshowersandthunder_day">Geahpes arvebálvvat ja bajándálki</string>
+    <string name="weather_symbol_lightrainshowersandthunder_night">Geahpes arvebálvvat ja bajándálki</string>
+    <string name="weather_symbol_lightrainshowersandthunder_polartwilight">Geahpes arvebálvvat ja bajándálki</string>
+    <string name="weather_symbol_rainshowersandthunder_day">Arvebálvvat ja bajándálki</string>
+    <string name="weather_symbol_rainshowersandthunder_night">Arvebálvvat ja bajándálki</string>
+    <string name="weather_symbol_rainshowersandthunder_polartwilight">Arvebálvvat ja bajándálki</string>
+    <string name="weather_symbol_heavyrainshowersandthunder_day">Garra arvebálvvat ja bajándálki</string>
+    <string name="weather_symbol_heavyrainshowersandthunder_night">Garra arvebálvvat ja bajándálki</string>
+    <string name="weather_symbol_heavyrainshowersandthunder_polartwilight">Garra arvebálvvat ja bajándálki</string>
+    <string name="weather_symbol_lightsleetshowers_day">Geahpes sliehttabálvvat</string>
+    <string name="weather_symbol_lightsleetshowers_night">Geahpes sliehttabálvvat</string>
+    <string name="weather_symbol_lightsleetshowers_polartwilight">Geahpes sliehttabálvvat</string>
+    <string name="weather_symbol_sleetshowers_day">Sliehttabálvvat</string>
+    <string name="weather_symbol_sleetshowers_night">Sliehttabálvvat</string>
+    <string name="weather_symbol_sleetshowers_polartwilight">Sliehttabálvvat</string>
+    <string name="weather_symbol_heavysleetshowers_day">Garra sliehttabálvvat</string>
+    <string name="weather_symbol_heavysleetshowers_night">Garra sliehttabálvvat</string>
+    <string name="weather_symbol_heavysleetshowers_polartwilight">Garra sliehttabálvvat</string>
+    <string name="weather_symbol_lightssleetshowersandthunder_day">Geahpes sliehttabálvvat ja bajándálki</string>
+    <string name="weather_symbol_lightssleetshowersandthunder_night">Geahpes sliehttabálvvat ja bajándálki</string>
+    <string name="weather_symbol_lightssleetshowersandthunder_polartwilight">Geahpes sliehttabálvvat ja bajándálki</string>
+    <string name="weather_symbol_sleetshowersandthunder_day">Sliehttabálvvat ja bajándálki</string>
+    <string name="weather_symbol_sleetshowersandthunder_night">Sliehttabálvvat ja bajándálki</string>
+    <string name="weather_symbol_sleetshowersandthunder_polartwilight">Sliehttabálvvat ja bajándálki</string>
+    <string name="weather_symbol_heavysleetshowersandthunder_day">Garra sliehttabálvvat ja bajándálki</string>
+    <string name="weather_symbol_heavysleetshowersandthunder_night">Garra sliehttabálvvat ja bajándálki</string>
+    <string name="weather_symbol_heavysleetshowersandthunder_polartwilight">Garra sliehttabálvvat ja bajándálki</string>
+    <string name="weather_symbol_lightsnowshowers_day">Geahpes muohtabálvvat</string>
+    <string name="weather_symbol_lightsnowshowers_night">Geahpes muohtabálvvat</string>
+    <string name="weather_symbol_lightsnowshowers_polartwilight">Geahpes muohtabálvvat</string>
+    <string name="weather_symbol_snowshowers_day">Muohtabálvvat</string>
+    <string name="weather_symbol_snowshowers_night">Muohtabálvvat</string>
+    <string name="weather_symbol_snowshowers_polartwilight">Muohtabálvvat</string>
+    <string name="weather_symbol_heavysnowshowers_day">Garra muohtabálvvat</string>
+    <string name="weather_symbol_heavysnowshowers_night">Garra muohtabálvvat</string>
+    <string name="weather_symbol_heavysnowshowers_polartwilight">Garra muohtabálvvat</string>
+    <string name="weather_symbol_lightssnowshowersandthunder_day">Geahpes muohtabálvvat ja bajándálki</string>
+    <string name="weather_symbol_lightssnowshowersandthunder_night">Geahpes muohtabálvvat ja bajándálki</string>
+    <string name="weather_symbol_lightssnowshowersandthunder_polartwilight">Geahpes muohtabálvvat ja bajándálki</string>
+    <string name="weather_symbol_snowshowersandthunder_day">Muohtabálvvat ja bajándálki</string>
+    <string name="weather_symbol_snowshowersandthunder_night">Muohtabálvvat ja bajándálki</string>
+    <string name="weather_symbol_snowshowersandthunder_polartwilight">Muohtabálvvat ja bajándálki</string>
+    <string name="weather_symbol_heavysnowshowersandthunder_day">Garra muohtabálvvat ja bajándálki</string>
+    <string name="weather_symbol_heavysnowshowersandthunder_night">Garra muohtabálvvat ja bajándálki</string>
+    <string name="weather_symbol_heavysnowshowersandthunder_polartwilight">Garra muohtabálvvat ja bajándálki</string>
+    <string name="weather_symbol_lightrain">Geahpes arvi</string>
+    <string name="weather_symbol_rain">Arvi</string>
+    <string name="weather_symbol_heavyrain">Garra arvi</string>
+    <string name="weather_symbol_lightrainandthunder">Geahpes arvi ja bajándálki</string>
+    <string name="weather_symbol_rainandthunder">Arvi ja bajándálki</string>
+    <string name="weather_symbol_heavyrainandthunder">Garra arvi ja bajándálki</string>
+    <string name="weather_symbol_lightsleet">Geahpes sliehtta</string>
+    <string name="weather_symbol_sleet">Sliehtta</string>
+    <string name="weather_symbol_heavysleet">Garra sliehtta</string>
+    <string name="weather_symbol_lightsleetandthunder">Geahpes sliehtta ja bajándálki</string>
+    <string name="weather_symbol_sleetandthunder">Sliehtta ja bajándálki</string>
+    <string name="weather_symbol_heavysleetandthunder">Garra sliehtta ja bajándálki</string>
+    <string name="weather_symbol_lightsnow">Geahpes muohta</string>
+    <string name="weather_symbol_snow">Muohta</string>
+    <string name="weather_symbol_heavysnow">Garra muohta</string>
+    <string name="weather_symbol_lightsnowandthunder">Geahpes muohta ja bajándálki</string>
+    <string name="weather_symbol_snowandthunder">Muohta ja bajándálki</string>
+    <string name="weather_symbol_heavysnowandthunder">Garra muohta ja bajándálki</string>
+    <string name="weather_symbol_fog">Mierká</string>
+
+    <!-- Widgets -->
+    <string name="widget_day_forecast_name">24 diimmu dálkedieđus</string>
+    <string name="widget_hourly_forecast_name">Diibmodálkedieđus</string>
+    <string name="widget_ten_day_forecast_name">10 beaivvi dálkedieđus</string>
+    <string name="widget_alerts_name">Dálkevárrudusat</string>
+    <string name="widget_wind_map_name">Bieggakártta</string>
+    <string name="widget_precipitation_map_name">Arvekártta</string>
+    <string name="widget_precipitation_nowcast_name">Arvi vurdojuvvo boahtte 90 minuhta sisa</string>
+    <string name="default_location_name">Oslo suohkan</string>
+    <string name="last_updated">Ođastuvvon: %1$s</string>
+    <string name="map_detail_wind">Biegganaškkihit</string>
+    <string name="map_detail_precip">Arvi dál</string>
+    <string name="map_detail_next_hour_precip">Arvi boahtte diimmus</string>
+</resources>

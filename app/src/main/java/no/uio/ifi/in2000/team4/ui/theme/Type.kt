@@ -3,12 +3,20 @@ package no.uio.ifi.in2000.team4.ui.theme
 import androidx.compose.material3.Typography
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.intl.LocaleList // HUSK DENNE IMPORTEN
 import androidx.compose.ui.unit.sp
 
 private val baseline = Typography()
 
+// Her lager vi en locale som sier: "Arabisk språk, men med latinske/vestlige tall"
+private val arabicLatinLocale = LocaleList("ar-u-nu-latn")
+
 private fun TextStyle.withFlex(weight: FontWeight = fontWeight ?: FontWeight.Normal): TextStyle =
-    copy(fontFamily = GoogleSansFlex, fontWeight = weight)
+    copy(
+        fontFamily = GoogleSansFlex,
+        fontWeight = weight,
+        localeList = arabicLatinLocale // <--- Her er den nye magien!
+    )
 
 val Typography = Typography(
     displayLarge = baseline.displayLarge.withFlex(FontWeight.Normal),

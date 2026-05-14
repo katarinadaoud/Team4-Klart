@@ -1,0 +1,268 @@
+<resources>
+    <string name="app_name" translatable="false">Klart</string>
+
+    <string name="now">Maintenant</string>
+
+    <!-- Navigation -->
+    <string name="nav_home">Accueil</string>
+    <string name="nav_maps">Cartes</string>
+    <string name="nav_profile">Profil</string>
+
+    <!-- Home screen -->
+    <string name="home_title">Météo</string>
+    <string name="home_refresh_all">Tout actualiser</string>
+    <string name="home_high_low">Max : %1$d° · Min : %2$d°</string>
+    <string name="home_10_day_forecast">PRÉVISIONS SUR 10 JOURS</string>
+    <string name="home_24_hour_forecast">PRÉVISIONS SUR 24 HEURES</string>
+    <string name="home_precipitation_section_title">PRÉCIPITATIONS</string>
+    <string name="home_precipitation_title">Précipitations attendues dans les 90 prochaines minutes</string>
+    <string name="home_precipitation_no_rain">Aucune précipitation attendue dans les 90 prochaines minutes</string>
+    <string name="home_precipitation_now">Maintenant</string>
+    <string name="home_precipitation_90min">90 min</string>
+    <string name="home_precipitation_peak">Précipitations attendues dans les 90 prochaines minutes, pic à %.1f mm/h</string>
+    <string name="home_today">Auj</string>
+    <string name="home_wind_speed_short">%.0f m/s</string>
+    <string name="home_sunset">Coucher du soleil</string>
+    <string name="home_sunrise">Lever du soleil</string>
+    <string name="home_summary_wind">Vent %.0f m/s</string>
+    <string name="home_summary_humidity">Humidité %d %%</string>
+    <string name="home_wind_map_title">CARTE DES VENTS</string>
+    <string name="home_precipitation_map_title">CARTE DES PRÉCIPITATIONS</string>
+    <string name="home_alert_section_title">ALERTE MÉTÉO</string>
+    <string name="home_alert_started">Début %1$s</string>
+    <string name="home_alert_more">+%1$d alertes supplémentaires</string>
+
+    <string name="error_with_message">Erreur : %s</string>
+
+    <!-- Current weather -->
+    <string name="weather_symbol_unknown">Inconnu</string>
+
+    <!-- Alerts screen -->
+    <string name="alerts_title">Alertes</string>
+    <string name="alerts_empty_state">Aucune alerte active</string>
+
+    <!-- Alert detail sections -->
+    <string name="alert_section_impacts">Impacts</string>
+    <string name="alert_section_instructions">Consignes</string>
+    <string name="alert_section_description">Description</string>
+    <string name="alert_section_areas">Zones</string>
+
+    <!-- Place weather card -->
+    <string name="place_unknown">Lieu inconnu</string>
+    <string name="place_weather_loading">Chargement de la météo…</string>
+    <string name="weather_label_temperature">Température</string>
+    <string name="weather_label_wind">Vent</string>
+    <string name="weather_label_humidity">Humidité</string>
+    <string name="format_temperature_celsius">%.0f °C</string>
+    <string name="format_temperature_degrees">%.0f°</string>
+    <string name="format_wind_speed">%.0f m/s</string>
+    <string name="format_humidity_percent">%.0f %%</string>
+
+    <!-- Search -->
+    <string name="search_placeholder">Rechercher</string>
+    <string name="map_search_placeholder">Rechercher un lieu…</string>
+
+    <!-- Content descriptions -->
+    <string name="cd_close">Fermer</string>
+    <string name="cd_clear_search">Effacer</string>
+    <string name="cd_search_locations">Rechercher des lieux</string>
+    <string name="cd_my_location">Ma position</string>
+    <string name="cd_pause">Pause</string>
+    <string name="cd_play">Lecture</string>
+    <string name="cd_select_country">Sélectionner un pays</string>
+    <string name="cd_navbar_icon">Icône %s</string>
+
+    <!-- Accessibility (TalkBack) descriptions for HomeScreen cards -->
+    <string name="cd_hourly_now">Maintenant, %1$d degrés, %2$s</string>
+    <string name="cd_hourly_hour">%1$s heures, %2$d degrés, %3$s</string>
+    <string name="cd_sunrise_at">Lever du soleil à %1$s</string>
+    <string name="cd_sunset_at">Coucher du soleil à %1$s</string>
+    <string name="cd_daily_forecast">%1$s, minimum %2$d, maximum %3$d degrés, vent %4$.0f mètres par seconde, %5$s</string>
+    <string name="cd_daily_forecast_no_wind">%1$s, minimum %2$d, maximum %3$d degrés, %4$s</string>
+
+    <!-- Query states (shared) -->
+    <string name="state_loading">Chargement</string>
+    <string name="state_error">Erreur</string>
+
+    <!-- Coordinates (DemoWidget2) -->
+    <string name="label_latitude">Latitude : %.6f°</string>
+    <string name="label_longitude">Longitude : %.6f°</string>
+
+    <!-- Map layers -->
+    <string name="map_layer_precipitation">Précipitations</string>
+    <string name="map_layer_temperature">Température</string>
+    <string name="map_layer_wind">Vent</string>
+    <string name="map_layer_alerts">Alertes</string>
+
+    <!-- Awareness types (hazard categories) -->
+    <string name="awareness_type_wind">Vent</string>
+    <string name="awareness_type_snow_ice">Neige ou verglas</string>
+    <string name="awareness_type_thunderstorm">Orage</string>
+    <string name="awareness_type_fog">Brouillard</string>
+    <string name="awareness_type_high_temperature">Forte chaleur</string>
+    <string name="awareness_type_low_temperature">Grand froid</string>
+    <string name="awareness_type_coastal_event">Phénomène côtier</string>
+    <string name="awareness_type_forest_fire">Feu de forêt</string>
+    <string name="awareness_type_avalanches">Avalanches</string>
+    <string name="awareness_type_rain">Pluie</string>
+    <string name="awareness_type_flooding">Inondation</string>
+    <string name="awareness_type_rain_flood">Inondation pluviale</string>
+    <string name="awareness_type_marine_hazard">Risque maritime</string>
+    <string name="awareness_type_drought">Sécheresse</string>
+
+    <!-- Awareness levels -->
+    <string name="awareness_level_minor">Faible</string>
+    <string name="awareness_level_moderate">Modéré</string>
+    <string name="awareness_level_severe">Sévère</string>
+    <string name="awareness_level_extreme">Extrême</string>
+
+    <!-- Astronomy events -->
+    <string name="astronomy_sunrise">Lever du soleil</string>
+    <string name="astronomy_sunset">Coucher du soleil</string>
+    <string name="text_forecast_title">Prévisions pour les 24 prochaines heures</string>
+    <string name="forecast_title">Prévisions à long terme</string>
+
+    <!-- Country names -->
+    <string name="country_all">Tous</string>
+    <string name="country_norway">Norvège</string>
+    <string name="country_andorra">Andorre</string>
+    <string name="country_austria">Autriche</string>
+    <string name="country_belgium">Belgique</string>
+    <string name="country_bosnia_and_herzegovina">Bosnie-Herzégovine</string>
+    <string name="country_bulgaria">Bulgarie</string>
+    <string name="country_croatia">Croatie</string>
+    <string name="country_cyprus">Chypre</string>
+    <string name="country_czechia">Tchéquie</string>
+    <string name="country_denmark">Danemark</string>
+    <string name="country_estonia">Estonie</string>
+    <string name="country_finland">Finlande</string>
+    <string name="country_france">France</string>
+    <string name="country_germany">Allemagne</string>
+    <string name="country_greece">Grèce</string>
+    <string name="country_hungary">Hongrie</string>
+    <string name="country_iceland">Islande</string>
+    <string name="country_ireland">Irlande</string>
+    <string name="country_israel">Israël</string>
+    <string name="country_italy">Italie</string>
+    <string name="country_latvia">Lettonie</string>
+    <string name="country_lithuania">Lituanie</string>
+    <string name="country_luxembourg">Luxembourg</string>
+    <string name="country_malta">Malte</string>
+    <string name="country_moldova">Moldavie</string>
+    <string name="country_montenegro">Monténégro</string>
+    <string name="country_netherlands">Pays-Bas</string>
+    <string name="country_north_macedonia">Macédoine du Nord</string>
+    <string name="country_poland">Pologne</string>
+    <string name="country_portugal">Portugal</string>
+    <string name="country_romania">Roumanie</string>
+    <string name="country_serbia">Serbie</string>
+    <string name="country_slovakia">Slovaquie</string>
+    <string name="country_slovenia">Slovénie</string>
+    <string name="country_spain">Espagne</string>
+    <string name="country_sweden">Suède</string>
+    <string name="country_switzerland">Suisse</string>
+    <string name="country_ukraine">Ukraine</string>
+    <string name="country_united_kingdom">Royaume-Uni</string>
+
+    <string name="no_forecast_for_area">Aucune prévision détaillée disponible pour cette zone.</string>
+
+
+    <!-- Weather symbol display names -->
+    <string name="weather_symbol_clearsky_day">Ciel dégagé</string>
+    <string name="weather_symbol_clearsky_night">Ciel dégagé</string>
+    <string name="weather_symbol_clearsky_polartwilight">Ciel dégagé</string>
+    <string name="weather_symbol_fair_day">Beau temps</string>
+    <string name="weather_symbol_fair_night">Beau temps</string>
+    <string name="weather_symbol_fair_polartwilight">Beau temps</string>
+    <string name="weather_symbol_partlycloudy_day">Partiellement nuageux</string>
+    <string name="weather_symbol_partlycloudy_night">Partiellement nuageux</string>
+    <string name="weather_symbol_partlycloudy_polartwilight">Partiellement nuageux</string>
+    <string name="weather_symbol_cloudy">Nuageux</string>
+    <string name="weather_symbol_lightrainshowers_day">Averses légères</string>
+    <string name="weather_symbol_lightrainshowers_night">Averses légères</string>
+    <string name="weather_symbol_lightrainshowers_polartwilight">Averses légères</string>
+    <string name="weather_symbol_rainshowers_day">Averses</string>
+    <string name="weather_symbol_rainshowers_night">Averses</string>
+    <string name="weather_symbol_rainshowers_polartwilight">Averses</string>
+    <string name="weather_symbol_heavyrainshowers_day">Fortes averses</string>
+    <string name="weather_symbol_heavyrainshowers_night">Fortes averses</string>
+    <string name="weather_symbol_heavyrainshowers_polartwilight">Fortes averses</string>
+    <string name="weather_symbol_lightrainshowersandthunder_day">Averses légères et orages</string>
+    <string name="weather_symbol_lightrainshowersandthunder_night">Averses légères et orages</string>
+    <string name="weather_symbol_lightrainshowersandthunder_polartwilight">Averses légères et orages</string>
+    <string name="weather_symbol_rainshowersandthunder_day">Averses et orages</string>
+    <string name="weather_symbol_rainshowersandthunder_night">Averses et orages</string>
+    <string name="weather_symbol_rainshowersandthunder_polartwilight">Averses et orages</string>
+    <string name="weather_symbol_heavyrainshowersandthunder_day">Fortes averses et orages</string>
+    <string name="weather_symbol_heavyrainshowersandthunder_night">Fortes averses et orages</string>
+    <string name="weather_symbol_heavyrainshowersandthunder_polartwilight">Fortes averses et orages</string>
+    <string name="weather_symbol_lightsleetshowers_day">Averses de neige fondue légères</string>
+    <string name="weather_symbol_lightsleetshowers_night">Averses de neige fondue légères</string>
+    <string name="weather_symbol_lightsleetshowers_polartwilight">Averses de neige fondue légères</string>
+    <string name="weather_symbol_sleetshowers_day">Averses de neige fondue</string>
+    <string name="weather_symbol_sleetshowers_night">Averses de neige fondue</string>
+    <string name="weather_symbol_sleetshowers_polartwilight">Averses de neige fondue</string>
+    <string name="weather_symbol_heavysleetshowers_day">Fortes averses de neige fondue</string>
+    <string name="weather_symbol_heavysleetshowers_night">Fortes averses de neige fondue</string>
+    <string name="weather_symbol_heavysleetshowers_polartwilight">Fortes averses de neige fondue</string>
+    <string name="weather_symbol_lightssleetshowersandthunder_day">Averses de neige fondue légères et orages</string>
+    <string name="weather_symbol_lightssleetshowersandthunder_night">Averses de neige fondue légères et orages</string>
+    <string name="weather_symbol_lightssleetshowersandthunder_polartwilight">Averses de neige fondue légères et orages</string>
+    <string name="weather_symbol_sleetshowersandthunder_day">Averses de neige fondue et orages</string>
+    <string name="weather_symbol_sleetshowersandthunder_night">Averses de neige fondue et orages</string>
+    <string name="weather_symbol_sleetshowersandthunder_polartwilight">Averses de neige fondue et orages</string>
+    <string name="weather_symbol_heavysleetshowersandthunder_day">Fortes averses de neige fondue et orages</string>
+    <string name="weather_symbol_heavysleetshowersandthunder_night">Fortes averses de neige fondue et orages</string>
+    <string name="weather_symbol_heavysleetshowersandthunder_polartwilight">Fortes averses de neige fondue et orages</string>
+    <string name="weather_symbol_lightsnowshowers_day">Averses de neige légères</string>
+    <string name="weather_symbol_lightsnowshowers_night">Averses de neige légères</string>
+    <string name="weather_symbol_lightsnowshowers_polartwilight">Averses de neige légères</string>
+    <string name="weather_symbol_snowshowers_day">Averses de neige</string>
+    <string name="weather_symbol_snowshowers_night">Averses de neige</string>
+    <string name="weather_symbol_snowshowers_polartwilight">Averses de neige</string>
+    <string name="weather_symbol_heavysnowshowers_day">Fortes averses de neige</string>
+    <string name="weather_symbol_heavysnowshowers_night">Fortes averses de neige</string>
+    <string name="weather_symbol_heavysnowshowers_polartwilight">Fortes averses de neige</string>
+    <string name="weather_symbol_lightssnowshowersandthunder_day">Averses de neige légères et orages</string>
+    <string name="weather_symbol_lightssnowshowersandthunder_night">Averses de neige légères et orages</string>
+    <string name="weather_symbol_lightssnowshowersandthunder_polartwilight">Averses de neige légères et orages</string>
+    <string name="weather_symbol_snowshowersandthunder_day">Averses de neige et orages</string>
+    <string name="weather_symbol_snowshowersandthunder_night">Averses de neige et orages</string>
+    <string name="weather_symbol_snowshowersandthunder_polartwilight">Averses de neige et orages</string>
+    <string name="weather_symbol_heavysnowshowersandthunder_day">Fortes averses de neige et orages</string>
+    <string name="weather_symbol_heavysnowshowersandthunder_night">Fortes averses de neige et orages</string>
+    <string name="weather_symbol_heavysnowshowersandthunder_polartwilight">Fortes averses de neige et orages</string>
+    <string name="weather_symbol_lightrain">Pluie légère</string>
+    <string name="weather_symbol_rain">Pluie</string>
+    <string name="weather_symbol_heavyrain">Forte pluie</string>
+    <string name="weather_symbol_lightrainandthunder">Pluie légère et orages</string>
+    <string name="weather_symbol_rainandthunder">Pluie et orages</string>
+    <string name="weather_symbol_heavyrainandthunder">Forte pluie et orages</string>
+    <string name="weather_symbol_lightsleet">Neige fondue légère</string>
+    <string name="weather_symbol_sleet">Neige fondue</string>
+    <string name="weather_symbol_heavysleet">Forte neige fondue</string>
+    <string name="weather_symbol_lightsleetandthunder">Neige fondue légère et orages</string>
+    <string name="weather_symbol_sleetandthunder">Neige fondue et orages</string>
+    <string name="weather_symbol_heavysleetandthunder">Forte neige fondue et orages</string>
+    <string name="weather_symbol_lightsnow">Neige légère</string>
+    <string name="weather_symbol_snow">Neige</string>
+    <string name="weather_symbol_heavysnow">Forte neige</string>
+    <string name="weather_symbol_lightsnowandthunder">Neige légère et orages</string>
+    <string name="weather_symbol_snowandthunder">Neige et orages</string>
+    <string name="weather_symbol_heavysnowandthunder">Forte neige et orages</string>
+    <string name="weather_symbol_fog">Brouillard</string>
+
+    <!-- Widgets -->
+    <string name="widget_day_forecast_name">Prévisions 24 h</string>
+    <string name="widget_hourly_forecast_name">Prévisions horaires</string>
+    <string name="widget_ten_day_forecast_name">Prévisions 10 jours</string>
+    <string name="widget_alerts_name">Alertes météo</string>
+    <string name="widget_wind_map_name">Carte des vents</string>
+    <string name="widget_precipitation_map_name">Carte des précipitations</string>
+    <string name="widget_precipitation_nowcast_name">Nowcast précipitations</string>
+    <string name="default_location_name">Oslo</string>
+    <string name="last_updated">Mis à jour : %1$s</string>
+    <string name="map_detail_wind">Vitesse du vent</string>
+    <string name="map_detail_precip">Précip. maintenant</string>
+    <string name="map_detail_next_hour_precip">Précip. heure suivante</string>
+</resources>

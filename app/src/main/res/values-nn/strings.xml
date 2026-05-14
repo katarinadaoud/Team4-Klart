@@ -1,0 +1,268 @@
+<resources>
+    <string name="app_name" translatable="false">Klart</string>
+
+    <string name="now">No</string>
+
+    <!-- Navigation -->
+    <string name="nav_home">Heim</string>
+    <string name="nav_maps">Kart</string>
+    <string name="nav_profile">Profil</string>
+
+    <!-- Home screen -->
+    <string name="home_title">Vêr</string>
+    <string name="home_refresh_all">Oppdater alt</string>
+    <string name="home_high_low">H: %1$d° · L: %2$d°</string>
+    <string name="home_10_day_forecast">10-DAGARSVARSEL</string>
+    <string name="home_24_hour_forecast">24-TIMARSVARSEL</string>
+    <string name="home_precipitation_section_title">NEDBØR</string>
+    <string name="home_precipitation_title">Nedbør venta dei neste 90 minutta</string>
+    <string name="home_precipitation_no_rain">Ingen nedbør venta dei neste 90 minutta</string>
+    <string name="home_precipitation_now">No</string>
+    <string name="home_precipitation_90min">90 min</string>
+    <string name="home_precipitation_peak">Nedbør venta dei neste 90 minutta med ein topp på %.1f mm/t</string>
+    <string name="home_today">I dag</string>
+    <string name="home_wind_speed_short">%.0fm/s</string>
+    <string name="home_sunset">Solnedgang</string>
+    <string name="home_sunrise">Soloppgang</string>
+    <string name="home_summary_wind">Vind %.0f m/s</string>
+    <string name="home_summary_humidity">Luftfukt %d%%</string>
+    <string name="home_wind_map_title">VINDKART</string>
+    <string name="home_precipitation_map_title">NEDBØRSKART</string>
+    <string name="home_alert_section_title">FAREVARSEL</string>
+    <string name="home_alert_started">Starta %1$s</string>
+    <string name="home_alert_more">+%1$d fleire varsel</string>
+
+    <string name="error_with_message">Feil: %s</string>
+
+    <!-- Current weather -->
+    <string name="weather_symbol_unknown">Ukjent</string>
+
+    <!-- Alerts screen -->
+    <string name="alerts_title">Varsel</string>
+    <string name="alerts_empty_state">Ingen aktive varsel</string>
+
+    <!-- Alert detail sections -->
+    <string name="alert_section_impacts">Konsekvensar</string>
+    <string name="alert_section_instructions">Tilrådde tiltak</string>
+    <string name="alert_section_description">Skildring</string>
+    <string name="alert_section_areas">Område</string>
+
+    <!-- Place weather card -->
+    <string name="place_unknown">Ukjend stad</string>
+    <string name="place_weather_loading">Hentar vêret…</string>
+    <string name="weather_label_temperature">Temperatur</string>
+    <string name="weather_label_wind">Vind</string>
+    <string name="weather_label_humidity">Luftfukt</string>
+    <string name="format_temperature_celsius">%.0f°C</string>
+    <string name="format_temperature_degrees">%.0f°</string>
+    <string name="format_wind_speed">%.0f m/s</string>
+    <string name="format_humidity_percent">%.0f%%</string>
+
+    <!-- Search -->
+    <string name="search_placeholder">Søk</string>
+    <string name="map_search_placeholder">Søk etter ein stad…</string>
+
+    <!-- Content descriptions -->
+    <string name="cd_close">Lukk</string>
+    <string name="cd_clear_search">Tøm</string>
+    <string name="cd_search_locations">Søk etter stader</string>
+    <string name="cd_my_location">Min posisjon</string>
+    <string name="cd_pause">Pause</string>
+    <string name="cd_play">Spel</string>
+    <string name="cd_select_country">Vel land</string>
+    <string name="cd_navbar_icon">%s-ikon</string>
+
+    <!-- Accessibility (TalkBack) descriptions for HomeScreen cards -->
+    <string name="cd_hourly_now">No, %1$d grader, %2$s</string>
+    <string name="cd_hourly_hour">Klokka %1$s, %2$d grader, %3$s</string>
+    <string name="cd_sunrise_at">Soloppgang klokka %1$s</string>
+    <string name="cd_sunset_at">Solnedgang klokka %1$s</string>
+    <string name="cd_daily_forecast">%1$s, lågaste %2$d, høgaste %3$d grader, vind %4$.0f meter per sekund, %5$s</string>
+    <string name="cd_daily_forecast_no_wind">%1$s, lågaste %2$d, høgaste %3$d grader, %4$s</string>
+
+    <!-- Query states (shared) -->
+    <string name="state_loading">Lastar</string>
+    <string name="state_error">Feil</string>
+
+    <!-- Coordinates (DemoWidget2) -->
+    <string name="label_latitude">Breiddegrad: %.6f°</string>
+    <string name="label_longitude">Lengdegrad: %.6f°</string>
+
+    <!-- Map layers -->
+    <string name="map_layer_precipitation">Nedbør</string>
+    <string name="map_layer_temperature">Temperatur</string>
+    <string name="map_layer_wind">Vind</string>
+    <string name="map_layer_alerts">Varsel</string>
+
+    <!-- Awareness types (hazard categories) -->
+    <string name="awareness_type_wind">Vind</string>
+    <string name="awareness_type_snow_ice">Snø eller is</string>
+    <string name="awareness_type_thunderstorm">Torevêr</string>
+    <string name="awareness_type_fog">Skodde</string>
+    <string name="awareness_type_high_temperature">Høg temperatur</string>
+    <string name="awareness_type_low_temperature">Låg temperatur</string>
+    <string name="awareness_type_coastal_event">Kysthending</string>
+    <string name="awareness_type_forest_fire">Skogbrann</string>
+    <string name="awareness_type_avalanches">Snøskred</string>
+    <string name="awareness_type_rain">Regn</string>
+    <string name="awareness_type_flooding">Flaum</string>
+    <string name="awareness_type_rain_flood">Regnflaum</string>
+    <string name="awareness_type_marine_hazard">Maritim fare</string>
+    <string name="awareness_type_drought">Tørke</string>
+
+    <!-- Awareness levels -->
+    <string name="awareness_level_minor">Liten</string>
+    <string name="awareness_level_moderate">Moderat</string>
+    <string name="awareness_level_severe">Alvorleg</string>
+    <string name="awareness_level_extreme">Ekstrem</string>
+
+    <!-- Astronomy events -->
+    <string name="astronomy_sunrise">Soloppgang</string>
+    <string name="astronomy_sunset">Solnedgang</string>
+    <string name="text_forecast_title">Varsel for dei neste 24 timane</string>
+    <string name="forecast_title">Langtidsvarsel</string>
+
+    <!-- Country names -->
+    <string name="country_all">Alle</string>
+    <string name="country_norway">Noreg</string>
+    <string name="country_andorra">Andorra</string>
+    <string name="country_austria">Austerrike</string>
+    <string name="country_belgium">Belgia</string>
+    <string name="country_bosnia_and_herzegovina">Bosnia-Hercegovina</string>
+    <string name="country_bulgaria">Bulgaria</string>
+    <string name="country_croatia">Kroatia</string>
+    <string name="country_cyprus">Kypros</string>
+    <string name="country_czechia">Tsjekkia</string>
+    <string name="country_denmark">Danmark</string>
+    <string name="country_estonia">Estland</string>
+    <string name="country_finland">Finland</string>
+    <string name="country_france">Frankrike</string>
+    <string name="country_germany">Tyskland</string>
+    <string name="country_greece">Hellas</string>
+    <string name="country_hungary">Ungarn</string>
+    <string name="country_iceland">Island</string>
+    <string name="country_ireland">Irland</string>
+    <string name="country_israel">Israel</string>
+    <string name="country_italy">Italia</string>
+    <string name="country_latvia">Latvia</string>
+    <string name="country_lithuania">Litauen</string>
+    <string name="country_luxembourg">Luxembourg</string>
+    <string name="country_malta">Malta</string>
+    <string name="country_moldova">Moldova</string>
+    <string name="country_montenegro">Montenegro</string>
+    <string name="country_netherlands">Nederland</string>
+    <string name="country_north_macedonia">Nord-Makedonia</string>
+    <string name="country_poland">Polen</string>
+    <string name="country_portugal">Portugal</string>
+    <string name="country_romania">Romania</string>
+    <string name="country_serbia">Serbia</string>
+    <string name="country_slovakia">Slovakia</string>
+    <string name="country_slovenia">Slovenia</string>
+    <string name="country_spain">Spania</string>
+    <string name="country_sweden">Sverige</string>
+    <string name="country_switzerland">Sveits</string>
+    <string name="country_ukraine">Ukraina</string>
+    <string name="country_united_kingdom">Storbritannia</string>
+
+    <string name="no_forecast_for_area">Ikkje noko detaljert varsel tilgjengeleg for dette området.</string>
+
+
+    <!-- Weather symbol display names -->
+    <string name="weather_symbol_clearsky_day">Klårvêr</string>
+    <string name="weather_symbol_clearsky_night">Klårvêr</string>
+    <string name="weather_symbol_clearsky_polartwilight">Klårvêr</string>
+    <string name="weather_symbol_fair_day">Lettskya</string>
+    <string name="weather_symbol_fair_night">Lettskya</string>
+    <string name="weather_symbol_fair_polartwilight">Lettskya</string>
+    <string name="weather_symbol_partlycloudy_day">Delvis skya</string>
+    <string name="weather_symbol_partlycloudy_night">Delvis skya</string>
+    <string name="weather_symbol_partlycloudy_polartwilight">Delvis skya</string>
+    <string name="weather_symbol_cloudy">Skya</string>
+    <string name="weather_symbol_lightrainshowers_day">Lette regnbyger</string>
+    <string name="weather_symbol_lightrainshowers_night">Lette regnbyger</string>
+    <string name="weather_symbol_lightrainshowers_polartwilight">Lette regnbyger</string>
+    <string name="weather_symbol_rainshowers_day">Regnbyger</string>
+    <string name="weather_symbol_rainshowers_night">Regnbyger</string>
+    <string name="weather_symbol_rainshowers_polartwilight">Regnbyger</string>
+    <string name="weather_symbol_heavyrainshowers_day">Kraftige regnbyger</string>
+    <string name="weather_symbol_heavyrainshowers_night">Kraftige regnbyger</string>
+    <string name="weather_symbol_heavyrainshowers_polartwilight">Kraftige regnbyger</string>
+    <string name="weather_symbol_lightrainshowersandthunder_day">Lette regnbyger og tore</string>
+    <string name="weather_symbol_lightrainshowersandthunder_night">Lette regnbyger og tore</string>
+    <string name="weather_symbol_lightrainshowersandthunder_polartwilight">Lette regnbyger og tore</string>
+    <string name="weather_symbol_rainshowersandthunder_day">Regnbyger og tore</string>
+    <string name="weather_symbol_rainshowersandthunder_night">Regnbyger og tore</string>
+    <string name="weather_symbol_rainshowersandthunder_polartwilight">Regnbyger og tore</string>
+    <string name="weather_symbol_heavyrainshowersandthunder_day">Kraftige regnbyger og tore</string>
+    <string name="weather_symbol_heavyrainshowersandthunder_night">Kraftige regnbyger og tore</string>
+    <string name="weather_symbol_heavyrainshowersandthunder_polartwilight">Kraftige regnbyger og tore</string>
+    <string name="weather_symbol_lightsleetshowers_day">Lette sluddbyger</string>
+    <string name="weather_symbol_lightsleetshowers_night">Lette sluddbyger</string>
+    <string name="weather_symbol_lightsleetshowers_polartwilight">Lette sluddbyger</string>
+    <string name="weather_symbol_sleetshowers_day">Sluddbyger</string>
+    <string name="weather_symbol_sleetshowers_night">Sluddbyger</string>
+    <string name="weather_symbol_sleetshowers_polartwilight">Sluddbyger</string>
+    <string name="weather_symbol_heavysleetshowers_day">Kraftige sluddbyger</string>
+    <string name="weather_symbol_heavysleetshowers_night">Kraftige sluddbyger</string>
+    <string name="weather_symbol_heavysleetshowers_polartwilight">Kraftige sluddbyger</string>
+    <string name="weather_symbol_lightssleetshowersandthunder_day">Lette sluddbyger og tore</string>
+    <string name="weather_symbol_lightssleetshowersandthunder_night">Lette sluddbyger og tore</string>
+    <string name="weather_symbol_lightssleetshowersandthunder_polartwilight">Lette sluddbyger og tore</string>
+    <string name="weather_symbol_sleetshowersandthunder_day">Sluddbyger og tore</string>
+    <string name="weather_symbol_sleetshowersandthunder_night">Sluddbyger og tore</string>
+    <string name="weather_symbol_sleetshowersandthunder_polartwilight">Sluddbyger og tore</string>
+    <string name="weather_symbol_heavysleetshowersandthunder_day">Kraftige sluddbyger og tore</string>
+    <string name="weather_symbol_heavysleetshowersandthunder_night">Kraftige sluddbyger og tore</string>
+    <string name="weather_symbol_heavysleetshowersandthunder_polartwilight">Kraftige sluddbyger og tore</string>
+    <string name="weather_symbol_lightsnowshowers_day">Lette snøbyger</string>
+    <string name="weather_symbol_lightsnowshowers_night">Lette snøbyger</string>
+    <string name="weather_symbol_lightsnowshowers_polartwilight">Lette snøbyger</string>
+    <string name="weather_symbol_snowshowers_day">Snøbyger</string>
+    <string name="weather_symbol_snowshowers_night">Snøbyger</string>
+    <string name="weather_symbol_snowshowers_polartwilight">Snøbyger</string>
+    <string name="weather_symbol_heavysnowshowers_day">Kraftige snøbyger</string>
+    <string name="weather_symbol_heavysnowshowers_night">Kraftige snøbyger</string>
+    <string name="weather_symbol_heavysnowshowers_polartwilight">Kraftige snøbyger</string>
+    <string name="weather_symbol_lightssnowshowersandthunder_day">Lette snøbyger og tore</string>
+    <string name="weather_symbol_lightssnowshowersandthunder_night">Lette snøbyger og tore</string>
+    <string name="weather_symbol_lightssnowshowersandthunder_polartwilight">Lette snøbyger og tore</string>
+    <string name="weather_symbol_snowshowersandthunder_day">Snøbyger og tore</string>
+    <string name="weather_symbol_snowshowersandthunder_night">Snøbyger og tore</string>
+    <string name="weather_symbol_snowshowersandthunder_polartwilight">Snøbyger og tore</string>
+    <string name="weather_symbol_heavysnowshowersandthunder_day">Kraftige snøbyger og tore</string>
+    <string name="weather_symbol_heavysnowshowersandthunder_night">Kraftige snøbyger og tore</string>
+    <string name="weather_symbol_heavysnowshowersandthunder_polartwilight">Kraftige snøbyger og tore</string>
+    <string name="weather_symbol_lightrain">Lett regn</string>
+    <string name="weather_symbol_rain">Regn</string>
+    <string name="weather_symbol_heavyrain">Kraftig regn</string>
+    <string name="weather_symbol_lightrainandthunder">Lett regn og tore</string>
+    <string name="weather_symbol_rainandthunder">Regn og tore</string>
+    <string name="weather_symbol_heavyrainandthunder">Kraftig regn og tore</string>
+    <string name="weather_symbol_lightsleet">Lett sludd</string>
+    <string name="weather_symbol_sleet">Sludd</string>
+    <string name="weather_symbol_heavysleet">Kraftig sludd</string>
+    <string name="weather_symbol_lightsleetandthunder">Lett sludd og tore</string>
+    <string name="weather_symbol_sleetandthunder">Sludd og tore</string>
+    <string name="weather_symbol_heavysleetandthunder">Kraftig sludd og tore</string>
+    <string name="weather_symbol_lightsnow">Lett snø</string>
+    <string name="weather_symbol_snow">Snø</string>
+    <string name="weather_symbol_heavysnow">Kraftig snø</string>
+    <string name="weather_symbol_lightsnowandthunder">Lett snø og tore</string>
+    <string name="weather_symbol_snowandthunder">Snø og tore</string>
+    <string name="weather_symbol_heavysnowandthunder">Kraftig snø og tore</string>
+    <string name="weather_symbol_fog">Skodde</string>
+
+    <!-- Widgets -->
+    <string name="widget_day_forecast_name">24-timarsvarsel</string>
+    <string name="widget_hourly_forecast_name">Timesvarsel</string>
+    <string name="widget_ten_day_forecast_name">10-dagarsvarsel</string>
+    <string name="widget_alerts_name">Vêrvarsel</string>
+    <string name="widget_wind_map_name">Vindkart</string>
+    <string name="widget_precipitation_map_name">Nedbørskart</string>
+    <string name="widget_precipitation_nowcast_name">Nedbør neste 90 min</string>
+    <string name="default_location_name">Oslo</string>
+    <string name="last_updated">Oppdatert: %1$s</string>
+    <string name="map_detail_wind">Vindstyrke</string>
+    <string name="map_detail_precip">Nedbør no</string>
+    <string name="map_detail_next_hour_precip">Nedbør neste time</string>
+</resources>

@@ -83,7 +83,7 @@ fun PrecipitationNowcastWidgetContent(
                 )
             }
 
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(12.dp))
 
             Box(
                 modifier = Modifier
