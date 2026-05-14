@@ -1,8 +1,11 @@
 package no.uio.ifi.in2000.team4.data.weather.repository
 
+import androidx.collection.objectIntMap
+import io.mockk.mockk
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import no.uio.ifi.in2000.team4.core.model.Coordinates
+import no.uio.ifi.in2000.team4.data.location.LocationRepository
 import no.uio.ifi.in2000.team4.data.weather.datasource.FakeWeatherDatasource
 import no.uio.ifi.in2000.team4.data.weather.model.SunMovement
 import no.uio.ifi.in2000.team4.data.weather.model.TextForecast
@@ -13,34 +16,24 @@ import kotlin.test.DefaultAsserter.assertNotNull
 
 class ForecastRepositoryTest {
     private lateinit var fakeDatasource: FakeWeatherDatasource
+    private lateinit var mockTextRepo: TextForecastRepository
+    private lateinit var mockSunriseRepo: SunriseRepository
+    private lateinit var mockLocationRepo: LocationRepository
     private lateinit var repository: ForecastRepository
 
     @Before
     fun setup() {
         fakeDatasource = FakeWeatherDatasource()
 
-        val dummyTextRepo = object : TextForecastRepository {
-            override suspend fun getForecastForNext24Hours(
-                location: Coordinates,
-                referenceTime: Instant
-            ): List<TextForecast> = emptyList()
-        }
-
-        val dummySunriseRepo = object : SunriseRepository {
-            override suspend fun getSunMovement(coordinates: Coordinates): SunMovement {
-                throw NotImplementedError("Not implemented for this test")
-            }
-
-            override suspend fun getSunEventsFor24Hours(
-                coordinates: Coordinates,
-                referenceTime: Instant
-            ): List<SunEvent> = emptyList()
-        }
+        mockTextRepo = mockk()
+        mockSunriseRepo = mockk()
+        mockLocationRepo = mockk()
 
         repository = ForecastRepository(
             weatherDatasource = fakeDatasource,
-            textForecastRepository = dummyTextRepo,
-            sunriseRepository = dummySunriseRepo
+            textForecastRepository = mockTextRepo,
+            sunriseRepository = mockSunriseRepo, // TODO: Include Sunrise test in this file, and replace Sunrise repo
+            locationRepository = mockLocationRepo
         )
     }
 
