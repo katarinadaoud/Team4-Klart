@@ -11,7 +11,7 @@ import org.junit.Test
 class LocationRepositoryTest {
     @Test
     fun repository_returnsFirstResult() = runTest {
-        val repository = LocationRepository(FakePhotonDatasource())
+        val repository = GeocodingRepository(FakePhotonDatasource())
 
         val result = repository.reverseGeocode(Coordinates(0.0, 1.0))
         println(result)
@@ -20,7 +20,7 @@ class LocationRepositoryTest {
 
     @Test
     fun repository_returnsNullOnNoResults() = runTest {
-        val repository = LocationRepository(FakePhotonDatasource())
+        val repository = GeocodingRepository(FakePhotonDatasource())
 
         val result = repository.reverseGeocode(Coordinates(0.0, 2.0))
         assert(result == null)

@@ -5,14 +5,14 @@ import no.uio.ifi.in2000.team4.data.geocoding.dto.PhotonFeatureDto
 import no.uio.ifi.in2000.team4.data.geocoding.models.Place
 import javax.inject.Inject
 
-interface LocationRepositoryInterface {
+interface GeocodingRepositoryInterface {
     suspend fun searchLocations(location: String): List<Place>
     suspend fun reverseGeocode(location: Coordinates): Place?
 }
 
-class LocationRepository @Inject constructor(
+class GeocodingRepository @Inject constructor(
     private val photonDatasource: PhotonDatasourceInterface
-) : LocationRepositoryInterface {
+) : GeocodingRepositoryInterface {
     override suspend fun searchLocations(location: String): List<Place> {
         val photonResponses = photonDatasource.searchAddress(location)
 

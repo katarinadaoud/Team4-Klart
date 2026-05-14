@@ -9,7 +9,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import no.uio.ifi.in2000.team4.data.geocoding.LocationRepositoryInterface
+import no.uio.ifi.in2000.team4.data.geocoding.GeocodingRepositoryInterface
 import no.uio.ifi.in2000.team4.data.geocoding.models.Place
 import no.uio.ifi.in2000.team4.data.query.Query
 import no.uio.ifi.in2000.team4.data.query.QueryState
@@ -24,7 +24,7 @@ data class PlaceSearchState(
 
 @HiltViewModel
 class PlaceSearchModalViewModel @Inject constructor(
-    private val locationRepository: LocationRepositoryInterface
+    private val locationRepository: GeocodingRepositoryInterface
 ) : ViewModel() {
     private val _state = MutableStateFlow(PlaceSearchState())
     val state: StateFlow<PlaceSearchState> = _state.asStateFlow()

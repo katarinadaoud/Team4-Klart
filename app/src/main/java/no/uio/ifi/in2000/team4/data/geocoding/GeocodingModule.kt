@@ -15,6 +15,6 @@ abstract class GeocodingModule {
 
     @Binds
     abstract fun bindLocationRepository(
-        impl: LocationRepository
-    ): LocationRepositoryInterface
+        impl: GeocodingRepository
+    ): GeocodingRepositoryInterface
 }
