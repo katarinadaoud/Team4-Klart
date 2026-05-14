@@ -55,7 +55,7 @@ data class MapUiState(
     val tapCoordinates: Coordinates? = null,
     val tapDetail: LocationDetail = LocationDetail(
         place = QueryState.Loading,
-        nowcast = QueryState.Loading,
+        tenDay = QueryState.Loading,
     ),
 ) {
     val currentTime: String?
@@ -130,7 +130,10 @@ class MapScreenViewModel @Inject constructor(
 
     fun onMapTap(coordinates: Coordinates) {
         detailJob?.cancel()
-        val loading = LocationDetail(place = QueryState.Loading, nowcast = QueryState.Loading)
+        val loading = LocationDetail(
+            place = QueryState.Loading,
+            tenDay = QueryState.Loading,
+        )
         _uiState.update {
             it.copy(tapCoordinates = coordinates, tapDetail = loading)
         }
@@ -144,7 +147,10 @@ class MapScreenViewModel @Inject constructor(
 
     fun dismissTap() {
         detailJob?.cancel()
-        val loading = LocationDetail(place = QueryState.Loading, nowcast = QueryState.Loading)
+        val loading = LocationDetail(
+            place = QueryState.Loading,
+            tenDay = QueryState.Loading,
+        )
         _uiState.update { it.copy(tapCoordinates = null, tapDetail = loading) }
     }
 

@@ -161,7 +161,7 @@ fun WeatherMapView(
             val target = CameraPosition.Builder()
                 .target(tapCoordinates.toLatLng())
                 .zoom(11.0)
-                .padding(0.0, 0.0, 0.0, 425.0)
+                .padding(0.0, 0.0, 0.0, 1100.0)
                 .build()
 
             map.animateCamera(CameraUpdateFactory.newCameraPosition(target), 300)
