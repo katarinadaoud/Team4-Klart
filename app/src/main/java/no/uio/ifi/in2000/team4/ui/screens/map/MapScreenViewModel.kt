@@ -14,12 +14,12 @@ import kotlinx.coroutines.launch
 import no.uio.ifi.in2000.team4.R
 import dagger.hilt.android.lifecycle.HiltViewModel
 import no.uio.ifi.in2000.team4.data.alerts.AlertsRepository
-import no.uio.ifi.in2000.team4.data.alerts.models.dtos.Alerts
-import no.uio.ifi.in2000.team4.data.alerts.models.dtos.WeatherAlert
+import no.uio.ifi.in2000.team4.data.alerts.dtos.Alerts
+import no.uio.ifi.in2000.team4.data.alerts.dtos.WeatherAlert
 import no.uio.ifi.in2000.team4.data.location.LocationRepository
 import no.uio.ifi.in2000.team4.data.query.QueryState
-import no.uio.ifi.in2000.team4.data.weather.datasource.WeatherAnimation
-import no.uio.ifi.in2000.team4.data.weather.datasource.WeatherShaderDatasource
+import no.uio.ifi.in2000.team4.data.map.WeatherAnimation
+import no.uio.ifi.in2000.team4.data.map.MapShaderDatasource
 import no.uio.ifi.in2000.team4.data.weather.useCase.GetLocationDetailUseCase
 import no.uio.ifi.in2000.team4.data.weather.useCase.LocationDetail
 import no.uio.ifi.in2000.team4.core.model.Coordinates
@@ -38,7 +38,7 @@ enum class MapLayer(@StringRes val labelRes: Int) {
     PRECIPITATION(R.string.map_layer_precipitation),
     TEMPERATURE(R.string.map_layer_temperature),
     WIND(R.string.map_layer_wind),
-    FAREVARSLER(R.string.map_layer_alerts),
+    ALERTS(R.string.map_layer_alerts),
 }
 
 data class MapUiState(
@@ -66,14 +66,14 @@ data class MapUiState(
         }
 
     val showAlerts: Boolean
-        get() = activeLayer == MapLayer.FAREVARSLER
+        get() = activeLayer == MapLayer.ALERTS
 
     val wmsLayer: WmsLayer?
         get() = when (activeLayer) {
             MapLayer.PRECIPITATION -> WmsLayer.PRECIPITATION
             MapLayer.TEMPERATURE -> WmsLayer.TEMPERATURE
             MapLayer.WIND -> WmsLayer.WIND
-            MapLayer.FAREVARSLER -> null
+            MapLayer.ALERTS -> null
         }
 }
 
@@ -82,6 +82,7 @@ class MapScreenViewModel @Inject constructor(
     private val alertsRepository: AlertsRepository,
     private val locationRepository: LocationRepository,
     private val getLocationDetail: GetLocationDetailUseCase,
+    private val mapShaderDatasource: MapShaderDatasource
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(MapUiState())
@@ -160,7 +161,7 @@ class MapScreenViewModel @Inject constructor(
 
         textureJob = viewModelScope.launch {
             try {
-                val animation = WeatherShaderDatasource.fetch("precipitation")
+                val animation = mapShaderDatasource.fetch("precipitation")
                 val frameTimes = animation.frames.map { it.time }
                 _uiState.update {
                     it.copy(

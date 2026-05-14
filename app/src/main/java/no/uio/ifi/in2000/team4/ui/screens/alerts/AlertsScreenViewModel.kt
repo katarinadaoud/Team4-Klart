@@ -2,6 +2,7 @@ package no.uio.ifi.in2000.team4.ui.screens.alerts
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -10,12 +11,15 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import no.uio.ifi.in2000.team4.data.alerts.AlertsRepository
 import no.uio.ifi.in2000.team4.data.alerts.models.CountryCode
-import no.uio.ifi.in2000.team4.data.alerts.models.dtos.WeatherAlert
+import no.uio.ifi.in2000.team4.data.alerts.dtos.WeatherAlert
 import no.uio.ifi.in2000.team4.data.query.Query
 import no.uio.ifi.in2000.team4.data.query.QueryState
+import javax.inject.Inject
 
-class AlertsScreenViewModel : ViewModel() {
-    private val alertsRepository = AlertsRepository()
+@HiltViewModel
+class AlertsScreenViewModel @Inject constructor(
+    private val alertsRepository: AlertsRepository
+) : ViewModel() {
 
     private val _selectedCountry = MutableStateFlow(CountryCode.ALL)
     val selectedCountry: StateFlow<CountryCode> = _selectedCountry.asStateFlow()

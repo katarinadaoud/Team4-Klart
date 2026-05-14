@@ -35,7 +35,7 @@ class PrecipitationNowcastViewModel @Inject constructor(
                             state.data.precipitationNext90Minutes.map { p ->
                                 PrecipitationPoint(
                                     time = p.time,
-                                    rate = p.measurement.amount ?: 0.0,
+                                    rate = p.rate,
                                 )
                             }
                         } else {

@@ -7,12 +7,13 @@ data class Measurement(
     val amount: Double?,
     val unit: WeatherUnitDto? // Should this be own WeatherUnit class? Perhaps too much duplicate code?
 )
+
 data class Nowcast(
     val altitude: Double?,
     val updatedAt: Instant,
     val nextHour: NextHour,
     val currentCondition: CurrentCondition,
-    val precipitationNext90Minutes: List<NowcastPrecipitation>
+    val precipitationNext90Minutes: List<PrecipitationPoint>
 )
 
 data class NextHour(
@@ -20,9 +21,9 @@ data class NextHour(
     val precipitation: Measurement
 )
 
-data class NowcastPrecipitation(
+data class PrecipitationPoint(
     val time: Instant,
-    val measurement: Measurement
+    val rate: Double
 )
 
 data class CurrentCondition(

@@ -1,4 +1,4 @@
-package no.uio.ifi.in2000.team4.data.alerts.models.dtos
+package no.uio.ifi.in2000.team4.data.alerts.dtos
 
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable

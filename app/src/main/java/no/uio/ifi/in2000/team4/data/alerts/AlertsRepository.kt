@@ -1,16 +1,17 @@
 package no.uio.ifi.in2000.team4.data.alerts
 
 import no.uio.ifi.in2000.team4.core.model.Coordinates
-import no.uio.ifi.in2000.team4.data.alerts.models.dtos.Alerts
-import no.uio.ifi.in2000.team4.data.alerts.models.dtos.WeatherAlert
+import no.uio.ifi.in2000.team4.data.alerts.dtos.Alerts
+import no.uio.ifi.in2000.team4.data.alerts.dtos.WeatherAlert
 import org.maplibre.geojson.MultiPolygon
 import org.maplibre.geojson.Point
 import org.maplibre.geojson.Polygon
 import org.maplibre.turf.TurfJoins
 import javax.inject.Inject
 
-class AlertsRepository @Inject constructor() {
-    private val klartDatasource = KlartDatasource()
+class AlertsRepository @Inject constructor(
+    private val klartDatasource: KlartDatasource
+) {
 
     suspend fun getAlerts(): Alerts {
         return klartDatasource.getAlerts()

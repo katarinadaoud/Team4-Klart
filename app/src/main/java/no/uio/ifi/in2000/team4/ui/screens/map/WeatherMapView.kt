@@ -205,7 +205,7 @@ fun WeatherMapView(
                     replaceWeatherLayer(style, wmsLayer!!, null)
                     removeAlertsLayer(style)
                 }
-                MapLayer.FAREVARSLER -> {
+                MapLayer.ALERTS -> {
                     removeWeatherLayer(style)
                     if (alertsGeoJson != null) {
                         updateAlertsLayer(style, alertsGeoJson)

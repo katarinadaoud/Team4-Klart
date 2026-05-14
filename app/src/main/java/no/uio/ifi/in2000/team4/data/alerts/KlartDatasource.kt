@@ -6,10 +6,12 @@ import io.ktor.client.plugins.ServerResponseException
 import io.ktor.client.request.get
 import io.ktor.http.HttpStatusCode
 import kotlinx.serialization.ExperimentalSerializationApi
-import no.uio.ifi.in2000.team4.data.alerts.models.dtos.Alerts
-import no.uio.ifi.in2000.team4.data.network.KtorClient
+import no.uio.ifi.in2000.team4.data.alerts.dtos.Alerts
+import javax.inject.Inject
 
-class KlartDatasource(val client: HttpClient = KtorClient.client) {
+class KlartDatasource @Inject constructor(
+    private val client: HttpClient
+) {
     @OptIn(ExperimentalSerializationApi::class)
     suspend fun getAlerts(): Alerts {
         val response = client.get("https://api.klrt.no/v1/alerts/aggregated")
