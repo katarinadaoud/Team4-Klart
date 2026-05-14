@@ -38,7 +38,7 @@ enum class MapLayer(@StringRes val labelRes: Int) {
     PRECIPITATION(R.string.map_layer_precipitation),
     TEMPERATURE(R.string.map_layer_temperature),
     WIND(R.string.map_layer_wind),
-    FAREVARSLER(R.string.map_layer_alerts), // TODO: This enum should perhaps be in english?
+    ALERTS(R.string.map_layer_alerts),
 }
 
 data class MapUiState(
@@ -66,14 +66,14 @@ data class MapUiState(
         }
 
     val showAlerts: Boolean
-        get() = activeLayer == MapLayer.FAREVARSLER
+        get() = activeLayer == MapLayer.ALERTS
 
     val wmsLayer: WmsLayer?
         get() = when (activeLayer) {
             MapLayer.PRECIPITATION -> WmsLayer.PRECIPITATION
             MapLayer.TEMPERATURE -> WmsLayer.TEMPERATURE
             MapLayer.WIND -> WmsLayer.WIND
-            MapLayer.FAREVARSLER -> null
+            MapLayer.ALERTS -> null
         }
 }
 
