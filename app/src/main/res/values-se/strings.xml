@@ -29,6 +29,7 @@
     <string name="home_wind_map_title">BIEGGAKÁRTTA</string>
     <string name="home_precipitation_map_title">ARVEKÁRTTA</string>
     <string name="home_alert_section_title">DÁLKEVÁRRUDUS</string>
+    <string name="home_uv_index">UV-INDEKSA</string>
     <string name="home_alert_started">Álggii %1$s</string>
     <string name="home_alert_more">+%1$d eará várrudusa</string>
 
@@ -42,6 +43,7 @@
     <string name="alerts_empty_state">Eai gávdno aktiivvalaš várrudusat</string>
 
     <!-- Alert detail sections -->
+    <string name="alert_section_valid">Stárta &amp; Loahppa</string>
     <string name="alert_section_impacts">Váikkuhusat</string>
     <string name="alert_section_instructions">Ávžžuhuvvon doaibmabijut</string>
     <string name="alert_section_description">Válddahallan</string>
@@ -260,9 +262,13 @@
     <string name="widget_wind_map_name">Bieggakártta</string>
     <string name="widget_precipitation_map_name">Arvekártta</string>
     <string name="widget_precipitation_nowcast_name">Arvi vurdojuvvo boahtte 90 minuhta sisa</string>
+    <string name="widget_uv_name">UV-Indeaksa</string>
     <string name="default_location_name">Oslo suohkan</string>
     <string name="last_updated">Ođastuvvon: %1$s</string>
     <string name="map_detail_wind">Biegganaškkihit</string>
     <string name="map_detail_precip">Arvi dál</string>
     <string name="map_detail_next_hour_precip">Arvi boahtte diimmus</string>
+    <string name="alert_section_issuer">" Almmuheaddji"</string>
+    <string name="meteoalarm_via">bokte EUMETNET – MeteoAlarm</string>
+    <string name="alert_section_title">Ámmátnamma</string>
 </resources>
