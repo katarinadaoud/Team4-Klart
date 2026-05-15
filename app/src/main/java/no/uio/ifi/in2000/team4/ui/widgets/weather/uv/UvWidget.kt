@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -56,20 +57,14 @@ fun UvWidget(
     val viewModel: UvWidgetViewModel = hiltViewModelScoped(key)
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
-    val measurement = (uiState.query as? QueryState.Success)?.data
-    if (measurement == null) {
-        Box(modifier = modifier.size(0.dp))
-        return
-    }
-
     WidgetFrame(modifier = modifier) {
-        UvWidgetContent(measurement = measurement)
+        UvWidgetContent(measurementState = uiState.query)
     }
 }
 
 @Composable
 fun UvWidgetContent(
-    measurement: UvMeasurement,
+    measurementState: QueryState<UvMeasurement?>,
     modifier: Modifier = Modifier,
 ) {
     Column(
@@ -100,34 +95,57 @@ fun UvWidgetContent(
                 )
             }
 
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .semantics(mergeDescendants = true, {}),
-                verticalArrangement = Arrangement.spacedBy(-8.dp),
-            ) {
-                Text(
-                    text = "%.1f".format(measurement.uvi),
-                    style = MaterialTheme.typography.displayLarge.copy(
-                        fontSize = 64.sp,
-                        letterSpacing = 3.sp,
-                    ),
-                    color = AppTheme.weather.onCard,
+            when (val result = measurementState) {
+                is QueryState.Success -> {
+                    if(result.data == null) {
+                        return
+                    }
+
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .semantics(mergeDescendants = true, {}),
+                        verticalArrangement = Arrangement.spacedBy(-8.dp),
+                    ) {
+                        Text(
+                            text = "%.1f".format(result.data.uvi),
+                            style = MaterialTheme.typography.displayLarge.copy(
+                                fontSize = 64.sp,
+                                letterSpacing = 3.sp,
+                            ),
+                            color = AppTheme.weather.onCard,
+                        )
+                        Text(
+                            text = stringResource(result.data.level.labelRes),
+                            style = MaterialTheme.typography.titleMedium,
+                            color = AppTheme.weather.onCard,
+                            modifier = Modifier.padding(start = 4.dp)
+                        )
+                    }
+                }
+                is QueryState.Error -> Text(
+                    stringResource(R.string.error_with_message, result.exception.message ?: ""),
+                    color = MaterialTheme.colorScheme.error
                 )
-                Text(
-                    text = stringResource(measurement.level.labelRes),
-                    style = MaterialTheme.typography.titleMedium,
-                    color = AppTheme.weather.onCard,
-                    modifier = Modifier.padding(start = 4.dp)
+                is QueryState.Loading -> Box(
+                    modifier = Modifier
+                        .padding(top = 4.dp)
+                        .clip(RoundedCornerShape(12.dp))
+                        .background(AppTheme.weather.onCardBackground)
+                        .fillMaxWidth()
+                        .height(80.dp)
                 )
             }
         }
+
+        val uvi = if(measurementState is QueryState.Success)
+            measurementState.data?.uvi ?: 0.0 else 0.0
 
         Column(
             modifier = Modifier.fillMaxWidth(),
             verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
-            UvIntensityBar(uvi = measurement.uvi)
+            UvIntensityBar(uvi = uvi)
         }
     }
 }
