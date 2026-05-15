@@ -1,3 +1,10 @@
+# Klart Backend
+
+## Documentation
+You can view the API documentation at [https://api.klrt.no/docs](https://api.klrt.no/docs)
+
+## Development
+
 ```txt
 npm install
 npm run dev
