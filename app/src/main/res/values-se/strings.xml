@@ -271,4 +271,31 @@
     <string name="alert_section_issuer">" Almmuheaddji"</string>
     <string name="meteoalarm_via">bokte EUMETNET – MeteoAlarm</string>
     <string name="alert_section_title">Ámmátnamma</string>
+
+    <!-- Profile screen -->
+    <string name="profile_title">Profiila</string>
+    <string name="profile_language_title">Giella</string>
+    <string name="profile_language_description">Giella mii geavahuvvo appa lavttas.</string>
+    <string name="profile_theme_title">Tema</string>
+    <string name="profile_theme_description">Vállje appa tema.</string>
+    <string name="profile_temperature_title">Temperatuvra</string>
+    <string name="profile_temperature_description">Vállje ovttadaga mii geavahuvvo dálkedieđusiin ja widgehiin.</string>
+    <string name="profile_temperature_celsius">°C</string>
+    <string name="profile_temperature_fahrenheit">°F</string>
+    <string name="profile_collaboration_title">Ovttasráđiid</string>
+    <string name="profile_collaboration_made_in_norway">Ráhkaduvvon ♥ Norggas</string>
+
+    <!-- Theme options -->
+    <string name="auto">Automáhtalaš</string>
+    <string name="night">Idja</string>
+
+    <!-- Search -->
+    <string name="search_empty_state">Vállje báikki, de mii čorgehit dálkki</string>
+
+    <!-- UV index levels -->
+    <string name="uv_level_low">Vuollegis</string>
+    <string name="uv_level_moderate">Gaskageardán</string>
+    <string name="uv_level_high">Alla</string>
+    <string name="uv_level_very_high">Hui alla</string>
+    <string name="uv_level_extreme">Earenoamáš alla</string>
 </resources>
