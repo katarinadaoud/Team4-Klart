@@ -278,7 +278,7 @@
     <string name="profile_collaboration_title">Együttműködésben</string>
     <string name="profile_collaboration_made_in_norway">Norvégiában ♥-vel fejlesztve</string>
     <string name="profile_temperature_title">Hőmérséklet egysége</string>
-    <string name="profile_temperature_description">e Válaszd ki az előrejelzésekben és widgetekben használt mértékegységet.</string>
+    <string name="profile_temperature_description">Válaszd ki az előrejelzésekben és widgetekben használt mértékegységet.</string>
     <string name="profile_temperature_celsius">°C</string>
     <string name="profile_temperature_fahrenheit">°F</string>
     <string name="profile_language_title">Nyelv</string>
