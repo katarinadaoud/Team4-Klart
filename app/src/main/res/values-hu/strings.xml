@@ -29,6 +29,7 @@
     <string name="home_wind_map_title">SZÉLTÉRKÉP</string>
     <string name="home_precipitation_map_title">CSAPADÉKTÉRKÉP</string>
     <string name="home_alert_section_title">IDŐJÁRÁSI RIASZTÁS</string>
+    <string name="home_uv_index">UV INDEX</string>
     <string name="home_alert_started">Kezdődött: %1$s</string>
     <string name="home_alert_more">+%1$d további riasztás</string>
 
@@ -42,6 +43,7 @@
     <string name="alerts_empty_state">Nincs aktív riasztás</string>
 
     <!-- Alert detail sections -->
+    <string name="alert_section_valid">Kezdet &amp; Befejezés</string>
     <string name="alert_section_impacts">Várható hatások</string>
     <string name="alert_section_instructions">Tennivalók</string>
     <string name="alert_section_description">Részletek</string>
@@ -60,6 +62,7 @@
 
     <!-- Search -->
     <string name="search_placeholder">Keresés</string>
+    <string name="search_empty_state">"Te válaszd ki a helyet, mi hozzuk az időjárást. "</string>
     <string name="map_search_placeholder">Hely keresése…</string>
 
     <!-- Content descriptions -->
@@ -260,9 +263,29 @@
     <string name="widget_wind_map_name">Széltérkép</string>
     <string name="widget_precipitation_map_name">Csapadéktérkép</string>
     <string name="widget_precipitation_nowcast_name">Csapadék rövid előrejelzés</string>
+    <string name="widget_uv_name">UV Index</string>
     <string name="default_location_name">Oslo</string>
     <string name="last_updated">Utolsó frissítés: %1$s</string>
     <string name="map_detail_wind">Szélsebesség</string>
     <string name="map_detail_precip">Csapadék most</string>
     <string name="map_detail_next_hour_precip">Csapadék +1h</string>
+    <string name="alert_section_title">Cím</string>
+    <string name="alert_section_issuer">Kibocsátó</string>
+    <string name="meteoalarm_via">az EUMETNET – MeteoAlarm közvetítésével</string>
+    <string name="profile_title">Profil</string>
+    <string name="profile_theme_title">Téma</string>
+    <string name="profile_theme_description">Válaszd ki az alkalmazás témáját.</string>
+    <string name="profile_collaboration_title">Együttműködésben</string>
+    <string name="profile_collaboration_made_in_norway">Norvégiában ♥-vel fejlesztve</string>
+    <string name="profile_temperature_title">Hőmérséklet egysége</string>
+    <string name="profile_temperature_description">e Válaszd ki az előrejelzésekben és widgetekben használt mértékegységet.</string>
+    <string name="profile_temperature_celsius">°C</string>
+    <string name="profile_temperature_fahrenheit">°F</string>
+    <string name="profile_language_title">Nyelv</string>
+    <string name="profile_language_description">Az alkalmazás által használt nyelv</string>
+    <string name="uv_level_low">Gyenge</string>
+    <string name="uv_level_moderate">Mérsékelt</string>
+    <string name="uv_level_high">Erős</string>
+    <string name="uv_level_very_high">Nagyon erős</string>
+    <string name="uv_level_extreme">Extrém</string>
 </resources>
