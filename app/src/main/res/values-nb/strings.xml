@@ -67,7 +67,7 @@
     <!-- Profile screen -->
     <string name="profile_title">Profil</string>
     <string name="profile_theme_title">Tema</string>
-    <string name="profile_theme_description">Velg appens tema.</string>
+    <string name="profile_theme_description">Velg tema for appen.</string>
     <string name="profile_collaboration_title">I samarbeid med</string>
     <string name="profile_collaboration_made_in_norway">Laget med ♥ i Norge</string>
     <string name="profile_temperature_title">Temperatur</string>

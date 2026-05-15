@@ -29,6 +29,7 @@
     <string name="home_wind_map_title">VINDKART</string>
     <string name="home_precipitation_map_title">NEDBØRSKART</string>
     <string name="home_alert_section_title">FAREVARSEL</string>
+    <string name="home_uv_index">UV-INDEKS</string>
     <string name="home_alert_started">Starta %1$s</string>
     <string name="home_alert_more">+%1$d fleire varsel</string>
 
@@ -42,6 +43,7 @@
     <string name="alerts_empty_state">Ingen aktive varsel</string>
 
     <!-- Alert detail sections -->
+    <string name="alert_section_valid">Start &amp; Slutt</string>
     <string name="alert_section_impacts">Konsekvensar</string>
     <string name="alert_section_instructions">Tilrådde tiltak</string>
     <string name="alert_section_description">Skildring</string>
@@ -59,7 +61,10 @@
     <string name="format_humidity_percent">%.0f%%</string>
 
     <!-- Search -->
+    <string name="auto">Auto</string>
+    <string name="night">Natt</string>
     <string name="search_placeholder">Søk</string>
+    <string name="search_empty_state">Velg ein stad, så sorterer vi vêret</string>
     <string name="map_search_placeholder">Søk etter ein stad…</string>
 
     <!-- Content descriptions -->
@@ -260,9 +265,30 @@
     <string name="widget_wind_map_name">Vindkart</string>
     <string name="widget_precipitation_map_name">Nedbørskart</string>
     <string name="widget_precipitation_nowcast_name">Nedbør neste 90 min</string>
+    <string name="widget_uv_name">UV-Indeks</string>
     <string name="default_location_name">Oslo</string>
     <string name="last_updated">Oppdatert: %1$s</string>
     <string name="map_detail_wind">Vindstyrke</string>
     <string name="map_detail_precip">Nedbør no</string>
     <string name="map_detail_next_hour_precip">Nedbør neste time</string>
+    <string name="alert_section_title">Tittel</string>
+    <string name="alert_section_issuer">Utferdar</string>
+    <string name="meteoalarm_via">via EUMETNET – MeteoAlarm</string>
+    <string name="uv_level_low">Lav</string>
+    <string name="uv_level_moderate">Moderat</string>
+    <string name="uv_level_high">Sterk</string>
+    <string name="uv_level_very_high">Svært sterk</string>
+    <string name="uv_level_extreme">Ekstrem</string>
+    <string name="profile_title">Profil</string>
+    <string name="profile_theme_title">Tema</string>
+    <string name="profile_theme_description">Vel tema for appen.</string>
+    <string name="profile_temperature_description">Vel eininga som blir brukt i vêrvarsel og widgets</string>
+    <string name="profile_temperature_celsius">°C</string>
+    <string name="profile_temperature_fahrenheit">°F</string>
+    <string name="profile_collaboration_title">I samarbeid med</string>
+    <string name="profile_collaboration_made_in_norway">Laga med ♥ i Noreg</string>
+    <string name="profile_temperature_title">Temperatur</string>
+    <string name="profile_language_title">Språk</string>
+    <string name="profile_language_description">Språk brukt i grensesnittet til appen.</string>
+
 </resources>
