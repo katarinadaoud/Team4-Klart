@@ -5,7 +5,7 @@
 
     <!-- Navigation -->
     <string name="nav_home">Start</string>
-    <string name="nav_maps">Karten</string>
+    <string name="nav_maps">Karte</string>
     <string name="nav_profile">Profil</string>
 
     <!-- Home screen -->
@@ -19,7 +19,7 @@
     <string name="home_precipitation_no_rain">Kein Niederschlag in den nächsten 90 Minuten</string>
     <string name="home_precipitation_now">Jetzt</string>
     <string name="home_precipitation_90min">90 Min.</string>
-    <string name="home_precipitation_peak">Niederschlag in den nächsten 90 Minuten erwartet, Höchstwert %.1f mm/h</string>
+    <string name="home_precipitation_peak">Niederschlag in den nächsten 90 Minuten erwartet. Höchstwert %.1f mm/h</string>
     <string name="home_today">Heute</string>
     <string name="home_wind_speed_short">%.0f m/s</string>
     <string name="home_sunset">Sonnenuntergang</string>
@@ -29,6 +29,7 @@
     <string name="home_wind_map_title">WINDKARTE</string>
     <string name="home_precipitation_map_title">NIEDERSCHLAGSKARTE</string>
     <string name="home_alert_section_title">WETTERWARNUNG</string>
+    <string name="home_uv_index">UV-INDEX</string>
     <string name="home_alert_started">Begonnen %1$s</string>
     <string name="home_alert_more">+%1$d weitere Warnungen</string>
 
@@ -42,6 +43,8 @@
     <string name="alerts_empty_state">Keine aktiven Warnungen</string>
 
     <!-- Alert detail sections -->
+    <string name="alert_section_title">Titel</string>
+    <string name="alert_section_valid">Von &amp; Bis</string>
     <string name="alert_section_impacts">Auswirkungen</string>
     <string name="alert_section_instructions">Hinweise</string>
     <string name="alert_section_description">Beschreibung</string>
@@ -59,7 +62,10 @@
     <string name="format_humidity_percent">%.0f %%</string>
 
     <!-- Search -->
+    <string name="auto">Auto</string>
+    <string name="night">Nacht</string>
     <string name="search_placeholder">Suchen</string>
+    <string name="search_empty_state">Such dir \'nen Ort aus, ums Wetter kümmern wir uns.</string>
     <string name="map_search_placeholder">Ort suchen…</string>
 
     <!-- Content descriptions -->
@@ -260,9 +266,28 @@
     <string name="widget_wind_map_name">Windkarte</string>
     <string name="widget_precipitation_map_name">Niederschlagskarte</string>
     <string name="widget_precipitation_nowcast_name">Niederschlagsnowcast</string>
+    <string name="widget_uv_name">UV-Index</string>
     <string name="default_location_name">Oslo</string>
     <string name="last_updated">Aktualisiert: %1$s</string>
     <string name="map_detail_wind">Windgeschwindigkeit</string>
     <string name="map_detail_precip">Niederschlag jetzt</string>
     <string name="map_detail_next_hour_precip">Niederschlag nächste Stunde</string>
+    <string name="uv_level_low">Niedrig</string>
+    <string name="uv_level_moderate">Mittel</string>
+    <string name="uv_level_high">Hoch</string>
+    <string name="uv_level_very_high">Sehr hoch</string>
+    <string name="uv_level_extreme">Extrem</string>
+    <string name="profile_temperature_fahrenheit">°F</string>
+    <string name="profile_language_title">Sprache</string>
+    <string name="profile_language_description">Die im Interface der App verwendete Sprache.</string>
+    <string name="alert_section_issuer">Quelle</string>
+    <string name="meteoalarm_via">über EUMETNET – MeteoAlarm</string>
+    <string name="profile_title">Profil</string>
+    <string name="profile_theme_title">Theme</string>
+    <string name="profile_theme_description">Wähle das Theme der App aus.</string>
+    <string name="profile_collaboration_title">In Zusammenarbeit mit</string>
+    <string name="profile_collaboration_made_in_norway">Mit ♥ in Norwegen entwickelt</string>
+    <string name="profile_temperature_title">Temperatureinheit</string>
+    <string name="profile_temperature_description">Wähle die Einheit, die in Vorhersagen und Widgets verwendet wird.</string>
+    <string name="profile_temperature_celsius">°C</string>
 </resources>

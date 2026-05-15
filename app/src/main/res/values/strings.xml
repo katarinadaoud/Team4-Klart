@@ -29,6 +29,7 @@
     <string name="home_wind_map_title">WIND MAP</string>
     <string name="home_precipitation_map_title">PRECIPITATION MAP</string>
     <string name="home_alert_section_title">WEATHER ALERT</string>
+    <string name="home_uv_index">UV INDEX</string>
     <string name="home_alert_started">Started %1$s</string>
     <string name="home_alert_more">+%1$d more alerts</string>
 
@@ -293,9 +294,16 @@
     <string name="widget_wind_map_name">Wind Map</string>
     <string name="widget_precipitation_map_name">Precipitation Map</string>
     <string name="widget_precipitation_nowcast_name">Precipitation Nowcast</string>
+    <string name="widget_uv_name">UV Index</string>
     <string name="default_location_name">Oslo</string>
     <string name="last_updated">Updated: %1$s</string>
     <string name="map_detail_wind">Wind speed</string>
     <string name="map_detail_precip">Precip. now</string>
     <string name="map_detail_next_hour_precip">Precip. next hour</string>
+
+    <string name="uv_level_low">Low</string>
+    <string name="uv_level_moderate">Moderate</string>
+    <string name="uv_level_high">High</string>
+    <string name="uv_level_very_high">Very High</string>
+    <string name="uv_level_extreme">Extreme</string>
 </resources>

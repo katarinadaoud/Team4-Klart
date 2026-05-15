@@ -5,7 +5,9 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -137,6 +139,25 @@ fun HomeScreen(
 
                 item(key = "daily") {
                     Widget.TEN_DAY_FORECAST.content(itemModifier, "home-daily")
+                }
+
+                item(key = "widget-row") {
+                    Row(
+                        modifier = itemModifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(16.dp),
+                    ) {
+                        Widget.UV.content(
+                            Modifier
+                                .weight(1f)
+                                .aspectRatio(1f),
+                            "home-uv",
+                        )
+                        Box(
+                            modifier = Modifier
+                                .weight(1f)
+                                .aspectRatio(1f),
+                        )
+                    }
                 }
             }
         }

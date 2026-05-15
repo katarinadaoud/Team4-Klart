@@ -1,7 +1,9 @@
 package no.uio.ifi.in2000.team4.ui.widgets.weather.tenDayForecast
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -10,6 +12,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Air
 import androidx.compose.material.icons.filled.CalendarMonth
@@ -21,6 +24,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.RoundRect
@@ -43,6 +47,7 @@ import no.uio.ifi.in2000.team4.ui.widgets.WidgetFrame
 import java.time.LocalDate
 import java.time.format.TextStyle as JavaTextStyle
 import androidx.compose.ui.platform.LocalLocale
+import androidx.compose.ui.semantics.clearAndSetSemantics
 
 @Composable
 fun TenDayForecastWidget(
@@ -67,6 +72,9 @@ fun TenDayForecastWidget(
 @Composable
 private fun TenDayForecastHeader() {
     Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .semantics(mergeDescendants = true) {},
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
@@ -93,6 +101,18 @@ fun TenDayForecastWidgetContent(
     val displayDays = days.take(10)
     val globalLow = displayDays.minOfOrNull { it.lowTemp } ?: 0
     val globalHigh = displayDays.maxOfOrNull { it.highTemp } ?: 1
+
+    if(displayDays.isEmpty()) {
+        Box(
+            modifier = Modifier
+                .clip(RoundedCornerShape(12.dp))
+                .background(AppTheme.weather.onCardBackground)
+                .fillMaxWidth()
+                .height(500.dp)
+        )
+
+        return
+    }
 
     Column(modifier = modifier.fillMaxWidth()) {
         displayDays.forEachIndexed { index, daily ->
@@ -158,7 +178,7 @@ private fun DailyForecastRow(
         modifier = modifier
             .fillMaxWidth()
             .padding(vertical = 6.dp)
-            .semantics(mergeDescendants = true) {
+            .clearAndSetSemantics {
                 contentDescription = rowDescription
             },
         verticalAlignment = Alignment.CenterVertically,

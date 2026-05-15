@@ -1,6 +1,7 @@
 package no.uio.ifi.in2000.team4.ui.widgets.weather.hourlyForecast
 
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -12,6 +13,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material3.Icon
@@ -21,8 +23,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
@@ -43,18 +47,22 @@ fun HourlyForecastWidget(
     val viewModel: HourlyForecastViewModel = hiltViewModelScoped(key)
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
-    // Match AlertsWidget: while there are no items (initial load), render a
-    // zero-size placeholder rather than empty card chrome that would flash.
-    if (uiState.items.isEmpty()) {
-        Box(modifier = modifier.size(0.dp))
-        return
-    }
-
     WidgetFrame(modifier = modifier) {
         Column(modifier = Modifier.fillMaxWidth()) {
             HourlyForecastHeader()
             Spacer(Modifier.height(12.dp))
-            HourlyForecastWidgetContent(items = uiState.items)
+
+            if(uiState.items.isEmpty()) {
+                Box(
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(12.dp))
+                        .background(AppTheme.weather.onCardBackground)
+                        .fillMaxWidth()
+                        .height(80.dp)
+                )
+            } else {
+                HourlyForecastWidgetContent(items = uiState.items)
+            }
         }
     }
 }
@@ -62,6 +70,9 @@ fun HourlyForecastWidget(
 @Composable
 private fun HourlyForecastHeader() {
     Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .semantics(mergeDescendants = true) {},
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
@@ -168,7 +179,7 @@ private fun HourlyCell(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(8.dp),
         modifier = Modifier
-            .semantics(mergeDescendants = true) {
+            .clearAndSetSemantics {
                 contentDescription = description
             },
     ) {

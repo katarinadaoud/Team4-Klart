@@ -6,6 +6,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -18,6 +19,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -26,6 +29,7 @@ import no.uio.ifi.in2000.team4.R
 import no.uio.ifi.in2000.team4.data.alerts.dtos.WeatherAlert
 import no.uio.ifi.in2000.team4.ui.theme.AppTheme
 import no.uio.ifi.in2000.team4.ui.utils.formatLocalizedDateTime
+import no.uio.ifi.in2000.team4.ui.utils.rememberIsTalkbackEnabled
 
 enum class WeatherAlertCardVariant {
     Minimal,
@@ -45,8 +49,9 @@ fun WeatherAlertCard(
             .padding(16.dp)
     ) {
         Row(
+            modifier = Modifier.semantics(mergeDescendants = true, {}),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(16.dp)
+            horizontalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             Image(
                 painter = painterResource(alertWarningIcon(alert.type, alert.level)),
@@ -62,7 +67,12 @@ fun WeatherAlertCard(
                     style = MaterialTheme.typography.labelLarge,
                     color = AppTheme.weather.onCardMuted,
                     maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = if (variant == WeatherAlertCardVariant.Detailed) {
+                        Modifier.clearAndSetSemantics {}
+                    } else {
+                        Modifier
+                    },
                 )
 
                 Text(
@@ -88,7 +98,11 @@ fun AlertDetails(modifier: Modifier = Modifier, alert: WeatherAlert) {
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         alert.title.long?.let {
-            Column {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .semantics(mergeDescendants = true, {})
+            ) {
                 Text(
                     stringResource(R.string.alert_section_title),
                     fontWeight = FontWeight.Medium,
@@ -102,7 +116,11 @@ fun AlertDetails(modifier: Modifier = Modifier, alert: WeatherAlert) {
             }
         }
 
-        Column {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .semantics(mergeDescendants = true, {})
+        ) {
             Text(
                 stringResource(R.string.alert_section_valid),
                 fontWeight = FontWeight.Medium,
@@ -122,7 +140,11 @@ fun AlertDetails(modifier: Modifier = Modifier, alert: WeatherAlert) {
         }
 
         if (alert.impacts.isNotEmpty()) {
-            Column {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .semantics(mergeDescendants = true, {})
+            ) {
                 Text(
                     stringResource(R.string.alert_section_impacts),
                     fontWeight = FontWeight.Medium,
@@ -139,7 +161,11 @@ fun AlertDetails(modifier: Modifier = Modifier, alert: WeatherAlert) {
         }
 
         alert.instruction?.let {
-            Column {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .semantics(mergeDescendants = true, {})
+            ) {
                 Text(
                     stringResource(R.string.alert_section_instructions),
                     fontWeight = FontWeight.Medium,
@@ -155,7 +181,11 @@ fun AlertDetails(modifier: Modifier = Modifier, alert: WeatherAlert) {
 
 
         alert.description?.let {
-            Column {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .semantics(mergeDescendants = true, {})
+            ) {
                 Text(
                     stringResource(R.string.alert_section_description),
                     fontWeight = FontWeight.Medium,
@@ -171,8 +201,12 @@ fun AlertDetails(modifier: Modifier = Modifier, alert: WeatherAlert) {
 
 
         val areaNames = alert.areas.joinToString(", ") { it.name }
-        if (areaNames.length > 75) {
-            Column {
+        if (areaNames.length > 75 || rememberIsTalkbackEnabled()) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .semantics(mergeDescendants = true, {})
+            ) {
                 Text(
                     stringResource(R.string.alert_section_areas),
                     fontWeight = FontWeight.Medium,
@@ -186,7 +220,11 @@ fun AlertDetails(modifier: Modifier = Modifier, alert: WeatherAlert) {
             }
         }
 
-        Column {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .semantics(mergeDescendants = true, {})
+        ) {
             Text(
                 stringResource(R.string.alert_section_issuer),
                 fontWeight = FontWeight.Medium,
@@ -200,12 +238,14 @@ fun AlertDetails(modifier: Modifier = Modifier, alert: WeatherAlert) {
 
             val uriHandler = LocalUriHandler.current
             Text(
-                modifier = Modifier.clickable {
-                    uriHandler.openUri("https://www.meteoalarm.org")
-                },
+                modifier = Modifier
+                    .clearAndSetSemantics {}
+                    .clickable {
+                        uriHandler.openUri("https://www.meteoalarm.org")
+                    },
                 text = stringResource(R.string.meteoalarm_via),
                 style = MaterialTheme.typography.labelSmall,
-                color = AppTheme.weather.precipitationFill
+                color = AppTheme.weather.precipitationFill,
             )
         }
     }

@@ -29,6 +29,7 @@
     <string name="home_wind_map_title">خريطة الرياح</string>
     <string name="home_precipitation_map_title">خريطة الهطول</string>
     <string name="home_alert_section_title">تحذير جوي</string>
+    <string name="home_uv_index">مؤشر UV</string>
     <string name="home_alert_started">بدأ %1$s</string>
     <string name="home_alert_more">‏+%1$d تحذيرات إضافية</string>
 
@@ -42,6 +43,7 @@
     <string name="alerts_empty_state">لا توجد تحذيرات نشطة</string>
 
     <!-- Alert detail sections -->
+    <string name="alert_section_valid">لبداية والنهاية</string>
     <string name="alert_section_impacts">التأثيرات</string>
     <string name="alert_section_instructions">التعليمات</string>
     <string name="alert_section_description">الوصف</string>
@@ -59,7 +61,9 @@
     <string name="format_humidity_percent">%.0f%%</string>
 
     <!-- Search -->
+    <string name="night">ليل</string>
     <string name="search_placeholder">بحث</string>
+    <string name="search_empty_state">اختر موقعًا</string>
     <string name="map_search_placeholder">ابحث عن مكان…</string>
 
     <!-- Content descriptions -->
@@ -260,9 +264,30 @@
     <string name="widget_wind_map_name">خريطة الرياح</string>
     <string name="widget_precipitation_map_name">خريطة الهطول</string>
     <string name="widget_precipitation_nowcast_name">توقعات الهطول الفورية</string>
+    <string name="widget_uv_name">مؤشر UV</string>
     <string name="default_location_name">أوسلو</string>
     <string name="last_updated">آخر تحديث: %1$s</string>
     <string name="map_detail_wind">سرعة الرياح</string>
     <string name="map_detail_precip">الهطول الآن</string>
     <string name="map_detail_next_hour_precip">الهطول الساعة القادمة</string>
+    <string name="uv_level_low">منخفض</string>
+    <string name="uv_level_moderate">معتدل</string>
+    <string name="uv_level_high">مرتفع</string>
+    <string name="uv_level_very_high">مرتفع جدًا</string>
+    <string name="uv_level_extreme">شديد</string>
+    <string name="alert_section_title">العنوان</string>
+    <string name="auto">تلقائي</string>
+    <string name="profile_temperature_celsius">°C</string>
+    <string name="profile_temperature_fahrenheit">°F</string>
+    <string name="profile_language_title">اللغة</string>
+    <string name="profile_language_description">اللغة المستخدمة في التطبيق</string>
+    <string name="alert_section_issuer">الجهة المُصدِرة</string>
+    <string name="meteoalarm_via">عبر EUMETNET – MeteoAlarm</string>
+    <string name="profile_title">الملف الشخصي</string>
+    <string name="profile_theme_title">المظهر</string>
+    <string name="profile_theme_description">اختر مظهر التطبيق</string>
+    <string name="profile_collaboration_title">بالتعاون مع</string>
+    <string name="profile_collaboration_made_in_norway">صُنع بـ ♥ في النرويج</string>
+    <string name="profile_temperature_title">درجة الحرارة</string>
+    <string name="profile_temperature_description">اختر الوحدة</string>
 </resources>

@@ -19,10 +19,10 @@ import no.uio.ifi.in2000.team4.data.alerts.dtos.WeatherAlert
 import no.uio.ifi.in2000.team4.data.location.LocationRepository
 import no.uio.ifi.in2000.team4.data.query.QueryState
 import no.uio.ifi.in2000.team4.data.map.WeatherAnimation
-import no.uio.ifi.in2000.team4.data.map.MapShaderDatasource
 import no.uio.ifi.in2000.team4.data.weather.useCase.GetLocationDetailUseCase
 import no.uio.ifi.in2000.team4.data.weather.useCase.LocationDetail
 import no.uio.ifi.in2000.team4.core.model.Coordinates
+import no.uio.ifi.in2000.team4.data.map.MapRepository
 import no.uio.ifi.in2000.team4.ui.utils.location.OSLO
 import org.maplibre.geojson.FeatureCollection
 import java.time.Instant
@@ -85,7 +85,7 @@ class MapScreenViewModel @Inject constructor(
     private val alertsRepository: AlertsRepository,
     private val locationRepository: LocationRepository,
     private val getLocationDetail: GetLocationDetailUseCase,
-    private val mapShaderDatasource: MapShaderDatasource
+    private val mapRepository: MapRepository
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(MapUiState())
@@ -172,7 +172,7 @@ class MapScreenViewModel @Inject constructor(
 
         textureJob = viewModelScope.launch {
             try {
-                val animation = mapShaderDatasource.fetch("precipitation")
+                val animation = mapRepository.fetchMapTexture("precipitation")
                 val frameTimes = animation.frames.map { it.time }
                 _uiState.update {
                     it.copy(
