@@ -1,70 +1,71 @@
 package no.uio.ifi.in2000.team4.data.weather.datasource
 
-import io.ktor.client.engine.mock.MockEngine
-import io.ktor.client.engine.mock.respond
-import io.ktor.http.HttpHeaders
-import io.ktor.http.HttpStatusCode
-import io.ktor.http.headersOf
-import io.ktor.utils.io.ByteReadChannel
-import no.uio.ifi.in2000.team4.core.model.Coordinates
-import no.uio.ifi.in2000.team4.data.network.KtorClient
-
-class SunriseDatasourceTest {
-
-    private val osloCoordinates = Coordinates(59.9333, 10.7167)
-
-    private val sunriseJson = """
-        {
-          "copyright": "MET Norway",
-          "licenseURL": "https://api.met.no/license_data.html",
-          "type": "Feature",
-          "geometry": {
-            "type": "Point",
-            "coordinates": [10.7167, 59.9333]
-          },
-          "when": {
-            "interval": ["2026-04-27T23:14:00Z", "2026-04-28T23:17:00Z"]
-          },
-          "properties": {
-            "body": "Sun",
-            "sunrise": {
-              "time": "2026-04-28T05:23+02:00",
-              "azimuth": 59.18
-            },
-            "sunset": {
-              "time": "2026-04-28T21:07+02:00",
-              "azimuth": 301.29
-            },
-            "solarnoon": {
-              "time": "2026-04-28T13:14+02:00",
-              "disc_centre_elevation": 44.3,
-              "visible": true
-            },
-            "solarmidnight": {
-              "time": "2026-04-28T01:14+02:00",
-              "disc_centre_elevation": -15.99,
-              "visible": false
-            }
-          }
-        }
-    """.trimIndent()
-
-    private fun createDatasource(
-        json: String,
-        status: HttpStatusCode = HttpStatusCode.OK
-    ): SunriseDataSource {
-        val mockEngine = MockEngine {
-            respond(
-                content = ByteReadChannel(json),
-                status = status,
-                headers = headersOf(HttpHeaders.ContentType, "application/json")
-            )
-        }
-
-        return SunriseDataSource(KtorClient.clientWithEngine(mockEngine))
-    }
-
+//import io.ktor.client.engine.mock.MockEngine
+//import io.ktor.client.engine.mock.respond
+//import io.ktor.http.HttpHeaders
+//import io.ktor.http.HttpStatusCode
+//import io.ktor.http.headersOf
+//import io.ktor.utils.io.ByteReadChannel
+//import no.uio.ifi.in2000.team4.core.model.Coordinates
+//import no.uio.ifi.in2000.team4.data.network.KtorClient
+//
+//class SunriseDatasourceTest {
+//
+//    private val osloCoordinates = Coordinates(59.9333, 10.7167)
+//
+//    private val sunriseJson = """
+//        {
+//          "copyright": "MET Norway",
+//          "licenseURL": "https://api.met.no/license_data.html",
+//          "type": "Feature",
+//          "geometry": {
+//            "type": "Point",
+//            "coordinates": [10.7167, 59.9333]
+//          },
+//          "when": {
+//            "interval": ["2026-04-27T23:14:00Z", "2026-04-28T23:17:00Z"]
+//          },
+//          "properties": {
+//            "body": "Sun",
+//            "sunrise": {
+//              "time": "2026-04-28T05:23+02:00",
+//              "azimuth": 59.18
+//            },
+//            "sunset": {
+//              "time": "2026-04-28T21:07+02:00",
+//              "azimuth": 301.29
+//            },
+//            "solarnoon": {
+//              "time": "2026-04-28T13:14+02:00",
+//              "disc_centre_elevation": 44.3,
+//              "visible": true
+//            },
+//            "solarmidnight": {
+//              "time": "2026-04-28T01:14+02:00",
+//              "disc_centre_elevation": -15.99,
+//              "visible": false
+//            }
+//          }
+//        }
+//    """.trimIndent()
+//
+//    private fun createDatasource(
+//        json: String,
+//        status: HttpStatusCode = HttpStatusCode.OK
+//    ): SunriseDataSource {
+//        val mockEngine = MockEngine {
+//            respond(
+//                content = ByteReadChannel(json),
+//                status = status,
+//                headers = headersOf(HttpHeaders.ContentType, "application/json")
+//            )
+//        }
+//
+//        return SunriseDataSource(KtorClient.clientWithEngine(mockEngine))
+//    }
+//}
 // TODO: @chbran the methods being tested here no longer exist
+
 //    @Test
 //    fun `getSunTimes returns sunrise and sunset times`() = runTest {
 //        val datasource = createDatasource(sunriseJson)
@@ -143,4 +144,5 @@ class SunriseDatasourceTest {
 //        assert(requestUrl.contains("date=2026-04-28")) { "Expected date parameter, got: $requestUrl" }
 //        assert(requestUrl.contains("sunrise/3.0/sun")) { "Expected sunrise API path, got: $requestUrl" }
 //    }
-}
+
+//}

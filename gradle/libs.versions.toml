@@ -13,6 +13,7 @@ activityCompose = "1.13.0"
 kotlin = "2.3.21"
 composeBom = "2026.04.01"
 material3 = "1.4.0"
+mockk = "1.14.9"
 navigationCompose = "2.9.8"
 ktor = "3.4.3"
 maplibre = "13.1.0"
@@ -26,6 +27,7 @@ runtime = "1.11.0"
 kotlinxDatetime = "0.7.1"
 resaca = "5.0.2"
 datastore = "1.2.1"
+slf4jSimple = "2.0.18"
 splashscreen = "1.2.0"
 haze = "2.0.0-alpha02"
 appcompat = "1.7.1"
@@ -60,6 +62,7 @@ ktor-serialization-kotlinx-json = { module = "io.ktor:ktor-serialization-kotlinx
 ktor-client-mock = { module = "io.ktor:ktor-client-mock", version.ref = "ktor" }
 maplibre-android-sdk = { module = "org.maplibre.gl:android-sdk-opengl", version.ref = "maplibre" }
 maplibre-android-sdk-turf = { module = "org.maplibre.gl:android-sdk-turf", version = "6.0.1" }
+mockk = { module = "io.mockk:mockk", version.ref = "mockk" }
 play-services-location = { module = "com.google.android.gms:play-services-location", version.ref = "playServicesLocation" }
 kotlinx-coroutines-play-services = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-play-services", version.ref = "kotlinxCoroutinesPlayServices" }
 androidx-compose-foundation-layout = { group = "androidx.compose.foundation", name = "foundation-layout", version.ref = "foundationLayout" }
@@ -80,6 +83,7 @@ androidx-appcompat = { module = "androidx.appcompat:appcompat", version.ref = "a
 haze = { module = "dev.chrisbanes.haze:haze", version.ref = "haze" }
 haze-blur = { module = "dev.chrisbanes.haze:haze-blur", version.ref = "haze" }
 haze-blur-materials = { module = "dev.chrisbanes.haze:haze-blur-materials", version.ref = "haze" }
+slf4j-simple = { module = "org.slf4j:slf4j-simple", version.ref = "slf4jSimple" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }

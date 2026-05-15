@@ -6,7 +6,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import no.uio.ifi.in2000.team4.core.model.Coordinates
-import no.uio.ifi.in2000.team4.data.geocoding.LocationRepositoryInterface
+import no.uio.ifi.in2000.team4.data.geocoding.GeocodingRepositoryInterface
 import no.uio.ifi.in2000.team4.data.geocoding.models.Place
 import no.uio.ifi.in2000.team4.data.preferences.UserPreferencesRepository
 import no.uio.ifi.in2000.team4.data.query.Query
@@ -21,7 +21,7 @@ data class LocationDetail(
 
 class GetLocationDetailUseCase @Inject constructor(
     private val forecastRepository: ForecastRepository,
-    private val geocodingRepository: LocationRepositoryInterface,
+    private val geocodingRepository: GeocodingRepositoryInterface,
     private val preferencesRepository: UserPreferencesRepository,
     private val getTenDayForecast: GetTenDayForecastUseCase,
 ) {

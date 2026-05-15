@@ -10,7 +10,7 @@ import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import no.uio.ifi.in2000.team4.core.model.Coordinates
-import no.uio.ifi.in2000.team4.data.geocoding.LocationRepositoryInterface
+import no.uio.ifi.in2000.team4.data.geocoding.GeocodingRepositoryInterface
 import no.uio.ifi.in2000.team4.data.geocoding.models.Place
 import no.uio.ifi.in2000.team4.data.query.QueryState
 import org.junit.Rule
@@ -26,7 +26,7 @@ class PlaceSearchViewModelTest {
 
     @Test
     fun viewModel_noSearchOnEmptyTerm() {
-        val viewModel = PlaceSearchModalViewModel(FakeLocationRepository())
+        val viewModel = PlaceSearchModalViewModel(FakeGeocodingRepository())
 
         viewModel.updateTerm("")
 
@@ -36,7 +36,7 @@ class PlaceSearchViewModelTest {
 
     @Test
     fun viewModel_searchOnNonEmptyTerm() {
-        val viewModel = PlaceSearchModalViewModel(FakeLocationRepository())
+        val viewModel = PlaceSearchModalViewModel(FakeGeocodingRepository())
 
         viewModel.updateTerm("test")
 
@@ -47,7 +47,7 @@ class PlaceSearchViewModelTest {
     @Test
     @OptIn(ExperimentalCoroutinesApi::class)
     fun viewModel_handlesThrows() = runTest {
-        val viewModel = PlaceSearchModalViewModel(FakeLocationRepository())
+        val viewModel = PlaceSearchModalViewModel(FakeGeocodingRepository())
 
         viewModel.updateTerm("whoville")
         advanceUntilIdle()
@@ -57,7 +57,7 @@ class PlaceSearchViewModelTest {
     }
 }
 
-class FakeLocationRepository : LocationRepositoryInterface {
+class FakeGeocodingRepository : GeocodingRepositoryInterface {
     val place =
         { name: String -> Place(type = "", name = name, coordinates = Coordinates(0.0, 0.0)) }
 

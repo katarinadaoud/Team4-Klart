@@ -14,7 +14,7 @@ abstract class GeocodingModule {
     ): PhotonDatasourceInterface
 
     @Binds
-    abstract fun bindLocationRepository(
-        impl: LocationRepository
-    ): LocationRepositoryInterface
+    abstract fun bindGeocodingRepository(
+        impl: GeocodingRepository
+    ): GeocodingRepositoryInterface
 }

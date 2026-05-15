@@ -16,30 +16,54 @@ import io.ktor.client.plugins.logging.LogLevel
 import io.ktor.client.plugins.logging.Logger
 import io.ktor.client.plugins.logging.Logging
 import io.ktor.serialization.kotlinx.json.json
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.modules.SerializersModule
+import no.uio.ifi.in2000.team4.data.geojson.FeatureCollectionSerializer
+import no.uio.ifi.in2000.team4.data.geojson.FeatureSerializer
+import org.maplibre.geojson.Feature
+import org.maplibre.geojson.FeatureCollection
 import javax.inject.Singleton
+
+val PermissiveJson = Json {
+    prettyPrint = true
+    isLenient = true
+    ignoreUnknownKeys = true
+    coerceInputValues = true
+    serializersModule = SerializersModule {
+        contextual(Feature::class, FeatureSerializer)
+        contextual(FeatureCollection::class, FeatureCollectionSerializer)
+    }
+}
 
 @Module
 @InstallIn(SingletonComponent::class)
 object NetworkModule {
 
+    fun createHttpClient(engine: HttpClientEngine): HttpClient {
+        return HttpClient(engine) {
+            install(UserAgent) {
+                agent = "IN2000 Team4"
+            }
+            install(HttpCache)
+
+            install(ContentNegotiation) {
+                json(PermissiveJson)
+            }
+            install(Logging) {
+                logger = Logger.ANDROID
+                level = LogLevel.HEADERS
+            }
+
+            install(ContentEncoding) {
+                gzip()
+            }
+        }
+    }
+
     @Provides
     @Singleton
-    fun provideHttpClient(): HttpClient = HttpClient(OkHttp) {
-        install(UserAgent) {
-            agent = "IN2000 Team4"
-        }
-        install(HttpCache)
+    fun provideHttpClient(): HttpClient {
+        return createHttpClient(OkHttp.create())
 
-        install(ContentNegotiation) {
-            json(PermissiveJson)
-        }
-        install(Logging) {
-            logger = Logger.ANDROID
-            level = LogLevel.HEADERS
-        }
-
-        install(ContentEncoding) {
-            gzip()
-        }
     }
 }

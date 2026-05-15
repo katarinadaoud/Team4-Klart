@@ -24,10 +24,10 @@ class FakeWeatherDatasource @Inject constructor() : WeatherDatasource {
     }
 
     override suspend fun fetchSunrise(coordinates: Coordinates, date: LocalDate): SunriseResponseDto {
-        TODO("Not yet implemented")
+        throw NotImplementedError("Not implemented for this test")
     }
 
     override suspend fun fetchTextForecast(): TextForecastResponseDto {
-        TODO("Not yet implemented")
+        throw NotImplementedError("Not implemented for this test")
     }
 }
