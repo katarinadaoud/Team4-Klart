@@ -29,6 +29,7 @@
     <string name="home_wind_map_title">风力地图</string>
     <string name="home_precipitation_map_title">降水地图</string>
     <string name="home_alert_section_title">天气警报</string>
+    <string name="home_uv_index">紫外线指数</string>
     <string name="home_alert_started">开始于 %1$s</string>
     <string name="home_alert_more">另有 %1$d 条警报</string>
 
@@ -42,6 +43,8 @@
     <string name="alerts_empty_state">当前没有警报</string>
 
     <!-- Alert detail sections -->
+    <string name="alert_section_title">标题</string>
+    <string name="alert_section_valid">开始与结束</string>
     <string name="alert_section_impacts">影响</string>
     <string name="alert_section_instructions">建议</string>
     <string name="alert_section_description">描述</string>
@@ -59,7 +62,10 @@
     <string name="format_humidity_percent">%.0f%%</string>
 
     <!-- Search -->
+    <string name="auto">自动</string>
+    <string name="night">夜间</string>
     <string name="search_placeholder">搜索</string>
+    <string name="search_empty_state">选个地点,天气交给我们</string>
     <string name="map_search_placeholder">搜索地点…</string>
 
     <!-- Content descriptions -->
@@ -260,9 +266,46 @@
     <string name="widget_wind_map_name">风力地图</string>
     <string name="widget_precipitation_map_name">降水地图</string>
     <string name="widget_precipitation_nowcast_name">短时降水预报</string>
+    <string name="widget_uv_name">紫外线指数</string>
     <string name="default_location_name">奥斯陆</string>
     <string name="last_updated">已更新:%1$s</string>
     <string name="map_detail_wind">风速</string>
     <string name="map_detail_precip">当前降水</string>
     <string name="map_detail_next_hour_precip">下一小时降水</string>
+
+    <!-- UV levels -->
+    <string name="uv_level_low">低</string>
+    <string name="uv_level_moderate">中等</string>
+    <string name="uv_level_high">高</string>
+    <string name="uv_level_very_high">很高</string>
+    <string name="uv_level_extreme">极端</string>
+
+    <!-- Profile screen -->
+    <string name="profile_title">我的</string>
+    <string name="profile_theme_title">主题</string>
+    <string name="profile_theme_description">选择应用的主题。</string>
+    <string name="profile_language_title">语言</string>
+    <string name="profile_language_description">应用界面使用的语言。</string>
+    <string name="profile_temperature_title">温度单位</string>
+    <string name="profile_temperature_description">选择预报和小组件中使用的单位。</string>
+    <string name="profile_temperature_celsius">°C</string>
+    <string name="profile_temperature_fahrenheit">°F</string>
+    <string name="profile_collaboration_title">合作伙伴</string>
+    <string name="profile_collaboration_made_in_norway">用 ♥ 在挪威打造</string>
+
+    <!-- Alert issuer / Meteoalarm -->
+    <string name="alert_section_issuer">发布机构</string>
+    <string name="meteoalarm_via">来源:EUMETNET – MeteoAlarm</string>
+    <string name="meteoalarm_disclaimer" translatable="false">Time delays between this website and the www.meteoalarm.org website are possible. For the most up-to-date awareness information as published by the participating National Meteorological and Hydrological Services, please refer to www.meteoalarm.org.</string>
+
+    <!-- Language names (translatable=false, kept in native script) -->
+    <string name="language_arabic" translatable="false">العربية</string>
+    <string name="language_bokmal" translatable="false">Norsk (Bokmål)</string>
+    <string name="language_chinese" translatable="false">中文(简体)</string>
+    <string name="language_english" translatable="false">English</string>
+    <string name="language_french" translatable="false">Français</string>
+    <string name="language_german" translatable="false">Deutsch</string>
+    <string name="language_hungarian" translatable="false">Magyar</string>
+    <string name="language_northern_sami" translatable="false">Davvisámegiella (Nordsamisk)</string>
+    <string name="language_nynorsk" translatable="false">Norsk (Nynorsk)</string>
 </resources>
