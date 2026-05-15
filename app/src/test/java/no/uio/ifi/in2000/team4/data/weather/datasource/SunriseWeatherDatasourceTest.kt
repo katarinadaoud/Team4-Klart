@@ -9,7 +9,6 @@ import io.ktor.utils.io.ByteReadChannel
 import kotlinx.coroutines.test.runTest
 import no.uio.ifi.in2000.team4.core.model.Coordinates
 import no.uio.ifi.in2000.team4.data.network.NetworkModule
-import no.uio.ifi.in2000.team4.data.weather.dto.NowcastResponseDto
 import no.uio.ifi.in2000.team4.data.weather.dto.SunriseResponseDto
 import no.uio.ifi.in2000.team4.utils.readResource
 import org.junit.Test
