@@ -86,5 +86,4 @@ class NowcastWeatherDatasourceTest {
             datasource.fetchNowcast(testCoordinates)
         }
     }
-
 }
