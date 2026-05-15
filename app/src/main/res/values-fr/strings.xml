@@ -265,4 +265,9 @@
     <string name="map_detail_wind">Vitesse du vent</string>
     <string name="map_detail_precip">Précip. maintenant</string>
     <string name="map_detail_next_hour_precip">Précip. heure suivante</string>
+    <string name="uv_level_low">Faible</string>
+    <string name="uv_level_moderate">Modéré</string>
+    <string name="uv_level_high">Élevé</string>
+    <string name="uv_level_very_high">Très élevé</string>
+    <string name="uv_level_extreme">Extrême</string>
 </resources>
