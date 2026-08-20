@@ -1,4 +1,7 @@
 # Team 4
+Team project developed by **Aron Laszlo Buzinkay**, **Anders Fjeld Meyer**, **Christian Brandsnes**, **Liang Lia**, and **Katarina Briså Daoud** as part of IN2000 at the University of Oslo.
+
+*Note: This repo was migrated from a private UiO instance — GitHub's automatic "Contributors" list doesn't reflect everyone who worked on this project.*
 
 > [!NOTE]  
 > Commit messages should roughly follow the [conventional commits](https://www.conventionalcommits.org/en/v1.0.0/#summary) specification.
